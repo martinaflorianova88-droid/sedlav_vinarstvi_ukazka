@@ -118,7 +118,7 @@ body.collection-page {
 .collection-header {
   position: relative;
   z-index: 4;
-  width: min(90vw, 960px);
+  width: min(92vw, 980px);
   margin: 0 auto clamp(2rem, 5vh, 3.8rem);
   padding: 0 1.25rem;
   text-align: center;
@@ -126,6 +126,7 @@ body.collection-page {
 
 .collection-title {
   margin: 0;
+  padding-left: 0.14em;
   font-family: var(--font-sans);
   font-weight: 300;
   font-size: clamp(1.45rem, 2.35vw, 2.45rem);
@@ -133,16 +134,21 @@ body.collection-page {
   letter-spacing: 0.14em;
   text-transform: uppercase;
   color: #4f4a47;
+  transform: translate3d(var(--cpx, 0px), var(--cpy, 0px), 0);
+  will-change: transform;
 }
 
 .collection-subtitle {
   margin: clamp(0.9rem, 2vh, 1.45rem) 0 0;
+  padding-left: 0.12em;
   font-family: var(--font-sans);
   font-weight: 300;
   font-size: clamp(0.76rem, 0.92vw, 0.98rem);
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: #5b5653;
+  transform: translate3d(var(--cpx, 0px), var(--cpy, 0px), 0);
+  will-change: transform;
 }
 
 .collection-desc {
@@ -153,6 +159,8 @@ body.collection-page {
   font-size: clamp(0.84rem, 1.02vw, 1.08rem);
   line-height: 1.5;
   color: #56514e;
+  transform: translate3d(var(--cpx, 0px), var(--cpy, 0px), 0);
+  will-change: transform;
 }
 
 .collection-desc p {
@@ -166,7 +174,7 @@ body.collection-page {
 .collection-stage {
   position: relative;
   width: 100%;
-  padding: clamp(1.5rem, 4vh, 2.8rem) clamp(1.5rem, 4vw, 4rem) clamp(3.4rem, 6.5vh, 4.8rem);
+  padding: clamp(1.5rem, 4vh, 2.8rem) clamp(1.25rem, 3vw, 3.5rem) clamp(3.4rem, 6.5vh, 4.8rem);
   display: flex;
   justify-content: center;
   align-items: flex-end;
@@ -174,20 +182,21 @@ body.collection-page {
 
 .collection-ribbon {
   position: absolute;
-  left: 0;
-  width: 100%;
-  top: 42%;
-  transform: translateY(-50%);
-  height: clamp(84px, 12.5vw, 220px);
-  object-fit: cover;
-  object-position: center;
+  left: -3%;
+  width: 106%;
+  top: 44%;
+  height: auto;
+  transform: translateY(-50%) translate3d(var(--cpx, 0px), var(--cpy, 0px), 0);
   pointer-events: none;
   z-index: 1;
+  will-change: transform;
 }
 
 .bottles-row {
   position: relative;
   z-index: 2;
+  margin: 0 auto;
+  width: fit-content;
   display: flex;
   align-items: flex-end;
   justify-content: center;
@@ -230,6 +239,7 @@ body.collection-page {
   position: absolute;
   top: calc(100% + 2.45rem);
   left: 50%;
+  padding-left: 0.14em;
   transform: translate(-50%, 6px);
   white-space: nowrap;
   font-family: var(--font-sans);
@@ -282,13 +292,11 @@ body.detail-page {
 
 .detail-ribbon {
   position: fixed;
-  left: 0;
-  width: 100%;
+  left: -3%;
+  width: 106%;
   top: 52%;
   transform: translateY(-50%);
-  height: clamp(86px, 12.5vw, 220px);
-  object-fit: cover;
-  object-position: center;
+  height: auto;
   pointer-events: none;
   z-index: 1;
 }
@@ -496,5 +504,13 @@ body.detail-page {
   .bottle-figure,
   .bottle-caption {
     transition: none !important;
+  }
+
+  .collection-ribbon,
+  .collection-title,
+  .collection-subtitle,
+  .collection-desc {
+    --cpx: 0px;
+    --cpy: 0px;
   }
 }

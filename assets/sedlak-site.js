@@ -147,6 +147,79 @@
     }
   });
 
+  // Jemný paralax pozadí a textů na podstránkách kolekcí (lahve zůstávají zcela stabilní)
+  if (document.body && document.body.classList.contains('collection-page')) {
+    var ribbonEl = document.querySelector('.collection-ribbon');
+    var titleEl = document.querySelector('.collection-title');
+    var subtitleEl = document.querySelector('.collection-subtitle');
+    var descEl = document.querySelector('.collection-desc');
+
+    var cLayers = [];
+    if (ribbonEl) cLayers.push({ el: ribbonEl, hx: 14, hy: 7, sy: -0.05 });
+    if (titleEl) cLayers.push({ el: titleEl, hx: -5, hy: -3, sy: 0.025 });
+    if (subtitleEl) cLayers.push({ el: subtitleEl, hx: -3.5, hy: -2, sy: 0.018 });
+    if (descEl) cLayers.push({ el: descEl, hx: -3, hy: -2, sy: 0.014 });
+
+    var finePtrQuery = window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)');
+    var pState = { tx: 0, ty: 0, cx: 0, cy: 0, rafId: null };
+
+    function canRunParallax() {
+      return window.innerWidth > 860 && !reducedMotion && (!finePtrQuery || finePtrQuery.matches);
+    }
+
+    function applyCollectionParallax() {
+      pState.rafId = null;
+      if (!canRunParallax()) {
+        pState.cx = 0; pState.cy = 0;
+        cLayers.forEach(function (item) {
+          item.el.style.setProperty('--cpx', '0px');
+          item.el.style.setProperty('--cpy', '0px');
+        });
+        return;
+      }
+
+      pState.cx += (pState.tx - pState.cx) * 0.085;
+      pState.cy += (pState.ty - pState.cy) * 0.085;
+      var scrollOffset = Math.max(-180, Math.min(180, window.scrollY || 0));
+
+      cLayers.forEach(function (item) {
+        var px = pState.cx * item.hx;
+        var py = pState.cy * item.hy + scrollOffset * item.sy;
+        item.el.style.setProperty('--cpx', px.toFixed(2) + 'px');
+        item.el.style.setProperty('--cpy', py.toFixed(2) + 'px');
+      });
+
+      if (Math.abs(pState.tx - pState.cx) > 0.002 || Math.abs(pState.ty - pState.cy) > 0.002) {
+        pState.rafId = window.requestAnimationFrame(applyCollectionParallax);
+      }
+    }
+
+    function scheduleCollectionParallax() {
+      if (pState.rafId === null) {
+        pState.rafId = window.requestAnimationFrame(applyCollectionParallax);
+      }
+    }
+
+    document.addEventListener('mousemove', function (e) {
+      if (!canRunParallax()) return;
+      var vw = window.innerWidth || 1;
+      var vh = window.innerHeight || 1;
+      pState.tx = Math.max(-1, Math.min(1, (e.clientX / vw - 0.5) * 2));
+      pState.ty = Math.max(-1, Math.min(1, (e.clientY / vh - 0.5) * 2));
+      scheduleCollectionParallax();
+    }, { passive: true });
+
+    document.addEventListener('mouseleave', function () {
+      pState.tx = 0;
+      pState.ty = 0;
+      scheduleCollectionParallax();
+    });
+
+    window.addEventListener('scroll', scheduleCollectionParallax, { passive: true });
+    window.addEventListener('resize', scheduleCollectionParallax);
+    scheduleCollectionParallax();
+  }
+
   if (document.readyState === 'complete') {
     preloadTransitions();
   } else {
