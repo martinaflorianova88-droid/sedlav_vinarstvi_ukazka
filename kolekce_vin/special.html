@@ -6,33 +6,42 @@
   <title>Kolekce Speciál — Rodinné vinařství SEDLÁK</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=Montserrat:wght@300;400;500&display=swap" rel="stylesheet" />
-  <style>
-    :root { --bg: #ffffff; --ink: #322f2d; --muted: #6e6761; --line: rgba(50,47,45,0.16); }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      min-height: 100vh;
-      background: var(--bg);
-      color: var(--ink);
-      font-family: 'Montserrat', sans-serif;
-      display: grid;
-      place-items: center;
-      padding: 2rem;
-    }
-    main { max-width: 640px; width: 100%; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 3rem 0; }
-    .kicker { font-size: 0.72rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--muted); margin-bottom: 0.85rem; }
-    h1 { font-family: 'Cormorant Garamond', serif; font-weight: 500; font-size: clamp(2.4rem, 5vw, 3.6rem); line-height: 1.02; margin-bottom: 1.25rem; }
-    p { font-size: 0.92rem; line-height: 1.75; color: var(--muted); margin-bottom: 2rem; }
-    .back-link { display: inline-block; font-size: 0.74rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--ink); text-decoration: none; border-bottom: 1px solid var(--ink); padding-bottom: 0.2rem; }
-    .back-link:hover { opacity: 0.65; }
-  </style>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../assets/sedlak-site.css" />
 </head>
-<body>
-  <main>
-    <div class="kicker">Rodinné vinařství SEDLÁK</div>
-    <h1>Kolekce Speciál</h1>
-    <p>Připravená cílová stránka pro URL <code>/kolekce_vin/special.html</code>. Detail kolekce a jednotlivá vína budou doplněna v dalším kroku.</p>
-    <a class="back-link" href="../vinarstvisedlak.html">← Zpět na hlavní stranu</a>
+<body class="collection-page" data-base="../" style="--bottle-h: clamp(245px, 38vh, 365px); --bottle-gap: clamp(2.8rem, 6.2vw, 6rem);">
+  <nav class="page-nav-pills" aria-label="Navigace stránky">
+    <a class="nav-pill-btn" href="../vinarstvisedlak.html#kolekce-special">Zpět</a>
+    <a class="nav-pill-btn" href="../vinarstvisedlak.html">Domů</a>
+    <a class="nav-pill-btn" href="../vinarstvisedlak.html#kontakt">Kontakt</a>
+  </nav>
+
+  <header class="collection-header">
+    <h1 class="collection-title">Kolekce Speciál</h1>
+    <div class="collection-desc">
+      <p>RENOMÉ. Etikety našich červených vín připomínají druhou generaci rodu Sedláků a koně, které k naší rodině neodmyslitelně patřily. Naše červená vína se stále rodí na vinicích, které založili, a vyrábíme je z odrůd charakteristických pro náš kraj. Zároveň chlapci na koních představují třetí generaci našich otců, kteří nesou svoji stopu ve vinařství dodnes.</p>
+      <p>VELKÁ SLÍPKA je unikátní projekt spojující 55 vinařů, sdílejících zkušeností, zdravou rivalitu a zároveň hluboké přátelství. Není náhoda, že tento projekt vznikl u stolu v naší degustační místnosti.</p>
+    </div>
+  </header>
+
+  <main class="collection-stage">
+    <img class="collection-ribbon" src="../images/kolekce_galerie/pasky/pasek-special.png" alt="" aria-hidden="true" />
+    <div class="bottles-row">
+      <a class="bottle-card" href="../vino_detail.html?kolekce=special&amp;vino=1%20RENOM%C3%89.png" data-swipe-transition="to-wine">
+        <div class="bottle-figure">
+          <img class="bottle-img" src="../images/kolekce_galerie/special/1 RENOMÉ.png" alt="RENOMÉ" />
+        </div>
+        <span class="bottle-caption"></span>
+      </a>
+      <a class="bottle-card" href="../vino_detail.html?kolekce=special&amp;vino=2%20VELK%C3%81%20%C4%8CERVEN%C3%81%20SL%C3%8DPKA.png" data-swipe-transition="to-wine">
+        <div class="bottle-figure">
+          <img class="bottle-img" src="../images/kolekce_galerie/special/2 VELKÁ ČERVENÁ SLÍPKA.png" alt="VELKÁ ČERVENÁ SLÍPKA" />
+        </div>
+        <span class="bottle-caption"></span>
+      </a>
+    </div>
   </main>
+
+  <script src="../assets/sedlak-site.js" defer></script>
 </body>
 </html>

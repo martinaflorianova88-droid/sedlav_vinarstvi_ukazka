@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Detail vína — Rodinné vinařství SEDLÁK</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="assets/sedlak-site.css" />
+</head>
+<body class="detail-page" data-base="">
+  <nav class="page-nav-pills" aria-label="Navigace stránky">
+    <a class="nav-pill-btn" id="navBackLink" href="kolekce_vin/icone.html">Zpět</a>
+    <a class="nav-pill-btn" href="vinarstvisedlak.html">Domů</a>
+    <a class="nav-pill-btn" href="vinarstvisedlak.html#kontakt">Kontakt</a>
+  </nav>
+
+  <img class="detail-ribbon" id="detailRibbon" src="images/kolekce_galerie/pasky/pasek-detail.png" alt="" aria-hidden="true" />
+
+  <main class="detail-layout">
+    <div class="detail-bottle-wrap">
+      <img class="detail-bottle-img" id="detailBottleImg" src="images/kolekce_galerie/obdobi/5 SEKT.png" alt="Detail vína" />
+    </div>
+
+    <section class="detail-content" aria-labelledby="wineTitle">
+      <header class="detail-header-card">
+        <h1 class="detail-wine-title" id="wineTitle">Detail vína</h1>
+        <p class="detail-varietals" id="wineCollectionLabel">Rodinné vinařství SEDLÁK</p>
+        <p class="detail-meta" id="wineMeta">Vzorový detail produktu bude doplněn v dalším kroku</p>
+      </header>
+
+      <div class="detail-description">
+        <p>Tato stránka je připravena pro detail vybraného vína včetně barevného přechodu z galerie kolekce. Kompletní podrobný text u jednotlivých položek ostatních kolekcí bude doplněn podle dalších podkladů.</p>
+      </div>
+
+      <nav class="detail-nav-rows" aria-label="Přepínání vín a kolekcí">
+        <div class="detail-nav-row">
+          <a class="detail-arrow-link is-prev" id="prevWineLink" href="kolekce_vin/icone.html" aria-label="Předchozí víno">
+            <svg viewBox="0 0 64 24" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M62 12H3"/><path d="M18 3C12 8.5 7 11 2 12c5 1 10 3.5 16 9"/></svg>
+          </a>
+          <span class="detail-row-label">Víno</span>
+          <a class="detail-arrow-link is-next" id="nextWineLink" href="kolekce_vin/icone.html" aria-label="Další víno">
+            <svg viewBox="0 0 64 24" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12h59"/><path d="M46 3c6 5.5 11 8 16 9-5 1-10 3.5-16 9"/></svg>
+          </a>
+        </div>
+        <div class="detail-nav-row">
+          <a class="detail-arrow-link is-prev" id="prevColLink" href="kolekce_vin/sedlakovo_husi_vino.html" aria-label="Předchozí kolekce">
+            <svg viewBox="0 0 64 24" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M62 12H3"/><path d="M18 3C12 8.5 7 11 2 12c5 1 10 3.5 16 9"/></svg>
+          </a>
+          <span class="detail-row-label">Kolekce</span>
+          <a class="detail-arrow-link is-next" id="nextColLink" href="kolekce_vin/privlastek.html" aria-label="Další kolekce">
+            <svg viewBox="0 0 64 24" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12h59"/><path d="M46 3c6 5.5 11 8 16 9-5 1-10 3.5-16 9"/></svg>
+          </a>
+        </div>
+      </nav>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      var COLLECTIONS = {
+        icone: {
+          title: 'Kolekce Icone',
+          page: 'kolekce_vin/icone.html',
+          dir: 'images/kolekce_galerie/icone/',
+          ribbon: 'images/kolekce_galerie/pasky/pasek-icone.png',
+          prev: 'kolekce_vin/sedlakovo_husi_vino.html',
+          next: 'kolekce_vin/privlastek.html',
+          wines: ['ICONE Chardonnay.png', 'ICONE Neuburg.png', 'ICONE Riesling.png', 'ICONE Cabernet Franc.png', 'ICONE Merlot.png', 'ICONE Pinot Noit.png']
+        },
+        privlastek: {
+          title: 'Kolekce In Sinu',
+          page: 'kolekce_vin/privlastek.html',
+          dir: 'images/kolekce_galerie/privlastek/',
+          ribbon: 'images/kolekce_galerie/pasky/pasek-privlastek.png',
+          prev: 'kolekce_vin/icone.html',
+          next: 'kolekce_vin/special.html',
+          wines: ['1 ZWEIGELTREBE.png', '2 FRANKOVKA.png', '3 MERLOT.png', '4 RULANDSKÉ MODRÉ.png', '12 RULANDSKÉ ŠEDÉ.png', '6 VELTLÍNSKÉ ZELENÉ.png', '7 CHARDONNAY.png', '8 SAUVIGNON.png', '9 RYZLINK RÝNSKÝ.png', '10 HIBERNAL.png', '11 TRAMÍN ČERVENÝ.png', '5 NEUBURSKÉ.png']
+        },
+        special: {
+          title: 'Kolekce Speciál',
+          page: 'kolekce_vin/special.html',
+          dir: 'images/kolekce_galerie/special/',
+          ribbon: 'images/kolekce_galerie/pasky/pasek-special.png',
+          prev: 'kolekce_vin/privlastek.html',
+          next: 'kolekce_vin/moravske_zemske.html',
+          wines: ['1 RENOMÉ.png', '2 VELKÁ ČERVENÁ SLÍPKA.png']
+        },
+        moravske_zemske: {
+          title: 'Kolekce Moravské zemské',
+          page: 'kolekce_vin/moravske_zemske.html',
+          dir: 'images/kolekce_galerie/mzv/',
+          ribbon: 'images/kolekce_galerie/pasky/pasek-mzv.png',
+          prev: 'kolekce_vin/special.html',
+          next: 'kolekce_vin/jarni_letni_bubliny.html',
+          wines: ['1 CABERNET.png', '3 FRANKOVKA ROSÉ.png', '4 CHARDONNAY PINOT.png', '2 MODRÝ PORTUGAL.png', '5 MÜLLER THURGAU.png', '6 RULANDSKÉ ŠEDÉ.png', '7 SAUVIGNON.png', '8 VELTLÍNSKÉ ZELENÉ.png', '9 RYZLINK VLAŠSKÝ.png']
+        },
+        jarni_letni_bubliny: {
+          title: 'Kolekce Období',
+          page: 'kolekce_vin/jarni_letni_bubliny.html',
+          dir: 'images/kolekce_galerie/obdobi/',
+          ribbon: 'images/kolekce_galerie/pasky/pasek-detail.png',
+          prev: 'kolekce_vin/moravske_zemske.html',
+          next: 'kolekce_vin/sedlakovo_husi_vino.html',
+          wines: ['1 SEDLÁKOVO JARNÍ VÍNO.png', '2SEDLÁKOVO LETNÍ ROSÉ.png', '3 SEDLÁKOVO LETNÍ VÍNO.png', '4 FRIZZANTE.png', '5 SEKT.png'],
+          urls: {
+            '1 SEDLÁKOVO JARNÍ VÍNO.png': 'vino_jarni.html',
+            '2SEDLÁKOVO LETNÍ ROSÉ.png': 'vino_letni_rose.html',
+            '3 SEDLÁKOVO LETNÍ VÍNO.png': 'vino_letni_bile.html',
+            '4 FRIZZANTE.png': 'frizzante.html'
+          }
+        },
+        sedlakovo_husi_vino: {
+          title: 'Kolekce Sedlákovo husí víno',
+          page: 'kolekce_vin/sedlakovo_husi_vino.html',
+          dir: 'images/kolekce_galerie/husi/',
+          ribbon: 'images/kolekce_galerie/pasky/pasek-husi.png',
+          prev: 'kolekce_vin/jarni_letni_bubliny.html',
+          next: 'kolekce_vin/icone.html',
+          wines: ['1 SEDLÁKOVO HUSÍ VÍNO MODRÝ PORTUGAL.png', '2 SEDLÁKOVO HUSÍ VÍNO MÜLLER THURGAU.png', '3 SEDLÁKOVO HUSÍ VÍNO ZWEGELTREBE ROSÉ.png']
+        }
+      };
+
+      var params = new URLSearchParams(window.location.search);
+      var slug = params.get('kolekce') || 'jarni_letni_bubliny';
+      var col = COLLECTIONS[slug] || COLLECTIONS.jarni_letni_bubliny;
+      var wineFile = params.get('vino') || col.wines[col.wines.length - 1];
+      if (col.wines.indexOf(wineFile) === -1) wineFile = col.wines[0];
+
+      function cleanName(name) {
+        return name.replace(/\.[^.]+$/, '').replace(/^\d+[\s_-]*/, '').replace(/_/g, ' ').replace(/\s+/g, ' ').trim();
+      }
+
+      var titleText = cleanName(wineFile);
+      document.title = titleText + ' — Rodinné vinařství SEDLÁK';
+      document.getElementById('wineTitle').textContent = titleText;
+      document.getElementById('wineCollectionLabel').textContent = col.title;
+      document.getElementById('detailBottleImg').src = col.dir + wineFile;
+      document.getElementById('detailBottleImg').alt = titleText;
+      document.getElementById('detailRibbon').src = col.ribbon;
+      document.getElementById('navBackLink').href = col.page;
+
+      var idx = col.wines.indexOf(wineFile);
+      var prevWine = col.wines[(idx - 1 + col.wines.length) % col.wines.length];
+      var nextWine = col.wines[(idx + 1) % col.wines.length];
+      function wineHref(file) {
+        if (col.urls && col.urls[file]) return col.urls[file];
+        return 'vino_detail.html?kolekce=' + encodeURIComponent(slug) + '&vino=' + encodeURIComponent(file);
+      }
+      document.getElementById('prevWineLink').href = wineHref(prevWine);
+      document.getElementById('nextWineLink').href = wineHref(nextWine);
+      document.getElementById('prevColLink').href = col.prev;
+      document.getElementById('nextColLink').href = col.next;
+    })();
+  </script>
+  <script src="assets/sedlak-site.js" defer></script>
+</body>
+</html>

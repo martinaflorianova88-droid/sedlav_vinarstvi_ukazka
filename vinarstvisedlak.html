@@ -7,6 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,600;0,6..96,700;1,6..96,400&family=Cormorant+Garamond:ital,wght@0,400;1,400&family=Montserrat:wght@300;400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/sedlak-site.css" />
   <style>
     :root {
       --bg-paper: #ffffff;
@@ -849,7 +850,7 @@
     }
   </style>
 </head>
-<body>
+<body data-base="">
 
   <section class="horizontal-stage" id="horizontalStage">
     <div class="horizontal-sticky">
@@ -918,12 +919,12 @@
 
       <div class="collections-deck" id="collectionsDeck">
         <!-- 1. KOLEKCE ICONE -->
-        <article class="collection-slide">
+        <article class="collection-slide" id="kolekce-icone">
           <div class="collection-scene">
             <img class="c-layer-bg" src="images/kolekce/vrstvy/icone-pozadi.png" alt="" aria-hidden="true" />
             <div class="c-layer-text c-text-heading-only c-text-icone text-parallax">
               <div class="c-text-label">
-                <a class="c-collection-link" href="kolekce_vin/icone.html" target="_blank" rel="noopener noreferrer">Kolekce Icone</a>
+                <a class="c-collection-link" href="kolekce_vin/icone.html" data-swipe-transition="to-collection">Kolekce Icone</a>
               </div>
             </div>
             <img class="c-layer-bottle" style="left: 65.62%; top: -0.28%; width: 13.02%;" src="images/kolekce/vrstvy/icone-lahev-leva.png" alt="Kolekce Icone – Chardonnay" />
@@ -932,12 +933,12 @@
         </article>
 
         <!-- 2. KOLEKCE PŘÍVLASTKOVÉ -->
-        <article class="collection-slide">
+        <article class="collection-slide" id="kolekce-privlastek">
           <div class="collection-scene">
             <img class="c-layer-bg" src="images/kolekce/vrstvy/privlastek-pozadi.png" alt="" aria-hidden="true" />
             <div class="c-layer-text c-text-heading-only c-text-privlastek text-parallax">
               <div class="c-text-label">
-                <a class="c-collection-link" href="kolekce_vin/privlastek.html" target="_blank" rel="noopener noreferrer">Kolekce Přívlastkové</a>
+                <a class="c-collection-link" href="kolekce_vin/privlastek.html" data-swipe-transition="to-collection">Kolekce Přívlastkové</a>
               </div>
             </div>
             <img class="c-layer-bottle" style="left: 66.46%; top: 0%; width: 11.09%;" src="images/kolekce/vrstvy/privlastek-lahev-leva.png" alt="Kolekce Přívlastkové – Zweigeltrebe pozdní sběr" />
@@ -946,12 +947,12 @@
         </article>
 
         <!-- 3. KOLEKCE SPECIÁL -->
-        <article class="collection-slide">
+        <article class="collection-slide" id="kolekce-special">
           <div class="collection-scene">
             <img class="c-layer-bg" src="images/kolekce/vrstvy/special-pozadi.png" alt="" aria-hidden="true" />
             <div class="c-layer-text c-text-heading-only c-text-special text-parallax">
               <div class="c-text-label">
-                <a class="c-collection-link" href="kolekce_vin/special.html" target="_blank" rel="noopener noreferrer">Kolekce Speciál</a>
+                <a class="c-collection-link" href="kolekce_vin/special.html" data-swipe-transition="to-collection">Kolekce Speciál</a>
               </div>
             </div>
             <img class="c-layer-bottle" style="left: 13.14%; top: 8.98%; width: 12.20%;" src="images/kolekce/vrstvy/special-lahev-leva.png" alt="Velká červená slípka 2016" />
@@ -960,12 +961,12 @@
         </article>
 
         <!-- 4. KOLEKCE MORAVSKÉ ZEMSKÉ -->
-        <article class="collection-slide">
+        <article class="collection-slide" id="kolekce-moravske_zemske">
           <div class="collection-scene">
             <img class="c-layer-bg" src="images/kolekce/vrstvy/01-pozadi.png" alt="" aria-hidden="true" />
             <div class="c-layer-text c-text-heading-only c-text-mzv text-parallax">
               <div class="c-text-label">
-                <a class="c-collection-link" href="kolekce_vin/moravske_zemske.html" target="_blank" rel="noopener noreferrer">Kolekce<br />Moravské zemské</a>
+                <a class="c-collection-link" href="kolekce_vin/moravske_zemske.html" data-swipe-transition="to-collection">Kolekce<br />Moravské zemské</a>
               </div>
             </div>
             <img class="c-layer-bottle" style="left: 72.26%; top: 3.61%; width: 11.57%;" src="images/kolekce/vrstvy/mzv-portugal-lahev.png" alt="Kolekce Moravské zemské – Modrý Portugal" />
@@ -973,12 +974,12 @@
         </article>
 
         <!-- 5. KOLEKCE OBDOBÍ (odkazuje na Jarní, letní, bubliny) -->
-        <article class="collection-slide">
+        <article class="collection-slide" id="kolekce-jarni_letni_bubliny">
           <div class="collection-scene">
             <img class="c-layer-bg" src="images/kolekce/vrstvy/05-pozadi.png" alt="" aria-hidden="true" />
             <div class="c-layer-text c-text-heading-only c-text-obdobi text-parallax">
               <div class="c-text-label">
-                <a class="c-collection-link" href="kolekce_vin/jarni_letni_bubliny.html" target="_blank" rel="noopener noreferrer">Kolekce Období</a>
+                <a class="c-collection-link" href="kolekce_vin/jarni_letni_bubliny.html" data-swipe-transition="to-collection">Kolekce Období</a>
               </div>
             </div>
             <img class="c-layer-bottle" style="left: 72.37%; top: 5.56%; width: 11.37%;" src="images/kolekce/vrstvy/05-lahev.png" alt="Kolekce Období – Sedlákovo letní víno" />
@@ -986,12 +987,12 @@
         </article>
 
         <!-- 6. KOLEKCE SEDLÁKOVO HUSÍ VÍNO -->
-        <article class="collection-slide">
+        <article class="collection-slide" id="kolekce-sedlakovo_husi_vino">
           <div class="collection-scene">
             <img class="c-layer-bg" src="images/kolekce/vrstvy/07-pozadi.png" alt="" aria-hidden="true" />
             <div class="c-layer-text c-text-heading-only c-text-husi text-parallax">
               <div class="c-text-label">
-                <a class="c-collection-link" href="kolekce_vin/sedlakovo_husi_vino.html" target="_blank" rel="noopener noreferrer">Kolekce<br />Sedlákovo husí víno</a>
+                <a class="c-collection-link" href="kolekce_vin/sedlakovo_husi_vino.html" data-swipe-transition="to-collection">Kolekce<br />Sedlákovo husí víno</a>
               </div>
             </div>
             <img class="c-layer-bottle" style="left: 72.47%; top: 6.20%; width: 11.05%;" src="images/kolekce/vrstvy/07-lahev.png" alt="Kolekce Sedlákovo husí víno – Rosé Zweigeltrebe" />
@@ -1401,9 +1402,33 @@
         });
       });
 
+      function jumpToHashTarget() {
+        const hash = window.location.hash;
+        if (!hash) return;
+        if (hash === '#kontakt' && kontaktEl) {
+          const y = kontaktEl.getBoundingClientRect().top + window.scrollY;
+          window.scrollTo({ top: y, behavior: 'auto' });
+          updateAll(true);
+          return;
+        }
+        const slugIndex = Array.from(cSlides).findIndex((s) => '#' + s.id === hash);
+        if (slugIndex >= 0 && cStage) {
+          const stageTop = cStage.getBoundingClientRect().top + window.scrollY;
+          const scrollable = Math.max(0, cStage.offsetHeight - window.innerHeight);
+          const transitions = Math.max(1, cSlides.length - 1);
+          const y = stageTop + (slugIndex / transitions) * scrollable;
+          window.scrollTo({ top: y, behavior: 'auto' });
+          updateAll(true);
+        }
+      }
+
       window.addEventListener('scroll', () => updateAll(false), { passive: true });
       window.addEventListener('resize', () => updateAll(true));
-      window.addEventListener('load', () => updateAll(true));
+      window.addEventListener('load', () => {
+        jumpToHashTarget();
+        updateAll(true);
+      });
+      window.addEventListener('hashchange', jumpToHashTarget);
       if (reducedMotionQuery.addEventListener) {
         reducedMotionQuery.addEventListener('change', () => updateAll(true));
       }
@@ -1413,5 +1438,6 @@
       updateAll(true);
     })();
   </script>
+  <script src="assets/sedlak-site.js" defer></script>
 </body>
 </html>

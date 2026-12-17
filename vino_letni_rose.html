@@ -3,32 +3,61 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Víno letní rosé — Rodinné vinařství SEDLÁK</title>
+  <title>Sedlákovo letní rosé — Rodinné vinařství SEDLÁK</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=Montserrat:wght@300;400;500&display=swap" rel="stylesheet" />
-  <style>
-    :root { --bg: #ffffff; --ink: #322f2d; --muted: #6e6761; --line: rgba(50,47,45,0.16); }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body { min-height: 100vh; background: var(--bg); color: var(--ink); font-family: 'Montserrat', sans-serif; display: grid; place-items: center; padding: 2rem; }
-    main { max-width: 640px; width: 100%; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 3rem 0; }
-    .kicker { font-size: 0.72rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--muted); margin-bottom: 0.85rem; }
-    h1 { font-family: 'Cormorant Garamond', serif; font-weight: 500; font-size: clamp(2.4rem, 5vw, 3.6rem); line-height: 1.02; margin-bottom: 1.25rem; }
-    p { font-size: 0.92rem; line-height: 1.75; color: var(--muted); margin-bottom: 2rem; }
-    .actions { display: flex; flex-wrap: wrap; gap: 1.4rem; }
-    .back-link { font-size: 0.74rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--ink); text-decoration: none; border-bottom: 1px solid var(--ink); padding-bottom: 0.2rem; }
-    .back-link:hover { opacity: 0.65; }
-  </style>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="assets/sedlak-site.css" />
 </head>
-<body>
-  <main>
-    <div class="kicker">Kolekce Jarní, letní, bubliny</div>
-    <h1>Víno letní rosé</h1>
-    <p>Připravená cílová stránka detailu vína pro URL <code>/vino_letni_rose.html</code>. Obsah a vizuál detailu vína doplníme v dalším kroku.</p>
-    <div class="actions">
-      <a class="back-link" href="kolekce_vin/jarni_letni_bubliny.html">← Zpět na kolekci</a>
-      <a class="back-link" href="vinarstvisedlak.html">Hlavní strana</a>
+<body class="detail-page" data-base="">
+  <nav class="page-nav-pills" aria-label="Navigace stránky">
+    <a class="nav-pill-btn" href="kolekce_vin/jarni_letni_bubliny.html">Zpět</a>
+    <a class="nav-pill-btn" href="vinarstvisedlak.html">Domů</a>
+    <a class="nav-pill-btn" href="vinarstvisedlak.html#kontakt">Kontakt</a>
+  </nav>
+
+  <img class="detail-ribbon" src="images/kolekce_galerie/pasky/pasek-detail.png" alt="" aria-hidden="true" />
+
+  <main class="detail-layout">
+    <div class="detail-bottle-wrap">
+      <img class="detail-bottle-img" src="images/kolekce_galerie/obdobi/2SEDLÁKOVO LETNÍ ROSÉ.png" alt="Sedlákovo letní rosé" />
     </div>
+
+    <section class="detail-content" aria-labelledby="wineTitle">
+      <header class="detail-header-card">
+        <h1 class="detail-wine-title" id="wineTitle">Sedlákovo letní rosé</h1>
+        <p class="detail-varietals">Zweigeltrebe, Frankovka</p>
+        <p class="detail-meta">MZV &middot; POLOSUCHÉ &middot; 2024</p>
+      </header>
+
+      <div class="detail-description">
+        <p>Etiketa tohoto vína je připomínkou letních dní, kdy naši otcové chodili plavit koně do rybníka, dříve u našeho vinařství. Toto osvěžující cuvée symbolizuje letní atmosféru, teplo, pohodu.</p>
+        <p class="is-break">Atraktivní ovocná vůně třešní, jahod a malin osloví milovníky růžových vín. Svou intenzivní chutí a vyváženým charakterem je vynikající osvěžení pro letní dny. Pozvěte přátele a servírujte vychlazené.</p>
+      </div>
+
+      <nav class="detail-nav-rows" aria-label="Přepínání vín a kolekcí">
+        <div class="detail-nav-row">
+          <a class="detail-arrow-link is-prev" href="vino_jarni.html" aria-label="Předchozí víno: Sedlákovo jarní víno">
+            <svg viewBox="0 0 64 24" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M62 12H3"/><path d="M18 3C12 8.5 7 11 2 12c5 1 10 3.5 16 9"/></svg>
+          </a>
+          <span class="detail-row-label">Víno</span>
+          <a class="detail-arrow-link is-next" href="vino_letni_bile.html" aria-label="Další víno: Sedlákovo letní víno">
+            <svg viewBox="0 0 64 24" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12h59"/><path d="M46 3c6 5.5 11 8 16 9-5 1-10 3.5-16 9"/></svg>
+          </a>
+        </div>
+        <div class="detail-nav-row">
+          <a class="detail-arrow-link is-prev" href="kolekce_vin/moravske_zemske.html" aria-label="Předchozí kolekce: Moravské zemské">
+            <svg viewBox="0 0 64 24" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M62 12H3"/><path d="M18 3C12 8.5 7 11 2 12c5 1 10 3.5 16 9"/></svg>
+          </a>
+          <span class="detail-row-label">Kolekce</span>
+          <a class="detail-arrow-link is-next" href="kolekce_vin/sedlakovo_husi_vino.html" aria-label="Další kolekce: Sedlákovo husí víno">
+            <svg viewBox="0 0 64 24" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12h59"/><path d="M46 3c6 5.5 11 8 16 9-5 1-10 3.5-16 9"/></svg>
+          </a>
+        </div>
+      </nav>
+    </section>
   </main>
+
+  <script src="assets/sedlak-site.js" defer></script>
 </body>
 </html>

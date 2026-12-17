@@ -3,45 +3,63 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Kolekce Jarní, letní, bubliny — Rodinné vinařství SEDLÁK</title>
+  <title>Kolekce Období — Jarní, letní, bubliny — Rodinné vinařství SEDLÁK</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=Montserrat:wght@300;400;500&display=swap" rel="stylesheet" />
-  <style>
-    :root { --bg: #ffffff; --ink: #322f2d; --muted: #6e6761; --line: rgba(50,47,45,0.16); }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      min-height: 100vh;
-      background: var(--bg);
-      color: var(--ink);
-      font-family: 'Montserrat', sans-serif;
-      display: grid;
-      place-items: center;
-      padding: 2rem;
-    }
-    main { max-width: 640px; width: 100%; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 3rem 0; }
-    .kicker { font-size: 0.72rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--muted); margin-bottom: 0.85rem; }
-    h1 { font-family: 'Cormorant Garamond', serif; font-weight: 500; font-size: clamp(2.4rem, 5vw, 3.6rem); line-height: 1.02; margin-bottom: 1.25rem; }
-    p { font-size: 0.92rem; line-height: 1.75; color: var(--muted); margin-bottom: 1.75rem; }
-    .sublinks { list-style: none; display: grid; gap: 0.65rem; margin-bottom: 2.2rem; }
-    .sublinks a { font-size: 0.86rem; color: var(--ink); text-decoration: none; border-bottom: 1px solid rgba(50,47,45,0.28); padding-bottom: 0.15rem; display: inline-block; }
-    .sublinks a:hover { opacity: 0.65; }
-    .back-link { display: inline-block; font-size: 0.74rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--ink); text-decoration: none; border-bottom: 1px solid var(--ink); padding-bottom: 0.2rem; }
-    .back-link:hover { opacity: 0.65; }
-  </style>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../assets/sedlak-site.css" />
 </head>
-<body>
-  <main>
-    <div class="kicker">Rodinné vinařství SEDLÁK</div>
-    <h1>Kolekce Období — Jarní, letní, bubliny</h1>
-    <p>Připravená cílová stránka pro URL <code>/kolekce_vin/jarni_letni_bubliny.html</code>. Podstránky detailů jednotlivých vín:</p>
-    <ul class="sublinks">
-      <li><a href="../vino_jarni.html">Víno jarní → /vino_jarni.html</a></li>
-      <li><a href="../vino_letni_rose.html">Víno letní rosé → /vino_letni_rose.html</a></li>
-      <li><a href="../vino_letni_bile.html">Víno letní bílé → /vino_letni_bile.html</a></li>
-      <li><a href="../frizzante.html">Frizzante → /frizzante.html</a></li>
-    </ul>
-    <a class="back-link" href="../vinarstvisedlak.html">← Zpět na hlavní stranu</a>
+<body class="collection-page" data-base="../" style="--bottle-h: clamp(235px, 37vh, 360px); --bottle-gap: clamp(0.95rem, 2.2vw, 2.3rem);">
+  <nav class="page-nav-pills" aria-label="Navigace stránky">
+    <a class="nav-pill-btn" href="../vinarstvisedlak.html#kolekce-jarni_letni_bubliny">Zpět</a>
+    <a class="nav-pill-btn" href="../vinarstvisedlak.html">Domů</a>
+    <a class="nav-pill-btn" href="../vinarstvisedlak.html#kontakt">Kontakt</a>
+  </nav>
+
+  <header class="collection-header">
+    <h1 class="collection-title">Kolekce Období</h1>
+    <div class="collection-desc">
+      <p>Etikety těchto vín jsou připomínkou dnů, kdy naši otcové vítali jaro na koni, chodili plavit dobytek a koně do rybníka u našeho vinařství. Tato osvěžující cuvée symbolizují letní atmosféru, teplo, pohodu. Jedná se o svěží, mladá, zkrátka jarní a letní vína.</p>
+      <p>Frizzante je inspirováno lehkostí bytí, přítomným okamžikem.<br />Sekt pak výjimečností momentů s blízkými.</p>
+    </div>
+  </header>
+
+  <main class="collection-stage">
+    <img class="collection-ribbon" src="../images/kolekce_galerie/pasky/pasek-obdobi.png" alt="" aria-hidden="true" />
+    <div class="bottles-row">
+      <a class="bottle-card" href="../vino_jarni.html" data-swipe-transition="to-wine">
+        <div class="bottle-figure">
+          <img class="bottle-img" src="../images/kolekce_galerie/obdobi/1 SEDLÁKOVO JARNÍ VÍNO.png" alt="SEDLÁKOVO JARNÍ VÍNO" />
+        </div>
+        <span class="bottle-caption"></span>
+      </a>
+      <a class="bottle-card" href="../vino_letni_rose.html" data-swipe-transition="to-wine">
+        <div class="bottle-figure">
+          <img class="bottle-img" src="../images/kolekce_galerie/obdobi/2SEDLÁKOVO LETNÍ ROSÉ.png" alt="SEDLÁKOVO LETNÍ ROSÉ" />
+        </div>
+        <span class="bottle-caption"></span>
+      </a>
+      <a class="bottle-card" href="../vino_letni_bile.html" data-swipe-transition="to-wine">
+        <div class="bottle-figure">
+          <img class="bottle-img" src="../images/kolekce_galerie/obdobi/3 SEDLÁKOVO LETNÍ VÍNO.png" alt="SEDLÁKOVO LETNÍ VÍNO" />
+        </div>
+        <span class="bottle-caption"></span>
+      </a>
+      <a class="bottle-card" href="../frizzante.html" data-swipe-transition="to-wine" style="--bottle-ratio: 0.97;">
+        <div class="bottle-figure">
+          <img class="bottle-img" src="../images/kolekce_galerie/obdobi/4 FRIZZANTE.png" alt="FRIZZANTE" />
+        </div>
+        <span class="bottle-caption"></span>
+      </a>
+      <a class="bottle-card" href="../vino_detail.html?kolekce=jarni_letni_bubliny&amp;vino=5%20SEKT.png" data-swipe-transition="to-wine" style="--bottle-ratio: 0.95;">
+        <div class="bottle-figure">
+          <img class="bottle-img" src="../images/kolekce_galerie/obdobi/5 SEKT.png" alt="SEKT" />
+        </div>
+        <span class="bottle-caption"></span>
+      </a>
+    </div>
   </main>
+
+  <script src="../assets/sedlak-site.js" defer></script>
 </body>
 </html>
