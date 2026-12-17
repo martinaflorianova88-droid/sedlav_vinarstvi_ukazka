@@ -379,6 +379,7 @@
       display: flex;
       align-items: center;
       justify-content: center;
+      background-color: var(--bg-paper);
       opacity: 0;
       visibility: hidden;
       will-change: opacity;
@@ -1378,18 +1379,14 @@
           const idx = Math.min(transitions - 1, Math.floor(scaled));
           const local = scaled - idx;
 
-          // Čisté plynulé prolnutí bez svislého poskakování
-          const fadeStart = 0.25;
-          const fadeEnd = 0.75;
+          // Sekvenční neprůhledný přechod přes čistý podklad (bez prosvítání a míchání staré a nové kolekce)
+          const fadeOutEnd = 0.45;
+          const fadeInStart = 0.55;
 
-          if (local <= fadeStart) {
-            opacities[idx] = 1;
-          } else if (local >= fadeEnd) {
-            opacities[idx + 1] = 1;
-          } else {
-            const t = smoothstep((local - fadeStart) / (fadeEnd - fadeStart));
-            opacities[idx] = 1 - t;
-            opacities[idx + 1] = t;
+          if (local <= fadeOutEnd) {
+            opacities[idx] = 1 - smoothstep(local / fadeOutEnd);
+          } else if (local >= fadeInStart) {
+            opacities[idx + 1] = smoothstep((local - fadeInStart) / (1 - fadeInStart));
           }
         }
 
@@ -1446,7 +1443,7 @@
           renderCollectionsAtProgress(cSmoothProgress);
           return;
         }
-        cSmoothProgress += diff * 0.22;
+        cSmoothProgress += diff * 0.34;
         renderCollectionsAtProgress(cSmoothProgress);
         cFadeRafId = window.requestAnimationFrame(tickCollectionsFade);
       }
@@ -1659,8 +1656,8 @@
         ]);
       }
 
-      const STEP_TRANSITION_MS = 680;
-      const STEP_COOLDOWN_MS = 760;
+      const STEP_TRANSITION_MS = 820;
+      const STEP_COOLDOWN_MS = 880;
 
       let stepRafId = null;
       let idleSettleTimer = null;
@@ -1728,7 +1725,7 @@
       }
 
       function easeInOutCubic(t) {
-        return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+        return t < 0.5 ? 8 * t * t * t * t : 1 - Math.pow(-2 * t + 2, 4) / 2;
       }
 
       function animateScrollToStop(targetIdx, durationMs) {

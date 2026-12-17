@@ -83,7 +83,7 @@
 }
 
 .swipe-panel.is-enter {
-  transition: transform 0.52s cubic-bezier(0.65, 0, 0.35, 1);
+  transition: transform 0.64s cubic-bezier(0.45, 0.05, 0.18, 1);
   transform: translate3d(0%, 0, 0);
 }
 
@@ -98,7 +98,7 @@
   transform: translate3d(0%, 0, 0);
   pointer-events: none;
   will-change: transform;
-  transition: transform 0.52s cubic-bezier(0.65, 0, 0.35, 1);
+  transition: transform 0.64s cubic-bezier(0.45, 0.05, 0.18, 1);
 }
 
 .swipe-reveal-panel.is-leaving {
@@ -164,7 +164,7 @@ body.collection-page {
   color: #7c7570;
   text-decoration: none;
   padding: 0.35rem 0.25rem;
-  transition: color 0.2s ease, transform 0.22s ease;
+  transition: color 0.42s cubic-bezier(0.42, 0, 0.16, 1), transform 0.42s cubic-bezier(0.42, 0, 0.16, 1);
 }
 
 .collection-arrow-link:hover,
@@ -257,6 +257,7 @@ body.collection-page {
   justify-content: center;
   gap: var(--bottle-gap, clamp(0.9rem, 2.1vw, 2.2rem));
   max-width: 100%;
+  scroll-behavior: smooth;
 }
 
 .bottle-card {
@@ -277,7 +278,7 @@ body.collection-page {
   align-items: flex-end;
   justify-content: center;
   transform-origin: center 74%;
-  transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1), filter 0.36s ease;
+  transition: transform 0.72s cubic-bezier(0.42, 0, 0.16, 1), filter 0.72s cubic-bezier(0.42, 0, 0.16, 1);
   will-change: transform;
 }
 
@@ -306,7 +307,7 @@ body.collection-page {
   opacity: 0;
   pointer-events: none;
   text-shadow: 0 2px 10px rgba(255, 255, 255, 0.96);
-  transition: opacity 0.28s ease, transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: opacity 0.58s cubic-bezier(0.42, 0, 0.16, 1), transform 0.66s cubic-bezier(0.42, 0, 0.16, 1);
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -613,7 +614,8 @@ body.detail-page {
     gap: 0;
     overflow-x: auto;
     overflow-y: visible;
-    scroll-snap-type: x mandatory;
+    scroll-behavior: auto;
+    scroll-snap-type: none;
     -webkit-overflow-scrolling: touch;
     overscroll-behavior-x: contain;
     touch-action: pan-x pan-y;

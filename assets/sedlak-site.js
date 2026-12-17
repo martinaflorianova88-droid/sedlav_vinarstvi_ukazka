@@ -40,7 +40,7 @@
 
         window.setTimeout(function () {
           if (revealEl.parentNode) revealEl.parentNode.removeChild(revealEl);
-        }, 600);
+        }, 720);
       }
     }
   } catch (err) {
@@ -97,8 +97,8 @@
     // Přinutíme layout flush před spuštěním animace
     void curtain.offsetWidth;
 
-    var staggerMs = 140;
-    var slideDurationMs = 520;
+    var staggerMs = 160;
+    var slideDurationMs = 640;
     panels.forEach(function (panel, idx) {
       window.setTimeout(function () {
         panel.classList.add('is-enter');
@@ -231,8 +231,10 @@
         var cardCenter = card.offsetLeft + card.offsetWidth / 2;
         var d = Math.abs((cardCenter - centerX) / Math.max(1, slotW));
         var norm = Math.max(0, 1 - Math.min(2.15, d) / 2.15);
-        var scale = 0.80 + 0.48 * Math.pow(norm, 1.45);
-        var dy = 14 * Math.max(0, 1 - d);
+        var sCurve = 0.5 - 0.5 * Math.cos(Math.PI * norm);
+        var scale = 0.80 + 0.48 * sCurve;
+        var dNear = Math.max(0, 1 - d);
+        var dy = 14 * (0.5 - 0.5 * Math.cos(Math.PI * dNear));
 
         var fig = card.querySelector('.bottle-figure');
         if (fig) {
@@ -254,11 +256,69 @@
           mobileLabelEl.textContent = name;
         }
       }
+      return bestCard;
+    }
+
+    var rowSettleRaf = null;
+    var rowSettleTimer = null;
+    var isTouchingRow = false;
+
+    function easeInOutQuartRow(t) {
+      return t < 0.5 ? 8 * t * t * t * t : 1 - Math.pow(-2 * t + 2, 4) / 2;
+    }
+
+    function cancelRowSettle() {
+      if (rowSettleTimer !== null) {
+        window.clearTimeout(rowSettleTimer);
+        rowSettleTimer = null;
+      }
+      if (rowSettleRaf !== null) {
+        window.cancelAnimationFrame(rowSettleRaf);
+        rowSettleRaf = null;
+      }
+    }
+
+    function settleRowToNearest() {
+      rowSettleTimer = null;
+      if (!rowEl || window.innerWidth > 860 || isTwoBottlePair || isTouchingRow || reducedMotion) return;
+      var targetCard = updateMobileCarousel();
+      if (!targetCard) return;
+
+      var targetLeft = Math.max(0, targetCard.offsetLeft - (rowEl.clientWidth - targetCard.offsetWidth) / 2);
+      var startLeft = rowEl.scrollLeft;
+      var delta = targetLeft - startLeft;
+      if (Math.abs(delta) < 2) return;
+
+      var startTime = performance.now();
+      var duration = 600;
+      function step(now) {
+        var t = Math.min(1, (now - startTime) / duration);
+        var eased = easeInOutQuartRow(t);
+        rowEl.scrollLeft = startLeft + delta * eased;
+        updateMobileCarousel();
+        if (t < 1) {
+          rowSettleRaf = window.requestAnimationFrame(step);
+        } else {
+          rowSettleRaf = null;
+        }
+      }
+      rowSettleRaf = window.requestAnimationFrame(step);
+    }
+
+    function scheduleRowSettle(delayMs) {
+      if (rowSettleTimer !== null) {
+        window.clearTimeout(rowSettleTimer);
+      }
+      if (!rowEl || window.innerWidth > 860 || isTwoBottlePair || isTouchingRow || reducedMotion) return;
+      rowSettleTimer = window.setTimeout(settleRowToNearest, delayMs || 130);
     }
 
     function scheduleCarouselUpdate() {
       if (carouselRafId === null) {
         carouselRafId = window.requestAnimationFrame(updateMobileCarousel);
+      }
+      if (rowSettleRaf === null && !isTouchingRow) {
+        scheduleRowSettle(140);
       }
     }
 
@@ -270,16 +330,31 @@
         e.preventDefault();
       });
 
-      rowEl.addEventListener('touchstart', function () { userInteracted = true; }, { passive: true });
+      rowEl.addEventListener('touchstart', function () {
+        userInteracted = true;
+        isTouchingRow = true;
+        cancelRowSettle();
+      }, { passive: true });
+
+      rowEl.addEventListener('touchend', function () {
+        isTouchingRow = false;
+        scheduleRowSettle(110);
+      }, { passive: true });
+
+      rowEl.addEventListener('touchcancel', function () {
+        isTouchingRow = false;
+        scheduleRowSettle(110);
+      }, { passive: true });
+
       rowEl.addEventListener('pointerdown', function (e) {
         userInteracted = true;
         if (window.innerWidth > 860 || isTwoBottlePair || e.pointerType === 'touch') return;
+        cancelRowSettle();
         dragState.active = true;
         dragState.pointerId = e.pointerId;
         dragState.startX = e.clientX;
         dragState.startScroll = rowEl.scrollLeft;
         dragState.moved = false;
-        rowEl.style.scrollSnapType = 'none';
       });
 
       window.addEventListener('pointermove', function (e) {
@@ -293,10 +368,10 @@
         if (!dragState.active || (e && e.pointerId !== dragState.pointerId)) return;
         dragState.active = false;
         if (dragState.moved) {
-          suppressClickUntil = Date.now() + 220;
+          suppressClickUntil = Date.now() + 240;
         }
-        rowEl.style.removeProperty('scroll-snap-type');
         updateMobileCarousel();
+        scheduleRowSettle(60);
       }
 
       window.addEventListener('pointerup', endPointerDrag);
@@ -337,8 +412,8 @@
       }
 
       if (canHover()) {
-        st.cx += (st.tx - st.cx) * 0.085;
-        st.cy += (st.ty - st.cy) * 0.085;
+        st.cx += (st.tx - st.cx) * 0.052;
+        st.cy += (st.ty - st.cy) * 0.052;
       } else {
         st.cx = 0;
         st.cy = 0;
