@@ -511,10 +511,28 @@
     }
 
     .collection-slide.is-active .c-collection-link:hover,
-    .collection-slide.is-active .c-collection-link:focus-visible {
+    .collection-slide.is-active .c-collection-link:focus-visible,
+    .collection-slide.is-active .collection-scene:hover .c-collection-link,
+    .collection-slide.is-active .c-slide-hitarea:hover ~ .collection-scene .c-collection-link,
+    .collection-slide.is-active .c-slide-hitarea:focus-visible ~ .collection-scene .c-collection-link {
       color: #242120;
       border-bottom-color: rgba(36, 33, 32, 0.72);
       outline: none;
+    }
+
+    .c-slide-hitarea {
+      position: absolute;
+      inset: 0;
+      z-index: 6;
+      display: block;
+      pointer-events: none;
+      cursor: default;
+      text-decoration: none;
+    }
+
+    .collection-slide.is-active .c-slide-hitarea {
+      pointer-events: auto;
+      cursor: pointer;
     }
 
     .c-layer-bottle {
@@ -712,7 +730,7 @@
       .scene-canvas {
         width: 100%;
         height: auto;
-        max-height: 92svh;
+        max-height: 96svh;
         display: flex;
         flex-direction: column;
         justify-content: center;
@@ -751,11 +769,11 @@
       }
 
       .panel-family .scene-canvas {
-        --fw: clamp(132px, 45vw, 186px);
+        --fw: clamp(118px, 42vw, 178px);
         position: relative;
         justify-content: flex-start;
-        padding-top: calc(var(--fw) * 1.04);
-        gap: 0.3rem;
+        padding-top: calc(var(--fw) * 1.02);
+        gap: 0.25rem;
       }
 
       .panel-terroir .scene-canvas {
@@ -1138,6 +1156,7 @@
       <div class="collections-deck" id="collectionsDeck">
         <!-- 1. KOLEKCE ICONE -->
         <article class="collection-slide" id="kolekce-icone">
+          <a class="c-slide-hitarea" href="kolekce_vin/icone.html" data-swipe-transition="to-collection" aria-label="Otevřít Kolekci Icone"></a>
           <div class="collection-scene">
             <img class="c-layer-bg c-layer-palava" src="images/kolekce/jednodussi/1-palava.png" alt="" aria-hidden="true" />
             <img class="c-layer-bg c-layer-vinohrady" src="images/kolekce/jednodussi/1-vinohrady.png" alt="" aria-hidden="true" />
@@ -1154,6 +1173,7 @@
 
         <!-- 2. KOLEKCE PŘÍVLASTKOVÉ -->
         <article class="collection-slide" id="kolekce-privlastek">
+          <a class="c-slide-hitarea" href="kolekce_vin/privlastek.html" data-swipe-transition="to-collection" aria-label="Otevřít Kolekci Přívlastkové"></a>
           <div class="collection-scene">
             <img class="c-layer-bg c-layer-palava" src="images/kolekce/jednodussi/2-palava.png" alt="" aria-hidden="true" />
             <img class="c-layer-bg c-layer-vinohrady" src="images/kolekce/jednodussi/2-vinohrady.png" alt="" aria-hidden="true" />
@@ -1170,6 +1190,7 @@
 
         <!-- 3. KOLEKCE SPECIÁL -->
         <article class="collection-slide" id="kolekce-special">
+          <a class="c-slide-hitarea" href="kolekce_vin/special.html" data-swipe-transition="to-collection" aria-label="Otevřít Kolekci Speciál"></a>
           <div class="collection-scene">
             <img class="c-layer-bg c-layer-palava" src="images/kolekce/jednodussi/3-palava.png" alt="" aria-hidden="true" />
             <img class="c-layer-bg c-layer-vinohrady" src="images/kolekce/jednodussi/3-vinohrady.png" alt="" aria-hidden="true" />
@@ -1186,6 +1207,7 @@
 
         <!-- 4. KOLEKCE MORAVSKÉ ZEMSKÉ -->
         <article class="collection-slide" id="kolekce-moravske_zemske">
+          <a class="c-slide-hitarea" href="kolekce_vin/moravske_zemske.html" data-swipe-transition="to-collection" aria-label="Otevřít Kolekci Moravské zemské"></a>
           <div class="collection-scene">
             <img class="c-layer-bg c-layer-palava" src="images/kolekce/jednodussi/4-palava.png" alt="" aria-hidden="true" />
             <img class="c-layer-bg c-layer-vinohrady" src="images/kolekce/jednodussi/4-vinohrady.png" alt="" aria-hidden="true" />
@@ -1201,6 +1223,7 @@
 
         <!-- 5. KOLEKCE OBDOBÍ (odkazuje na Jarní, letní, bubliny) -->
         <article class="collection-slide" id="kolekce-jarni_letni_bubliny">
+          <a class="c-slide-hitarea" href="kolekce_vin/jarni_letni_bubliny.html" data-swipe-transition="to-collection" aria-label="Otevřít Kolekci Období"></a>
           <div class="collection-scene">
             <img class="c-layer-bg c-layer-palava" src="images/kolekce/jednodussi/5-palava.png" alt="" aria-hidden="true" />
             <img class="c-layer-bg c-layer-vinohrady" src="images/kolekce/jednodussi/5-vinohrady.png" alt="" aria-hidden="true" />
@@ -1216,6 +1239,7 @@
 
         <!-- 6. KOLEKCE SEDLÁKOVO HUSÍ VÍNO -->
         <article class="collection-slide" id="kolekce-sedlakovo_husi_vino">
+          <a class="c-slide-hitarea" href="kolekce_vin/sedlakovo_husi_vino.html" data-swipe-transition="to-collection" aria-label="Otevřít Kolekci Sedlákovo husí víno"></a>
           <div class="collection-scene">
             <img class="c-layer-bg c-layer-palava" src="images/kolekce/jednodussi/6-palava.png" alt="" aria-hidden="true" />
             <img class="c-layer-bg c-layer-vinohrady" src="images/kolekce/jednodussi/6-vinohrady.png" alt="" aria-hidden="true" />
@@ -1635,6 +1659,71 @@
         ]);
       }
 
+      let hSettleTimer = null;
+      let hSettleRafId = null;
+      let isTouchActive = false;
+
+      function cancelHorizontalSettle() {
+        if (hSettleTimer !== null) {
+          window.clearTimeout(hSettleTimer);
+          hSettleTimer = null;
+        }
+        if (hSettleRafId !== null) {
+          window.cancelAnimationFrame(hSettleRafId);
+          hSettleRafId = null;
+        }
+      }
+
+      function settleHorizontalPanel() {
+        hSettleTimer = null;
+        if (!hStage || isTouchActive || reducedMotionQuery.matches) return;
+        const rect = hStage.getBoundingClientRect();
+        const scrollableDistance = hStage.offsetHeight - window.innerHeight;
+        if (scrollableDistance <= 0) return;
+
+        const rawProgress = -rect.top / scrollableDistance;
+        if (rawProgress <= 0.015 || rawProgress >= 0.992) return;
+
+        let targetStop = 0.5;
+        if (rawProgress < 0.23) {
+          targetStop = 0;
+        } else if (rawProgress > 0.77) {
+          targetStop = 1;
+        }
+
+        const stageTopY = rect.top + window.scrollY;
+        const targetY = Math.round(stageTopY + targetStop * scrollableDistance);
+        const startY = window.scrollY;
+        const delta = targetY - startY;
+        if (Math.abs(delta) < 4) return;
+
+        const duration = 360;
+        const startTime = performance.now();
+        function step(now) {
+          const t = Math.min(1, (now - startTime) / duration);
+          const eased = 1 - Math.pow(1 - t, 3);
+          window.scrollTo(0, startY + delta * eased);
+          if (t < 1) {
+            hSettleRafId = window.requestAnimationFrame(step);
+          } else {
+            hSettleRafId = null;
+          }
+        }
+        hSettleRafId = window.requestAnimationFrame(step);
+      }
+
+      function scheduleHorizontalSettle() {
+        cancelHorizontalSettle();
+        if (!hStage || isTouchActive || reducedMotionQuery.matches) return;
+        const rect = hStage.getBoundingClientRect();
+        const scrollableDistance = hStage.offsetHeight - window.innerHeight;
+        if (scrollableDistance <= 0) return;
+        const rawProgress = -rect.top / scrollableDistance;
+        if (rawProgress > 0.015 && rawProgress < 0.992) {
+          hSettleTimer = window.setTimeout(settleHorizontalPanel, 180);
+        }
+      }
+
       function updateAll(immediateCollections) {
         const allowParallax = parallaxEnabled();
         document.documentElement.style.setProperty(
@@ -1649,8 +1738,15 @@
         }
       }
 
+      window.addEventListener('wheel', cancelHorizontalSettle, { passive: true });
+      window.addEventListener('touchstart', () => { isTouchActive = true; cancelHorizontalSettle(); }, { passive: true });
+      window.addEventListener('touchend', () => { isTouchActive = false; scheduleHorizontalSettle(); }, { passive: true });
+      window.addEventListener('pointerdown', cancelHorizontalSettle, { passive: true });
+      window.addEventListener('keydown', cancelHorizontalSettle, { passive: true });
+
       document.querySelectorAll('[data-scroll-target]').forEach((btn) => {
         btn.addEventListener('click', () => {
+          cancelHorizontalSettle();
           const target = btn.getAttribute('data-scroll-target');
           if (target === 'home') {
             window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -1661,6 +1757,7 @@
       });
 
       function jumpToHashTarget() {
+        cancelHorizontalSettle();
         const hash = window.location.hash;
         if (!hash) return;
         if (hash === '#kontakt' && kontaktEl) {
@@ -1680,7 +1777,10 @@
         }
       }
 
-      window.addEventListener('scroll', () => updateAll(false), { passive: true });
+      window.addEventListener('scroll', () => {
+        updateAll(false);
+        scheduleHorizontalSettle();
+      }, { passive: true });
       window.addEventListener('resize', () => updateAll(true));
       window.addEventListener('load', () => {
         jumpToHashTarget();

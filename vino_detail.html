@@ -146,17 +146,27 @@
       document.getElementById('detailRibbon').src = col.ribbon;
       document.getElementById('navBackLink').href = col.page;
 
+      var COLLECTION_ORDER = ['icone', 'privlastek', 'special', 'moravske_zemske', 'jarni_letni_bubliny', 'sedlakovo_husi_vino'];
+      var colIdx = COLLECTION_ORDER.indexOf(slug);
+      var prevColSlug = COLLECTION_ORDER[(colIdx - 1 + COLLECTION_ORDER.length) % COLLECTION_ORDER.length];
+      var nextColSlug = COLLECTION_ORDER[(colIdx + 1) % COLLECTION_ORDER.length];
+
       var idx = col.wines.indexOf(wineFile);
       var prevWine = col.wines[(idx - 1 + col.wines.length) % col.wines.length];
       var nextWine = col.wines[(idx + 1) % col.wines.length];
-      function wineHref(file) {
-        if (col.urls && col.urls[file]) return col.urls[file];
-        return 'vino_detail.html?kolekce=' + encodeURIComponent(slug) + '&vino=' + encodeURIComponent(file);
+      function wineHrefFor(targetSlug, targetCol, file) {
+        if (targetCol.urls && targetCol.urls[file]) return targetCol.urls[file];
+        return 'vino_detail.html?kolekce=' + encodeURIComponent(targetSlug) + '&vino=' + encodeURIComponent(file);
       }
-      document.getElementById('prevWineLink').href = wineHref(prevWine);
-      document.getElementById('nextWineLink').href = wineHref(nextWine);
-      document.getElementById('prevColLink').href = col.prev;
-      document.getElementById('nextColLink').href = col.next;
+      function firstWineHref(targetSlug) {
+        var targetCol = COLLECTIONS[targetSlug];
+        if (!targetCol || !targetCol.wines || targetCol.wines.length === 0) return 'vino_jarni.html';
+        return wineHrefFor(targetSlug, targetCol, targetCol.wines[0]);
+      }
+      document.getElementById('prevWineLink').href = wineHrefFor(slug, col, prevWine);
+      document.getElementById('nextWineLink').href = wineHrefFor(slug, col, nextWine);
+      document.getElementById('prevColLink').href = firstWineHref(prevColSlug);
+      document.getElementById('nextColLink').href = firstWineHref(nextColSlug);
     })();
   </script>
   <script src="assets/sedlak-site.js" defer></script>

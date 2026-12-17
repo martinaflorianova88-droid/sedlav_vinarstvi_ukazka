@@ -390,7 +390,7 @@
     var ribbonEl = document.querySelector('.collection-ribbon');
     var bottomRibbonEl2 = document.querySelector('.mobile-bottom-ribbon');
     var mobileLabelEl2 = document.querySelector('.mobile-active-wine-name');
-    var titleEl = document.querySelector('.collection-title');
+    var titleEl = document.querySelector('.collection-title-row') || document.querySelector('.collection-title');
     var subtitleEl = document.querySelector('.collection-subtitle');
     var descEl = document.querySelector('.collection-desc');
 

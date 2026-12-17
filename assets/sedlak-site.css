@@ -134,6 +134,17 @@ body.collection-page {
   text-align: center;
 }
 
+.collection-title-row {
+  display: inline-grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  justify-items: center;
+  gap: clamp(0.85rem, 2.6vw, 2.2rem);
+  max-width: 100%;
+  transform: translate3d(var(--cpx, 0px), var(--cpy, 0px), 0);
+  will-change: transform;
+}
+
 .collection-title {
   margin: 0;
   padding-left: 0.14em;
@@ -144,8 +155,36 @@ body.collection-page {
   letter-spacing: 0.14em;
   text-transform: uppercase;
   color: #4f4a47;
-  transform: translate3d(var(--cpx, 0px), var(--cpy, 0px), 0);
-  will-change: transform;
+}
+
+.collection-arrow-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #7c7570;
+  text-decoration: none;
+  padding: 0.35rem 0.25rem;
+  transition: color 0.2s ease, transform 0.22s ease;
+}
+
+.collection-arrow-link:hover,
+.collection-arrow-link:focus-visible {
+  color: var(--ink-dark);
+  outline: none;
+}
+
+.collection-arrow-link.is-prev:hover {
+  transform: translateX(-4px);
+}
+
+.collection-arrow-link.is-next:hover {
+  transform: translateX(4px);
+}
+
+.collection-arrow-link svg {
+  width: clamp(30px, 3.6vw, 48px);
+  height: auto;
+  display: block;
 }
 
 .collection-subtitle {
@@ -513,11 +552,20 @@ body.detail-page {
     text-align: center;
   }
 
+  .collection-title-row {
+    width: 100%;
+    gap: 0.55rem;
+  }
+
   .collection-title {
     padding-left: 0;
-    font-size: clamp(1.16rem, 5vw, 1.55rem);
+    font-size: clamp(1.08rem, 4.8vw, 1.48rem);
     letter-spacing: 0.11em;
     overflow-wrap: break-word;
+  }
+
+  .collection-arrow-link svg {
+    width: clamp(24px, 7vw, 34px);
   }
 
   .collection-subtitle {
