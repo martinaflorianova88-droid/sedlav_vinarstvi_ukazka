@@ -1,0 +1,23 @@
+# Systémové a dočasné soubory (macOS / editory)
+.DS_Store
+**/.DS_Store
+._*
+**/._*
+.AppleDouble
+Thumbs.db
+*.tmp
+*.bak
+*.swp
+
+# Pracovní podklady a exporty (nepatří na produkční web)
+DESKTOP VERZE/
+KOLEKCE VÍN/
+KOLEKCE VÍN/
+MOBILNÍ VERZE/
+MOBILNÍ VERZE/
+WEB KOLEKCE *.png
+*.pdf
+
+# Zálohy předchozích verzí
+zaloha_pred_paralaxem/
+predvadeci_verze_pro_klienta/

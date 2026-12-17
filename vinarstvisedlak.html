@@ -1,0 +1,1417 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Rodinné vinařství SEDLÁK</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,600;0,6..96,700;1,6..96,400&family=Cormorant+Garamond:ital,wght@0,400;1,400&family=Montserrat:wght@300;400&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-paper: #ffffff;
+      --ink-dark: #4a4544;
+      --ink-muted: #55504e;
+      --ink-title: #635d5f;
+      --font-display: 'Bodoni Moda', 'Cormorant Garamond', Georgia, serif;
+      --font-serif: 'Bodoni Moda', 'Cormorant Garamond', Georgia, serif;
+      --font-sans: 'Montserrat', -apple-system, BlinkMacSystemFont, sans-serif;
+      /* Jedním číslem (0) lze kdykoli vypnout veškerý pohyb textů při scrollu i najetí myší */
+      --text-motion-scale: 1;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--bg-paper);
+      color: var(--ink-dark);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      /* clip (místo hidden) neporuší position: sticky v horizontální sekci */
+      overflow-x: clip;
+    }
+
+    img {
+      display: block;
+      max-width: none;
+      user-select: none;
+      -webkit-user-drag: none;
+    }
+
+    /* HORIZONTÁLNÍ PÁS 1: Úvod -> Rod Sedláků -> Vína a terroir */
+    .horizontal-stage {
+      position: relative;
+      width: 100%;
+      /* Výška zajišťuje plynulý čistě vodorovný průchod při svislém scrollu */
+      height: 320vh;
+    }
+
+    .horizontal-sticky {
+      position: sticky;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100vh;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+    }
+
+    .horizontal-track {
+      display: flex;
+      align-items: center;
+      height: 100%;
+      /* Šířka přesně odpovídá součtu šířek panelů (3 × 100vw = 300vw) */
+      width: max-content;
+      will-change: transform;
+    }
+
+    .h-panel {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: visible;
+    }
+
+    /* Proporční plátno 16:9 uvnitř každého panelu, aby pozice odpovídaly referenci na různých monitorech */
+    .scene-canvas {
+      position: relative;
+      width: 100vw;
+      height: min(100vh, 56.25vw);
+      overflow: visible;
+    }
+
+    .art-layer {
+      position: absolute;
+      height: auto;
+      pointer-events: none;
+      transform: perspective(1000px)
+        translate3d(calc(var(--px, 0px) + var(--hx, 0px)), calc(var(--py, 0px) + var(--hy, 0px)), 0)
+        rotateX(var(--hrx, 0deg))
+        rotateY(var(--hry, 0deg))
+        scale(var(--hs, 1));
+      will-change: transform;
+    }
+
+    /* =========================
+       1. ÚVOD: SEDLÁK
+       ========================= */
+    .intro-palava {
+      left: 20.8%;
+      top: 12.5%;
+      width: 96%;
+      z-index: 1;
+      opacity: 0.92;
+    }
+
+    .intro-vinohrady {
+      left: 34.5%;
+      top: 25%;
+      width: 89%;
+      z-index: 2;
+      opacity: 0.96;
+    }
+
+    .intro-sedlak {
+      left: 16.3%;
+      top: 24.5%;
+      width: 67.5%;
+      z-index: 3;
+    }
+
+    .intro-content {
+      position: absolute;
+      left: 50%;
+      top: 43%;
+      transform: translate(-50%, -50%) translate3d(
+        calc((var(--px, 0px) + var(--hx, 0px)) * var(--text-motion-scale, 1)),
+        calc((var(--py, 0px) + var(--hy, 0px)) * var(--text-motion-scale, 1)),
+        0
+      );
+      z-index: 5;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      text-align: left;
+      pointer-events: none;
+      will-change: transform;
+    }
+
+    .intro-kicker {
+      font-family: var(--font-sans);
+      font-weight: 300;
+      font-size: clamp(0.85rem, 1.48vw, 1.82rem);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #5b5556;
+      margin-bottom: 0.16em;
+      margin-left: 0.32em;
+      text-shadow: 0 1px 8px rgba(255, 255, 255, 0.85);
+    }
+
+    .intro-hero-title {
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-variation-settings: "opsz" 24, "wght" 700;
+      font-size: clamp(4.6rem, 16vw, 19.5rem);
+      line-height: 0.86;
+      letter-spacing: 0.035em;
+      color: rgba(88, 82, 84, 0.96);
+      text-transform: uppercase;
+      user-select: none;
+      white-space: nowrap;
+      text-shadow:
+        0 3px 14px rgba(255, 255, 255, 0.72),
+        0 2px 6px rgba(44, 40, 39, 0.16);
+    }
+
+    /* =========================
+       2. ROD SEDLÁKŮ
+       ========================= */
+    .family-trees-bg {
+      left: 41.2%;
+      top: 22.8%;
+      width: 44%;
+      z-index: 1;
+      opacity: 0.62;
+    }
+
+    .family-hills-bg {
+      left: 53.6%;
+      top: 19.5%;
+      width: 72.5%;
+      z-index: 2;
+      opacity: 0.94;
+    }
+
+    /* 2_1 SEDLÁCI RODINA SLUNCE.png má prázdný horní a spodní okraj (obsah y=30%..75.4%); bez popisku ji posouváme níže pro vyvážené zaplnění pravé části */
+    .family-water-img {
+      left: 68%;
+      top: -6%;
+      width: 32%;
+      clip-path: inset(29.5% 0% 24% 0%);
+      z-index: 3;
+    }
+
+    .section-heading {
+      position: absolute;
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-weight: 400;
+      font-variation-settings: "opsz" 32, "wght" 400;
+      font-size: clamp(3rem, 7.2vw, 8.6rem);
+      line-height: 1;
+      letter-spacing: -0.02em;
+      transform: scaleX(0.73) scaleY(1.06) translate3d(
+        calc((var(--px, 0px) + var(--hx, 0px)) * var(--text-motion-scale, 1)),
+        calc((var(--py, 0px) + var(--hy, 0px)) * var(--text-motion-scale, 1)),
+        0
+      );
+      transform-origin: left top;
+      color: var(--ink-title);
+      z-index: 5;
+      white-space: nowrap;
+      will-change: transform;
+    }
+
+    .family-heading {
+      left: 15.6%;
+      top: 14%;
+    }
+
+    .family-lead {
+      position: absolute;
+      left: 22.8%;
+      top: 34%;
+      z-index: 5;
+      font-family: var(--font-sans);
+      font-weight: 300;
+      font-size: clamp(0.84rem, 1.06vw, 1.28rem);
+      line-height: 1.42;
+      letter-spacing: 0.01em;
+      color: #524d4b;
+      transform: translate3d(
+        calc((var(--px, 0px) + var(--hx, 0px)) * var(--text-motion-scale, 1)),
+        calc((var(--py, 0px) + var(--hy, 0px)) * var(--text-motion-scale, 1)),
+        0
+      );
+      will-change: transform;
+    }
+
+    .story-copy {
+      position: absolute;
+      z-index: 5;
+      display: flex;
+      flex-direction: column;
+      gap: clamp(0.85rem, 1.45vw, 1.75rem);
+      font-family: var(--font-sans);
+      font-weight: 300;
+      font-size: clamp(0.82rem, 1.06vw, 1.26rem);
+      line-height: 1.45;
+      letter-spacing: 0.008em;
+      color: #524d4b;
+      transform: translate3d(
+        calc((var(--px, 0px) + var(--hx, 0px)) * var(--text-motion-scale, 1)),
+        calc((var(--py, 0px) + var(--hy, 0px)) * var(--text-motion-scale, 1)),
+        0
+      );
+      will-change: transform;
+    }
+
+    .family-copy {
+      left: 22.8%;
+      top: 44.5%;
+      width: 45%;
+      max-width: 750px;
+    }
+
+    /* =========================
+       3. VÍNA A TERROIR
+       ========================= */
+    .terroir-heading {
+      left: 28.8%;
+      top: 19.5%;
+    }
+
+    .terroir-copy {
+      left: 20%;
+      top: 41.2%;
+      width: 44%;
+      max-width: 740px;
+    }
+
+    .terroir-horizon-bg {
+      left: 61%;
+      top: 62%;
+      width: 39%;
+      z-index: 1;
+      opacity: 0.9;
+    }
+
+    .terroir-trees-bg {
+      left: 79.5%;
+      top: 43.8%;
+      width: 19.2%;
+      z-index: 2;
+      opacity: 0.95;
+    }
+
+    .terroir-riders-img {
+      left: 64.2%;
+      top: 52.2%;
+      width: 24.5%;
+      z-index: 3;
+    }
+
+    /* =========================
+       4. KOLEKCE VÍN (MIZENÍ A OBJEVOVÁNÍ, 3 VRSTVY)
+       ========================= */
+    .collections-stage {
+      position: relative;
+      width: 100%;
+      height: 600vh;
+      background-color: var(--bg-paper);
+    }
+
+    .collections-sticky {
+      position: sticky;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100vh;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background-color: var(--bg-paper);
+    }
+
+    .collections-nav {
+      position: absolute;
+      top: 1.65rem;
+      left: 2.2rem;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(-4px);
+      transition: opacity 0.3s ease, transform 0.3s ease;
+    }
+
+    .collections-nav.is-visible {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateY(0);
+    }
+
+    .nav-pill-btn {
+      appearance: none;
+      border: 1px solid rgba(99, 93, 95, 0.24);
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      color: var(--ink-muted);
+      font-family: var(--font-sans);
+      font-weight: 400;
+      font-size: 0.72rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      padding: 0.55rem 1rem;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: border-color 0.2s ease, color 0.2s ease, background-color 0.2s ease;
+    }
+
+    .nav-pill-btn:hover {
+      border-color: rgba(74, 69, 68, 0.55);
+      color: var(--ink-dark);
+      background: #ffffff;
+    }
+
+    .collections-deck {
+      position: relative;
+      width: min(96vw, 170vh);
+      height: min(92vh, 54vw);
+    }
+
+    .collection-slide {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      visibility: hidden;
+      will-change: opacity;
+      pointer-events: none;
+    }
+
+    .collection-slide.is-active {
+      pointer-events: auto;
+    }
+
+    /* Poměrné plátno 1918:1080 pro přesné vrstvení pozadí, HTML textu a lahve */
+    .collection-scene {
+      position: relative;
+      width: min(100%, 163.3vh);
+      aspect-ratio: 1918 / 1080;
+      max-height: 100%;
+    }
+
+    .c-layer-bg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      z-index: 1;
+      pointer-events: none;
+      transform: perspective(1000px)
+        translate3d(var(--hx, 0px), var(--hy, 0px), 0)
+        rotateX(var(--hrx, 0deg))
+        rotateY(var(--hry, 0deg));
+      will-change: transform;
+    }
+
+    .c-layer-text {
+      position: absolute;
+      left: 48.2%;
+      top: 28.8%;
+      width: 45%;
+      z-index: 4;
+      text-align: center;
+      font-family: var(--font-sans);
+      font-weight: 300;
+      font-size: clamp(0.68rem, min(1.08vw, 1.92vh), 1.3rem);
+      line-height: 1.38;
+      letter-spacing: 0.008em;
+      color: #4b4745;
+      pointer-events: none;
+      transform: translate(-50%, -50%) translate3d(
+        calc((var(--px, 0px) + var(--hx, 0px)) * var(--text-motion-scale, 1)),
+        calc((var(--py, 0px) + var(--hy, 0px)) * var(--text-motion-scale, 1)),
+        0
+      );
+      will-change: transform;
+    }
+
+    .c-layer-text p + p {
+      margin-top: 0.85em;
+    }
+
+    .c-text-label {
+      margin-top: 0.95em;
+      font-size: 0.96em;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: #4b4745;
+    }
+
+    /* Všech 6 kolekcí podle aktuálních podkladů DESKTOP VERZE obsahuje jen čistý název kolekce */
+    .c-text-heading-only .c-text-label {
+      margin-top: 0;
+      font-size: clamp(0.84rem, min(1.42vw, 2.52vh), 1.65rem);
+      line-height: 1.28;
+      letter-spacing: 0.06em;
+    }
+
+    .c-text-icone {
+      left: 50%;
+      top: 20.7%;
+      width: 34%;
+    }
+
+    .c-text-privlastek {
+      left: 49.8%;
+      top: 20.4%;
+      width: 40%;
+    }
+
+    .c-text-special {
+      left: 49.5%;
+      top: 27.6%;
+      width: 36%;
+    }
+
+    .c-text-mzv {
+      left: 48.8%;
+      top: 27.6%;
+      width: 40%;
+    }
+
+    .c-text-obdobi {
+      left: 49.5%;
+      top: 29.8%;
+      width: 36%;
+    }
+
+    .c-text-husi {
+      left: 49.2%;
+      top: 28.4%;
+      width: 40%;
+    }
+
+    .c-collection-link {
+      display: inline-block;
+      color: inherit;
+      text-decoration: none;
+      border-bottom: 1px solid rgba(75, 71, 69, 0.22);
+      padding-bottom: 0.14em;
+      pointer-events: none;
+      transition: color 0.2s ease, border-color 0.2s ease, opacity 0.2s ease;
+    }
+
+    .collection-slide.is-active .c-collection-link {
+      pointer-events: auto;
+      cursor: pointer;
+    }
+
+    .collection-slide.is-active .c-collection-link:hover,
+    .collection-slide.is-active .c-collection-link:focus-visible {
+      color: #242120;
+      border-bottom-color: rgba(36, 33, 32, 0.72);
+      outline: none;
+    }
+
+    .c-layer-bottle {
+      position: absolute;
+      height: auto;
+      z-index: 3;
+      pointer-events: none;
+      transform: perspective(900px)
+        translate3d(var(--hx, 0px), var(--hy, 0px), 0)
+        rotateX(var(--hrx, 0deg))
+        rotateY(var(--hry, 0deg));
+      will-change: transform;
+    }
+
+    /* =========================
+       5. KONTAKT
+       ========================= */
+    .contact-section {
+      position: relative;
+      width: 100%;
+      min-height: 100vh;
+      background-color: var(--bg-paper);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 4rem 6vw 5rem;
+    }
+
+    .contact-art-stage {
+      position: relative;
+      width: min(94vw, 1360px);
+      aspect-ratio: 16 / 4.3;
+      margin-bottom: clamp(2.5rem, 5vh, 4.5rem);
+    }
+
+    .contact-hills {
+      position: absolute;
+      left: 0;
+      top: 4%;
+      width: 74%;
+      height: auto;
+      z-index: 1;
+      pointer-events: none;
+      transform: perspective(1000px)
+        translate3d(calc(var(--px, 0px) + var(--hx, 0px)), calc(var(--py, 0px) + var(--hy, 0px)), 0)
+        rotateX(var(--hrx, 0deg))
+        rotateY(var(--hry, 0deg))
+        scale(var(--hs, 1));
+      will-change: transform;
+    }
+
+    .contact-carriage {
+      position: absolute;
+      left: 19.5%;
+      top: 16%;
+      width: 26.5%;
+      height: auto;
+      transform: perspective(1000px)
+        translate3d(calc(var(--px, 0px) + var(--hx, 0px)), calc(var(--py, 0px) + var(--hy, 0px)), 0)
+        rotateX(var(--hrx, 0deg))
+        rotateY(var(--hry, 0deg))
+        scale(var(--hs, 1))
+        scaleX(-1);
+      z-index: 2;
+      pointer-events: none;
+      will-change: transform;
+    }
+
+    .contact-grid {
+      width: min(92vw, 960px);
+      display: grid;
+      grid-template-columns: repeat(3, minmax(180px, 1fr));
+      gap: 2.5rem 2rem;
+      text-align: center;
+      margin-bottom: clamp(2.2rem, 4.5vh, 3.8rem);
+      transform: translate3d(
+        calc((var(--px, 0px) + var(--hx, 0px)) * var(--text-motion-scale, 1)),
+        calc((var(--py, 0px) + var(--hy, 0px)) * var(--text-motion-scale, 1)),
+        0
+      );
+      will-change: transform;
+    }
+
+    .contact-col h3 {
+      font-family: var(--font-sans);
+      font-weight: 300;
+      font-size: clamp(0.84rem, 1vw, 1.05rem);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--ink-dark);
+      margin-bottom: 0.45rem;
+    }
+
+    .contact-col p {
+      font-family: var(--font-sans);
+      font-weight: 300;
+      font-size: clamp(0.84rem, 1vw, 1.05rem);
+      line-height: 1.55;
+      color: var(--ink-muted);
+    }
+
+    .contact-footer {
+      text-align: center;
+      font-family: var(--font-sans);
+      font-weight: 300;
+      font-size: clamp(0.84rem, 1vw, 1.05rem);
+      line-height: 1.6;
+      color: var(--ink-muted);
+      margin-bottom: 2.2rem;
+      transform: translate3d(
+        calc((var(--px, 0px) + var(--hx, 0px)) * var(--text-motion-scale, 1)),
+        calc((var(--py, 0px) + var(--hy, 0px)) * var(--text-motion-scale, 1)),
+        0
+      );
+      will-change: transform;
+    }
+
+    .contact-footer a {
+      color: var(--ink-muted);
+      text-decoration: none;
+      border-bottom: 1px solid rgba(85, 80, 78, 0.25);
+      transition: color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .contact-footer a:hover {
+      color: var(--ink-dark);
+      border-color: var(--ink-dark);
+    }
+
+    /* RESPONZIVNÍ ÚPRAVA PRO ÚZKÉ OBRAZOVKY / MOBILY */
+    @media (max-width: 860px) {
+      .h-panel {
+        padding: 2rem 6vw;
+      }
+
+      .scene-canvas {
+        height: 84vh;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+      }
+
+      .panel-intro .scene-canvas {
+        align-items: center;
+      }
+
+      .intro-palava {
+        left: 0;
+        top: 22%;
+        width: 115%;
+      }
+
+      .intro-vinohrady {
+        left: 8%;
+        top: 30%;
+        width: 110%;
+      }
+
+      .intro-sedlak {
+        left: 50%;
+        top: 32%;
+        transform: translateX(-50%);
+        width: 96%;
+      }
+
+      .intro-content {
+        top: 44%;
+      }
+
+      .intro-hero-title {
+        font-size: clamp(3.6rem, 16vw, 6.5rem);
+      }
+
+      .family-trees-bg,
+      .family-hills-bg,
+      .terroir-horizon-bg {
+        opacity: 0.45;
+      }
+
+      .section-heading {
+        position: static;
+        font-size: clamp(2.4rem, 10vw, 3.6rem);
+        letter-spacing: -0.015em;
+        transform: scaleX(0.84);
+        transform-origin: left center;
+        margin-bottom: 0.6rem;
+        white-space: normal;
+      }
+
+      .family-lead,
+      .story-copy {
+        position: static;
+        width: 100%;
+        max-width: 100%;
+      }
+
+      .family-lead {
+        font-size: 0.92rem;
+        margin-bottom: 1rem;
+      }
+
+      .story-copy {
+        font-size: 0.88rem;
+        line-height: 1.5;
+        gap: 0.8rem;
+      }
+
+      .family-water-img {
+        position: static;
+        width: min(82%, 340px);
+        margin: -18% auto -16%;
+        clip-path: inset(29.5% 0% 24% 0%);
+      }
+
+      .terroir-trees-bg {
+        left: auto;
+        right: -4vw;
+        top: auto;
+        bottom: 4vh;
+        width: 150px;
+        opacity: 0.45;
+      }
+
+      .terroir-riders-img {
+        position: static;
+        width: min(65%, 250px);
+        margin: 1.2rem auto 0;
+      }
+
+      .collections-nav {
+        top: 1rem;
+        left: 1rem;
+        flex-wrap: wrap;
+        gap: 0.45rem;
+      }
+
+      .nav-pill-btn {
+        font-size: 0.64rem;
+        letter-spacing: 0.1em;
+        padding: 0.45rem 0.78rem;
+      }
+
+      .collections-deck {
+        width: 96vw;
+        height: min(76vh, 56vw);
+      }
+
+      .c-layer-text {
+        font-size: clamp(0.46rem, 1.38vw, 0.72rem);
+        line-height: 1.28;
+      }
+
+      .c-text-heading-only .c-text-label {
+        font-size: clamp(0.62rem, 1.85vw, 0.96rem);
+      }
+
+      .contact-art-stage {
+        aspect-ratio: 16 / 5.5;
+        margin-bottom: 2rem;
+      }
+
+      .contact-hills {
+        width: 96%;
+      }
+
+      .contact-carriage {
+        left: 24%;
+        width: 38%;
+      }
+
+      .contact-grid {
+        grid-template-columns: 1fr;
+        gap: 1.6rem;
+      }
+
+      :root {
+        --text-motion-scale: 0;
+      }
+
+      .art-layer,
+      .text-parallax,
+      .c-layer-bg,
+      .c-layer-bottle,
+      .contact-hills,
+      .contact-carriage {
+        --px: 0px;
+        --py: 0px;
+        --hx: 0px;
+        --hy: 0px;
+        --hrx: 0deg;
+        --hry: 0deg;
+        --hs: 1;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce), (hover: none), (pointer: coarse) {
+      .art-layer,
+      .text-parallax,
+      .c-layer-bg,
+      .c-layer-bottle,
+      .contact-hills,
+      .contact-carriage {
+        --hx: 0px;
+        --hy: 0px;
+        --hrx: 0deg;
+        --hry: 0deg;
+        --hs: 1;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      :root {
+        --text-motion-scale: 0;
+      }
+      .art-layer,
+      .text-parallax,
+      .c-layer-bg,
+      .c-layer-bottle,
+      .contact-hills,
+      .contact-carriage {
+        --px: 0px;
+        --py: 0px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <section class="horizontal-stage" id="horizontalStage">
+    <div class="horizontal-sticky">
+      <div class="horizontal-track" id="horizontalTrack">
+
+        <!-- OBRAZOVKA 1: ÚVOD -->
+        <div class="h-panel panel-intro">
+          <div class="scene-canvas" data-hover-scene="0">
+            <img class="art-layer intro-palava" data-h-panel="0" data-px="24" data-hx="12" data-hy="8" data-hr="1.2" data-hs="0.008" src="images/1_3 Pálava.png" alt="Pálava v pozadí" />
+            <img class="art-layer intro-vinohrady" data-h-panel="0" data-px="14" data-hx="18" data-hy="11" data-hr="1.8" data-hs="0.012" src="images/1_2 vinohrady.png" alt="Řádky vinohradů" />
+            <img class="art-layer intro-sedlak" data-h-panel="0" data-px="-6" data-hx="26" data-hy="16" data-hr="2.6" data-hs="0.022" src="images/1_1 Sedlák a kůň.png" alt="Oráč s pluhem a koněm" />
+
+            <div class="intro-content text-parallax" data-h-panel="0" data-px="-8" data-hx="5" data-hy="3">
+              <div class="intro-kicker">Rodinné vinařství</div>
+              <h1 class="intro-hero-title">SEDLÁK</h1>
+            </div>
+          </div>
+        </div>
+
+        <!-- OBRAZOVKA 2: ROD SEDLÁKŮ -->
+        <div class="h-panel panel-family">
+          <div class="scene-canvas" data-hover-scene="1">
+            <img class="art-layer family-trees-bg" data-h-panel="1" data-px="16" data-hx="14" data-hy="9" data-hr="1.4" data-hs="0.01" src="images/2_2 siluety stromů.png" alt="" aria-hidden="true" />
+            <img class="art-layer family-hills-bg" data-h-panel="1" data-px="24" data-hx="12" data-hy="8" data-hr="1.2" data-hs="0.008" src="images/2_3 lyrické kopce.png" alt="" aria-hidden="true" />
+            <img class="art-layer family-water-img" data-h-panel="1" data-px="-7" data-hx="16" data-hy="16" data-hr="2.8" data-hs="0.025" src="images/2_1 SEDLÁCI RODINA SLUNCE.png" alt="Rodina Sedláků s koňským povozem a zlatým sluncem" />
+
+            <h2 class="section-heading family-heading text-parallax" data-h-panel="1" data-px="-8" data-hx="4.5" data-hy="2.5">Rod Sedláků</h2>
+            <p class="family-lead text-parallax" data-h-panel="1" data-px="-4" data-hx="2.5" data-hy="1.5">Hospodaří na vlastních vinicích už po čtyři generace.</p>
+
+            <div class="story-copy family-copy text-parallax" data-h-panel="1" data-px="-2.5" data-hx="2" data-hy="1.5">
+              <p>Oráč s pluhem a koněm není nikdo jiný, než pradědeček František. Stařečci měli hospodářství, plno zvířectva a polností. Děti byly ještě malé a tak v hospodářství koně udělali velkou službu. Jak děti rostly, zapojovaly se více a tady už příběhy známe z jejich vyprávění...</p>
+              <p>Novodobou historii vinařství začali psát otcové obou dnešních majitelů. V roce 1994 František Sedlák spolu s bratrem Rostislavem začali profesionálně vyrábět víno a vysazovat vinohrady.</p>
+              <p>Jejich synové, bratranci Milan a Jaroslav, ve vinařství začali společně podnikat v roce 2006. Jejich první lahvovaná vína – zkušebních 10 tisíc lahví putovala na trh už pod společným názvem Rodinné vinařství SEDLÁK.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- OBRAZOVKA 3: VÍNA A TERROIR -->
+        <div class="h-panel panel-terroir">
+          <div class="scene-canvas" data-hover-scene="2">
+            <img class="art-layer terroir-horizon-bg" data-h-panel="2" data-px="22" data-hx="12" data-hy="8" data-hr="1.2" data-hs="0.008" src="images/3_3 stromy horizont.png" alt="" aria-hidden="true" />
+            <img class="art-layer terroir-trees-bg" data-h-panel="2" data-px="12" data-hx="18" data-hy="11" data-hr="1.8" data-hs="0.014" src="images/3_2 stromy větší.png" alt="" aria-hidden="true" />
+            <img class="art-layer terroir-riders-img" data-h-panel="2" data-px="-8" data-hx="16" data-hy="16" data-hr="2.8" data-hs="0.025" src="images/3_1 kluci jaro.png" alt="Jezdec s koněm a hříbětem" />
+
+            <h2 class="section-heading terroir-heading text-parallax" data-h-panel="2" data-px="-8" data-hx="4.5" data-hy="2.5">Vína a terroir</h2>
+
+            <div class="story-copy terroir-copy text-parallax" data-h-panel="2" data-px="-2.5" data-hx="2" data-hy="1.5">
+              <p>Našim předkům vždy pomáhali v práci koně a sedlák s koněm se proto stal i naším symbolem. Znamená pro nás poctivost v přístupu k vínům i lidem.</p>
+              <p>Naše vína jsou z odrůd typických pro naši oblast a hroznů zdejších vinic. Díky našim předchůdcům jim rozumíme a díky našim zákazníkům je děláme s pochopením pro současného milovníka vín.</p>
+              <p>Předky ctíme napříč víny, ale i etiketami.</p>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- SEKCE KOLEKCÍ VÍN (MIZENÍ A OBJEVOVÁNÍ, 6 NOVÝCH KOLEKCÍ PODLE DESKTOP VERZE) -->
+  <section class="collections-stage" id="collectionsStage" aria-label="Kolekce vín">
+    <div class="collections-sticky" id="collectionsSticky">
+      <nav class="collections-nav" id="collectionsNav" aria-label="Navigace v kolekcích">
+        <button type="button" class="nav-pill-btn" data-scroll-target="home">Domů</button>
+        <button type="button" class="nav-pill-btn" data-scroll-target="kontakt">Přeskočit na kontakt</button>
+      </nav>
+
+      <div class="collections-deck" id="collectionsDeck">
+        <!-- 1. KOLEKCE ICONE -->
+        <article class="collection-slide">
+          <div class="collection-scene">
+            <img class="c-layer-bg" src="images/kolekce/vrstvy/icone-pozadi.png" alt="" aria-hidden="true" />
+            <div class="c-layer-text c-text-heading-only c-text-icone text-parallax">
+              <div class="c-text-label">
+                <a class="c-collection-link" href="kolekce_vin/icone.html" target="_blank" rel="noopener noreferrer">Kolekce Icone</a>
+              </div>
+            </div>
+            <img class="c-layer-bottle" style="left: 65.62%; top: -0.28%; width: 13.02%;" src="images/kolekce/vrstvy/icone-lahev-leva.png" alt="Kolekce Icone – Chardonnay" />
+            <img class="c-layer-bottle" style="left: 81.20%; top: -0.56%; width: 13.39%;" src="images/kolekce/vrstvy/icone-lahev-prava.png" alt="Kolekce Icone – Merlot" />
+          </div>
+        </article>
+
+        <!-- 2. KOLEKCE PŘÍVLASTKOVÉ -->
+        <article class="collection-slide">
+          <div class="collection-scene">
+            <img class="c-layer-bg" src="images/kolekce/vrstvy/privlastek-pozadi.png" alt="" aria-hidden="true" />
+            <div class="c-layer-text c-text-heading-only c-text-privlastek text-parallax">
+              <div class="c-text-label">
+                <a class="c-collection-link" href="kolekce_vin/privlastek.html" target="_blank" rel="noopener noreferrer">Kolekce Přívlastkové</a>
+              </div>
+            </div>
+            <img class="c-layer-bottle" style="left: 66.46%; top: 0%; width: 11.09%;" src="images/kolekce/vrstvy/privlastek-lahev-leva.png" alt="Kolekce Přívlastkové – Zweigeltrebe pozdní sběr" />
+            <img class="c-layer-bottle" style="left: 82.29%; top: -0.09%; width: 11.15%;" src="images/kolekce/vrstvy/privlastek-lahev-prava.png" alt="Kolekce Přívlastkové – Neuburské pozdní sběr" />
+          </div>
+        </article>
+
+        <!-- 3. KOLEKCE SPECIÁL -->
+        <article class="collection-slide">
+          <div class="collection-scene">
+            <img class="c-layer-bg" src="images/kolekce/vrstvy/special-pozadi.png" alt="" aria-hidden="true" />
+            <div class="c-layer-text c-text-heading-only c-text-special text-parallax">
+              <div class="c-text-label">
+                <a class="c-collection-link" href="kolekce_vin/special.html" target="_blank" rel="noopener noreferrer">Kolekce Speciál</a>
+              </div>
+            </div>
+            <img class="c-layer-bottle" style="left: 13.14%; top: 8.98%; width: 12.20%;" src="images/kolekce/vrstvy/special-lahev-leva.png" alt="Velká červená slípka 2016" />
+            <img class="c-layer-bottle" style="left: 73.57%; top: 8.98%; width: 13.24%;" src="images/kolekce/vrstvy/special-lahev-prava.png" alt="Renomé 2018" />
+          </div>
+        </article>
+
+        <!-- 4. KOLEKCE MORAVSKÉ ZEMSKÉ -->
+        <article class="collection-slide">
+          <div class="collection-scene">
+            <img class="c-layer-bg" src="images/kolekce/vrstvy/01-pozadi.png" alt="" aria-hidden="true" />
+            <div class="c-layer-text c-text-heading-only c-text-mzv text-parallax">
+              <div class="c-text-label">
+                <a class="c-collection-link" href="kolekce_vin/moravske_zemske.html" target="_blank" rel="noopener noreferrer">Kolekce<br />Moravské zemské</a>
+              </div>
+            </div>
+            <img class="c-layer-bottle" style="left: 72.26%; top: 3.61%; width: 11.57%;" src="images/kolekce/vrstvy/mzv-portugal-lahev.png" alt="Kolekce Moravské zemské – Modrý Portugal" />
+          </div>
+        </article>
+
+        <!-- 5. KOLEKCE OBDOBÍ (odkazuje na Jarní, letní, bubliny) -->
+        <article class="collection-slide">
+          <div class="collection-scene">
+            <img class="c-layer-bg" src="images/kolekce/vrstvy/05-pozadi.png" alt="" aria-hidden="true" />
+            <div class="c-layer-text c-text-heading-only c-text-obdobi text-parallax">
+              <div class="c-text-label">
+                <a class="c-collection-link" href="kolekce_vin/jarni_letni_bubliny.html" target="_blank" rel="noopener noreferrer">Kolekce Období</a>
+              </div>
+            </div>
+            <img class="c-layer-bottle" style="left: 72.37%; top: 5.56%; width: 11.37%;" src="images/kolekce/vrstvy/05-lahev.png" alt="Kolekce Období – Sedlákovo letní víno" />
+          </div>
+        </article>
+
+        <!-- 6. KOLEKCE SEDLÁKOVO HUSÍ VÍNO -->
+        <article class="collection-slide">
+          <div class="collection-scene">
+            <img class="c-layer-bg" src="images/kolekce/vrstvy/07-pozadi.png" alt="" aria-hidden="true" />
+            <div class="c-layer-text c-text-heading-only c-text-husi text-parallax">
+              <div class="c-text-label">
+                <a class="c-collection-link" href="kolekce_vin/sedlakovo_husi_vino.html" target="_blank" rel="noopener noreferrer">Kolekce<br />Sedlákovo husí víno</a>
+              </div>
+            </div>
+            <img class="c-layer-bottle" style="left: 72.47%; top: 6.20%; width: 11.05%;" src="images/kolekce/vrstvy/07-lahev.png" alt="Kolekce Sedlákovo husí víno – Rosé Zweigeltrebe" />
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- KONTAKT -->
+  <section class="contact-section" id="kontakt" aria-label="Kontakt">
+    <div class="contact-art-stage" id="contactArtStage">
+      <img class="contact-hills" id="contactHills" src="images/4_2 kopce.png" alt="" aria-hidden="true" />
+      <img class="contact-carriage" id="contactCarriage" src="images/4_1 Sedlák.png" alt="Koňský povoz Rodinného vinařství Sedlák" />
+    </div>
+
+    <div class="contact-grid text-parallax" id="contactGrid">
+      <div class="contact-col">
+        <h3>Rodinné vinařství Sedlák</h3>
+        <p>Svárov 14<br />691 020 Velké Bílovice</p>
+      </div>
+      <div class="contact-col">
+        <h3>Provozovna</h3>
+        <p>Fabián 1494<br />691 020 Velké Bílovice</p>
+      </div>
+      <div class="contact-col">
+        <h3>Provozní doba</h3>
+        <p>Pondělí – pátek 7.30 – 15.30<br />Sobota – neděle zavřeno</p>
+      </div>
+    </div>
+
+    <div class="contact-footer text-parallax" id="contactFooter">
+      <p>Milan Sedlák &amp; Jaroslav Sedlák</p>
+      <p><a href="mailto:info@vinarstvisedlak.cz">info@vinarstvisedlak.cz</a></p>
+    </div>
+
+    <button type="button" class="nav-pill-btn" data-scroll-target="home">Domů</button>
+  </section>
+
+  <script>
+    (function () {
+      const hStage = document.getElementById('horizontalStage');
+      const hTrack = document.getElementById('horizontalTrack');
+      const hLayers = Array.from(document.querySelectorAll('[data-h-panel]'));
+      const hoverScenes = Array.from(document.querySelectorAll('[data-hover-scene]'));
+
+      const cStage = document.getElementById('collectionsStage');
+      const cSticky = document.getElementById('collectionsSticky');
+      const cDeck = document.getElementById('collectionsDeck');
+      const cNav = document.getElementById('collectionsNav');
+      const cSlides = Array.from(document.querySelectorAll('#collectionsDeck .collection-slide'));
+
+      const kontaktEl = document.getElementById('kontakt');
+      const contactArtStage = document.getElementById('contactArtStage');
+      const contactHills = document.getElementById('contactHills');
+      const contactCarriage = document.getElementById('contactCarriage');
+      const contactGrid = document.getElementById('contactGrid');
+      const contactFooter = document.getElementById('contactFooter');
+
+      // Snadno vratné řízení pohybu textů (změna na false nebo --text-motion-scale: 0 vypne pohyb textů)
+      const TEXT_MOTION_CONFIG = {
+        enabled: true
+      };
+
+      const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+      const finePointerQuery = window.matchMedia('(hover: hover) and (pointer: fine)');
+
+      let cTargetProgress = 0;
+      let cSmoothProgress = 0;
+      let cInitialized = false;
+      let cFadeRafId = null;
+
+      function parallaxEnabled() {
+        return window.innerWidth > 860 && !reducedMotionQuery.matches;
+      }
+
+      function hoverEnabled() {
+        return parallaxEnabled() && finePointerQuery.matches;
+      }
+
+      function smoothstep(t) {
+        return t * t * (3 - 2 * t);
+      }
+
+      function updateHorizontalScroll(allowParallax) {
+        if (!hStage || !hTrack) return;
+
+        const rect = hStage.getBoundingClientRect();
+        const scrollableDistance = hStage.offsetHeight - window.innerHeight;
+        if (scrollableDistance <= 0) return;
+
+        const rawProgress = -rect.top / scrollableDistance;
+        const progress = Math.max(0, Math.min(1, rawProgress));
+
+        const viewportWidth = document.documentElement.clientWidth || window.innerWidth;
+        const maxTranslate = Math.max(0, hTrack.offsetWidth - viewportWidth);
+        const translateX = -progress * maxTranslate;
+
+        hTrack.style.transform = `translate3d(${translateX}px, 0, 0)`;
+
+        // Velmi jemný horizontální scroll paralax podle vzdálenosti panelu od středu
+        const activePanelPosition = progress * 2;
+        hLayers.forEach((layer) => {
+          if (!allowParallax) {
+            layer.style.setProperty('--px', '0px');
+            layer.style.setProperty('--py', '0px');
+            return;
+          }
+          const panelIndex = Number(layer.getAttribute('data-h-panel') || 0);
+          const depthX = Number(layer.getAttribute('data-px') || 0);
+          const panelOffset = Math.max(-1.2, Math.min(1.2, activePanelPosition - panelIndex));
+          const px = panelOffset * depthX;
+          layer.style.setProperty('--px', `${px.toFixed(2)}px`);
+        });
+      }
+
+      function renderCollectionsAtProgress(progress) {
+        if (cSlides.length === 0) return;
+
+        const count = cSlides.length;
+        const transitions = count - 1;
+        const opacities = new Array(count).fill(0);
+
+        if (transitions <= 0) {
+          opacities[0] = 1;
+        } else {
+          const scaled = progress * transitions;
+          const idx = Math.min(transitions - 1, Math.floor(scaled));
+          const local = scaled - idx;
+
+          // Čisté plynulé prolnutí bez svislého poskakování
+          const fadeStart = 0.25;
+          const fadeEnd = 0.75;
+
+          if (local <= fadeStart) {
+            opacities[idx] = 1;
+          } else if (local >= fadeEnd) {
+            opacities[idx + 1] = 1;
+          } else {
+            const t = smoothstep((local - fadeStart) / (fadeEnd - fadeStart));
+            opacities[idx] = 1 - t;
+            opacities[idx + 1] = t;
+          }
+        }
+
+        let activeChanged = false;
+        cSlides.forEach((slide, i) => {
+          const op = opacities[i];
+          const wasActive = slide.classList.contains('is-active');
+          const isActive = op > 0.5;
+          if (wasActive !== isActive) activeChanged = true;
+
+          slide.style.opacity = op.toFixed(4);
+          slide.style.visibility = op > 0.005 ? 'visible' : 'hidden';
+          slide.classList.toggle('is-active', isActive);
+        });
+
+        // Při přepnutí na novou kolekci plynule naváže aktuální stav hoveru
+        if (activeChanged && hoverEnabled()) {
+          scheduleHoverTick();
+        }
+
+        // Od 2. kolekce (jakmile se začne objevovat) zůstanou tlačítka trvale viditelná po celou sekci kolekcí
+        if (cNav) {
+          const showNav = progress >= (0.25 / transitions);
+          cNav.classList.toggle('is-visible', showNav);
+        }
+      }
+
+      function tickCollectionsFade() {
+        cFadeRafId = null;
+        const diff = cTargetProgress - cSmoothProgress;
+        if (Math.abs(diff) <= 0.0004 || reducedMotionQuery.matches) {
+          cSmoothProgress = cTargetProgress;
+          renderCollectionsAtProgress(cSmoothProgress);
+          return;
+        }
+        cSmoothProgress += diff * 0.22;
+        renderCollectionsAtProgress(cSmoothProgress);
+        cFadeRafId = window.requestAnimationFrame(tickCollectionsFade);
+      }
+
+      function updateCollectionsFade(immediate) {
+        if (!cStage || cSlides.length === 0) return;
+
+        const rect = cStage.getBoundingClientRect();
+        const scrollableDistance = cStage.offsetHeight - window.innerHeight;
+        if (scrollableDistance <= 0) return;
+
+        const rawProgress = -rect.top / scrollableDistance;
+        cTargetProgress = Math.max(0, Math.min(1, rawProgress));
+
+        if (!cInitialized || immediate || reducedMotionQuery.matches) {
+          cInitialized = true;
+          cSmoothProgress = cTargetProgress;
+          renderCollectionsAtProgress(cSmoothProgress);
+          return;
+        }
+
+        if (cFadeRafId === null) {
+          cFadeRafId = window.requestAnimationFrame(tickCollectionsFade);
+        }
+      }
+
+      function updateContactParallax(allowParallax) {
+        if (!kontaktEl) return;
+
+        if (!allowParallax) {
+          if (contactHills) contactHills.style.setProperty('--py', '0px');
+          if (contactCarriage) {
+            contactCarriage.style.setProperty('--px', '0px');
+            contactCarriage.style.setProperty('--py', '0px');
+          }
+          if (contactGrid) contactGrid.style.setProperty('--py', '0px');
+          if (contactFooter) contactFooter.style.setProperty('--py', '0px');
+          return;
+        }
+
+        const rect = kontaktEl.getBoundingClientRect();
+        const kOffset = Math.max(0, Math.min(1, rect.top / window.innerHeight));
+
+        if (contactHills) {
+          contactHills.style.setProperty('--py', `${(kOffset * -10).toFixed(2)}px`);
+        }
+        if (contactCarriage) {
+          contactCarriage.style.setProperty('--px', `${(kOffset * -10).toFixed(2)}px`);
+          contactCarriage.style.setProperty('--py', `${(kOffset * 4).toFixed(2)}px`);
+        }
+        if (contactGrid) {
+          contactGrid.style.setProperty('--py', `${(kOffset * 4).toFixed(2)}px`);
+        }
+        if (contactFooter) {
+          contactFooter.style.setProperty('--py', `${(kOffset * 3).toFixed(2)}px`);
+        }
+      }
+
+      // =========================
+      // HOVER / POHYB MYŠÍ NA ILUSTRACÍCH (2D/3D INTERAKCE S MĚKKÝM DOJEZDEM)
+      // =========================
+      const hoverControllers = [];
+      let hoverRafId = null;
+
+      function applyHoverVars(el, nx, ny, active, cfg) {
+        if (!el) return;
+        const hx = nx * (cfg.x || 0);
+        const hy = ny * (cfg.y || 0);
+        const hrx = -ny * (cfg.r || 0);
+        const hry = nx * (cfg.r || 0);
+        const hs = 1 + active * (cfg.s || 0);
+        el.style.setProperty('--hx', `${hx.toFixed(2)}px`);
+        el.style.setProperty('--hy', `${hy.toFixed(2)}px`);
+        el.style.setProperty('--hrx', `${hrx.toFixed(2)}deg`);
+        el.style.setProperty('--hry', `${hry.toFixed(2)}deg`);
+        el.style.setProperty('--hs', hs.toFixed(4));
+      }
+
+      function createHoverController(triggerEl, getTargets) {
+        const state = {
+          tx: 0, ty: 0, ta: 0,
+          cx: 0, cy: 0, ca: 0,
+          step() {
+            const lerp = 0.085;
+            state.cx += (state.tx - state.cx) * lerp;
+            state.cy += (state.ty - state.cy) * lerp;
+            state.ca += (state.ta - state.ca) * lerp;
+
+            getTargets().forEach(({ el, x, y, r, s }) => {
+              applyHoverVars(el, state.cx, state.cy, state.ca, { x, y, r, s });
+            });
+
+            return (
+              Math.abs(state.tx - state.cx) > 0.002 ||
+              Math.abs(state.ty - state.cy) > 0.002 ||
+              Math.abs(state.ta - state.ca) > 0.002
+            );
+          },
+          resetImmediate() {
+            state.tx = 0; state.ty = 0; state.ta = 0;
+            state.cx = 0; state.cy = 0; state.ca = 0;
+            getTargets().forEach(({ el }) => applyHoverVars(el, 0, 0, 0, {}));
+          }
+        };
+
+        if (triggerEl) {
+          triggerEl.addEventListener('mousemove', (e) => {
+            if (!hoverEnabled()) return;
+            const rect = triggerEl.getBoundingClientRect();
+            if (!rect.width || !rect.height) return;
+            const nx = Math.max(-1, Math.min(1, ((e.clientX - rect.left) / rect.width - 0.5) * 2));
+            const ny = Math.max(-1, Math.min(1, ((e.clientY - rect.top) / rect.height - 0.5) * 2));
+            state.tx = nx;
+            state.ty = ny;
+            state.ta = 1;
+            scheduleHoverTick();
+          }, { passive: true });
+
+          triggerEl.addEventListener('mouseleave', () => {
+            state.tx = 0;
+            state.ty = 0;
+            state.ta = 0;
+            scheduleHoverTick();
+          });
+        }
+
+        hoverControllers.push(state);
+        return state;
+      }
+
+      function scheduleHoverTick() {
+        if (hoverRafId !== null) return;
+        hoverRafId = window.requestAnimationFrame(tickHover);
+      }
+
+      function tickHover() {
+        hoverRafId = null;
+        if (!hoverEnabled()) {
+          hoverControllers.forEach((ctrl) => ctrl.resetImmediate());
+          return;
+        }
+        let needsMore = false;
+        hoverControllers.forEach((ctrl) => {
+          if (ctrl.step()) needsMore = true;
+        });
+        if (needsMore) {
+          scheduleHoverTick();
+        }
+      }
+
+      // 1) Hover pro jednotlivé scény v horizontální části
+      hoverScenes.forEach((sceneEl) => {
+        const targets = Array.from(sceneEl.querySelectorAll('[data-hx], [data-hy], [data-hr], [data-hs]')).map((el) => ({
+          el,
+          x: Number(el.getAttribute('data-hx') || 0),
+          y: Number(el.getAttribute('data-hy') || 0),
+          r: Number(el.getAttribute('data-hr') || 0),
+          s: Number(el.getAttribute('data-hs') || 0)
+        }));
+        if (targets.length > 0) {
+          createHoverController(sceneEl, () => targets);
+        }
+      });
+
+      // 2) Hover pro kolekce vín – 3 samostatné vrstvy (pozadí, text, lahve) bez zoomu
+      const collectionsTrigger = cSticky || cDeck;
+      if (collectionsTrigger) {
+        createHoverController(collectionsTrigger, () => {
+          const list = [];
+          cSlides.forEach((slide) => {
+            const bgEl = slide.querySelector('.c-layer-bg');
+            const textEl = slide.querySelector('.c-layer-text');
+            const bottleEls = Array.from(slide.querySelectorAll('.c-layer-bottle'));
+            const active = slide.classList.contains('is-active') || Number(slide.style.opacity || 0) > 0.08;
+
+            if (active) {
+              if (bgEl) list.push({ el: bgEl, x: 5, y: 3, r: 0.6, s: 0 });
+              if (textEl) list.push({ el: textEl, x: 3, y: 2, r: 0, s: 0 });
+              bottleEls.forEach((bottleEl) => {
+                list.push({ el: bottleEl, x: 10, y: 6, r: 1.5, s: 0 });
+              });
+            } else {
+              if (bgEl) applyHoverVars(bgEl, 0, 0, 0, {});
+              if (textEl) applyHoverVars(textEl, 0, 0, 0, {});
+              bottleEls.forEach((bottleEl) => applyHoverVars(bottleEl, 0, 0, 0, {}));
+            }
+          });
+          return list;
+        });
+      }
+
+      // 3) Hover pro ilustraci v kontaktu (kopce + povoz) a jemnou reakci textů kontaktu
+      if (contactArtStage) {
+        createHoverController(contactArtStage, () => [
+          { el: contactHills, x: 14, y: 8, r: 1.2, s: 0.01 },
+          { el: contactCarriage, x: 26, y: 14, r: 2.8, s: 0.028 }
+        ]);
+      }
+
+      if (kontaktEl) {
+        createHoverController(kontaktEl, () => [
+          { el: contactGrid, x: 3, y: 2, r: 0, s: 0 },
+          { el: contactFooter, x: 2.5, y: 1.5, r: 0, s: 0 }
+        ]);
+      }
+
+      function updateAll(immediateCollections) {
+        const allowParallax = parallaxEnabled();
+        document.documentElement.style.setProperty(
+          '--text-motion-scale',
+          allowParallax && TEXT_MOTION_CONFIG.enabled ? '1' : '0'
+        );
+        updateHorizontalScroll(allowParallax);
+        updateCollectionsFade(Boolean(immediateCollections));
+        updateContactParallax(allowParallax);
+        if (!hoverEnabled()) {
+          hoverControllers.forEach((ctrl) => ctrl.resetImmediate());
+        }
+      }
+
+      document.querySelectorAll('[data-scroll-target]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const target = btn.getAttribute('data-scroll-target');
+          if (target === 'home') {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          } else if (target === 'kontakt' && kontaktEl) {
+            kontaktEl.scrollIntoView({ behavior: 'smooth' });
+          }
+        });
+      });
+
+      window.addEventListener('scroll', () => updateAll(false), { passive: true });
+      window.addEventListener('resize', () => updateAll(true));
+      window.addEventListener('load', () => updateAll(true));
+      if (reducedMotionQuery.addEventListener) {
+        reducedMotionQuery.addEventListener('change', () => updateAll(true));
+      }
+      if (finePointerQuery.addEventListener) {
+        finePointerQuery.addEventListener('change', () => updateAll(true));
+      }
+      updateAll(true);
+    })();
+  </script>
+</body>
+</html>
