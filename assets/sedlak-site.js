@@ -237,97 +237,106 @@
       setupMobileSlotSize();
     }
 
-    // Jemný paralax pozadí a textů na podstránkách kolekcí (desktop myš+scroll, mobil jemný scroll; lahve stabilní)
-    var ribbonEl = document.querySelector('.collection-ribbon');
-    var titleEl = document.querySelector('.collection-title');
-    var subtitleEl = document.querySelector('.collection-subtitle');
-    var descEl = document.querySelector('.collection-desc');
+  var finePtrQuery = window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)');
 
-    var cLayers = [];
-    if (ribbonEl) cLayers.push({ el: ribbonEl, hx: 14, hy: 7, sy: -0.055 });
-    if (bottomRibbonEl) cLayers.push({ el: bottomRibbonEl, hx: 10, hy: 5, sy: -0.04 });
-    if (mobileLabelEl) cLayers.push({ el: mobileLabelEl, hx: -2, hy: -1, sy: 0.015 });
-    if (titleEl) cLayers.push({ el: titleEl, hx: -5, hy: -3, sy: 0.028 });
-    if (subtitleEl) cLayers.push({ el: subtitleEl, hx: -3.5, hy: -2, sy: 0.02 });
-    if (descEl) cLayers.push({ el: descEl, hx: -3, hy: -2, sy: 0.015 });
+  function initSafeParallax(layers, maxX, maxY) {
+    if (!layers || layers.length === 0) return;
+    var st = { tx: 0, ty: 0, cx: 0, cy: 0, rafId: null };
 
-    var finePtrQuery = window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)');
-    var pState = { tx: 0, ty: 0, cx: 0, cy: 0, rafId: null };
-
-    function canHoverParallax() {
+    function canHover() {
       return window.innerWidth > 860 && !reducedMotion && (!finePtrQuery || finePtrQuery.matches);
     }
 
-    function applyCollectionParallax() {
-      pState.rafId = null;
+    function apply() {
+      st.rafId = null;
       if (reducedMotion) {
-        cLayers.forEach(function (item) {
+        layers.forEach(function (item) {
           item.el.style.setProperty('--cpx', '0px');
           item.el.style.setProperty('--cpy', '0px');
         });
         return;
       }
 
-      if (canHoverParallax()) {
-        pState.cx += (pState.tx - pState.cx) * 0.085;
-        pState.cy += (pState.ty - pState.cy) * 0.085;
+      if (canHover()) {
+        st.cx += (st.tx - st.cx) * 0.085;
+        st.cy += (st.ty - st.cy) * 0.085;
       } else {
-        pState.cx = 0;
-        pState.cy = 0;
+        st.cx = 0;
+        st.cy = 0;
       }
 
-      var scrollOffset = Math.max(-180, Math.min(180, window.scrollY || 0));
-      var scrollGain = window.innerWidth <= 860 ? 0.65 : 1;
+      var sy = Math.max(-160, Math.min(160, window.scrollY || 0));
+      var gain = window.innerWidth <= 860 ? 0.65 : 1;
 
-      cLayers.forEach(function (item) {
-        var px = pState.cx * item.hx;
-        var py = pState.cy * item.hy + scrollOffset * item.sy * scrollGain;
+      layers.forEach(function (item) {
+        var px = Math.max(-maxX, Math.min(maxX, st.cx * item.hx));
+        var py = Math.max(-maxY, Math.min(maxY, st.cy * item.hy + sy * item.sy * gain));
         item.el.style.setProperty('--cpx', px.toFixed(2) + 'px');
         item.el.style.setProperty('--cpy', py.toFixed(2) + 'px');
       });
 
-      if (canHoverParallax() && (Math.abs(pState.tx - pState.cx) > 0.002 || Math.abs(pState.ty - pState.cy) > 0.002)) {
-        pState.rafId = window.requestAnimationFrame(applyCollectionParallax);
+      if (canHover() && (Math.abs(st.tx - st.cx) > 0.002 || Math.abs(st.ty - st.cy) > 0.002)) {
+        st.rafId = window.requestAnimationFrame(apply);
       }
     }
 
-    function scheduleCollectionParallax() {
-      if (pState.rafId === null) {
-        pState.rafId = window.requestAnimationFrame(applyCollectionParallax);
+    function schedule() {
+      if (st.rafId === null) {
+        st.rafId = window.requestAnimationFrame(apply);
       }
     }
 
     document.addEventListener('mousemove', function (e) {
-      if (!canHoverParallax()) return;
+      if (!canHover()) return;
       var vw = window.innerWidth || 1;
       var vh = window.innerHeight || 1;
-      pState.tx = Math.max(-1, Math.min(1, (e.clientX / vw - 0.5) * 2));
-      pState.ty = Math.max(-1, Math.min(1, (e.clientY / vh - 0.5) * 2));
-      scheduleCollectionParallax();
+      st.tx = Math.max(-1, Math.min(1, (e.clientX / vw - 0.5) * 2));
+      st.ty = Math.max(-1, Math.min(1, (e.clientY / vh - 0.5) * 2));
+      schedule();
     }, { passive: true });
 
     document.addEventListener('mouseleave', function () {
-      pState.tx = 0;
-      pState.ty = 0;
-      scheduleCollectionParallax();
+      st.tx = 0;
+      st.ty = 0;
+      schedule();
     });
 
-    window.addEventListener('scroll', scheduleCollectionParallax, { passive: true });
-    window.addEventListener('resize', scheduleCollectionParallax);
-    scheduleCollectionParallax();
+    window.addEventListener('scroll', schedule, { passive: true });
+    window.addEventListener('resize', schedule);
+    schedule();
   }
 
-  // Jemný scroll paralax na detailech vín (pásek a texty jemně plují, lahev zůstává stabilní)
-  if (document.body && document.body.classList.contains('detail-page') && !reducedMotion) {
+  // Jemný paralax pozadí a textů na podstránkách kolekcí (lahve stabilní v popředí, bez odkrytých okrajů)
+  if (document.body && document.body.classList.contains('collection-page')) {
+    var ribbonEl = document.querySelector('.collection-ribbon');
+    var bottomRibbonEl2 = document.querySelector('.mobile-bottom-ribbon');
+    var mobileLabelEl2 = document.querySelector('.mobile-active-wine-name');
+    var titleEl = document.querySelector('.collection-title');
+    var subtitleEl = document.querySelector('.collection-subtitle');
+    var descEl = document.querySelector('.collection-desc');
+
+    var cLayers = [];
+    if (ribbonEl) cLayers.push({ el: ribbonEl, hx: 14, hy: 7, sy: -0.055 });
+    if (bottomRibbonEl2) cLayers.push({ el: bottomRibbonEl2, hx: 10, hy: 5, sy: -0.04 });
+    if (mobileLabelEl2) cLayers.push({ el: mobileLabelEl2, hx: -2, hy: -1, sy: 0.015 });
+    if (titleEl) cLayers.push({ el: titleEl, hx: -5, hy: -3, sy: 0.028 });
+    if (subtitleEl) cLayers.push({ el: subtitleEl, hx: -3.5, hy: -2, sy: 0.02 });
+    if (descEl) cLayers.push({ el: descEl, hx: -3, hy: -2, sy: 0.015 });
+
+    initSafeParallax(cLayers, 14, 10);
+  }
+
+  // Jemný paralax na detailech vín (pásek a texty jemně plují v bezpečných limitech, lahev zůstává stabilní v popředí)
+  if (document.body && document.body.classList.contains('detail-page')) {
     var dRibbon = document.querySelector('.detail-ribbon');
     var dInfo = document.querySelector('.detail-info');
-    function updateDetailParallax() {
-      var sy = Math.max(-140, Math.min(140, window.scrollY || 0));
-      if (dRibbon) dRibbon.style.setProperty('--cpy', (sy * -0.05).toFixed(2) + 'px');
-      if (dInfo) dInfo.style.setProperty('--cpy', (sy * 0.025).toFixed(2) + 'px');
-    }
-    window.addEventListener('scroll', updateDetailParallax, { passive: true });
-    updateDetailParallax();
+    var dNav = document.querySelector('.detail-nav-rows');
+    var dLayers = [];
+    if (dRibbon) dLayers.push({ el: dRibbon, hx: 12, hy: 6, sy: -0.045 });
+    if (dInfo) dLayers.push({ el: dInfo, hx: -4, hy: -2.5, sy: 0.025 });
+    if (dNav) dLayers.push({ el: dNav, hx: -2.5, hy: -1.5, sy: 0.015 });
+
+    initSafeParallax(dLayers, 12, 9);
   }
 
   if (document.readyState === 'complete') {

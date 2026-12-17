@@ -544,7 +544,8 @@
       position: relative;
       width: min(94vw, 1360px);
       aspect-ratio: 16 / 4.3;
-      margin-bottom: clamp(2.5rem, 5vh, 4.5rem);
+      margin-top: -1.8vh;
+      margin-bottom: clamp(3.2rem, 6.2vh, 5.2rem);
     }
 
     .contact-hills {
@@ -582,11 +583,11 @@
 
     .contact-grid {
       width: min(92vw, 960px);
-      margin: 0 auto clamp(2.2rem, 4.5vh, 3.8rem);
+      margin: 0 auto clamp(3.2rem, 6.2vh, 5rem);
       display: grid;
       grid-template-columns: repeat(3, minmax(180px, 1fr));
       justify-items: center;
-      gap: 2.5rem 2rem;
+      gap: 2.8rem 3.4rem;
       text-align: center;
       transform: translate3d(
         calc((var(--px, 0px) + var(--hx, 0px)) * var(--text-motion-scale, 1)),
@@ -625,12 +626,12 @@
 
     .contact-footer {
       width: min(92vw, 960px);
-      margin: 0 auto 2.2rem;
+      margin: 0 auto clamp(3rem, 5.8vh, 4.5rem);
       text-align: center;
       font-family: var(--font-sans);
       font-weight: 300;
       font-size: clamp(0.84rem, 1vw, 1.05rem);
-      line-height: 1.6;
+      line-height: 1.65;
       color: var(--ink-muted);
       transform: translate3d(
         calc((var(--px, 0px) + var(--hx, 0px)) * var(--text-motion-scale, 1)),
@@ -638,6 +639,10 @@
         0
       );
       will-change: transform;
+    }
+
+    .contact-footer p + p {
+      margin-top: 0.5rem;
     }
 
     .contact-footer a {
@@ -708,15 +713,16 @@
 
       .panel-family .scene-canvas,
       .panel-terroir .scene-canvas {
-        gap: 0.35rem;
+        gap: 0.3rem;
       }
 
       .family-trees-bg {
-        left: 2%;
-        top: auto;
-        bottom: 10%;
-        width: 65%;
-        opacity: 0.42;
+        left: 4%;
+        top: 1%;
+        bottom: auto;
+        width: 58%;
+        z-index: 1;
+        opacity: 0.36;
       }
 
       .terroir-horizon-bg {
@@ -728,17 +734,18 @@
       }
 
       .family-hills-bg {
-        left: 6%;
-        top: auto;
-        bottom: 5%;
-        width: 90%;
+        position: static;
+        order: 1;
+        width: 106%;
+        margin: 0 -3% 0.25rem;
         z-index: 2;
-        opacity: 0.45;
+        opacity: 0.78;
       }
 
       .section-heading {
         position: static;
-        font-size: clamp(1.75rem, 7.6vw, 2.55rem);
+        order: 2;
+        font-size: clamp(1.7rem, 7.2vw, 2.45rem);
         letter-spacing: -0.015em;
         transform: scaleX(0.84) translate3d(
           calc(var(--px, 0px) * var(--text-motion-scale, 1)),
@@ -746,7 +753,7 @@
           0
         );
         transform-origin: left center;
-        margin-bottom: 0.25rem;
+        margin-bottom: 0.2rem;
         white-space: normal;
       }
 
@@ -758,21 +765,24 @@
       }
 
       .family-lead {
-        font-size: clamp(0.76rem, 3.2vw, 0.9rem);
-        margin-bottom: 0.35rem;
+        order: 3;
+        font-size: clamp(0.74rem, 3.1vw, 0.88rem);
+        margin-bottom: 0.3rem;
       }
 
       .story-copy {
-        font-size: clamp(0.71rem, 2.95vw, 0.85rem);
-        line-height: 1.38;
-        gap: 0.45rem;
+        order: 4;
+        font-size: clamp(0.69rem, 2.85vw, 0.83rem);
+        line-height: 1.35;
+        gap: 0.4rem;
       }
 
       .family-water-img {
         position: relative;
-        z-index: 3;
-        width: min(58vw, 220px);
-        margin: -15% auto -12%;
+        order: 5;
+        z-index: 4;
+        width: min(55vw, 205px);
+        margin: -13% auto -10%;
         clip-path: inset(29.5% 0% 24% 0%);
       }
 
@@ -817,60 +827,63 @@
       }
 
       .c-layer-bg {
-        left: -12%;
+        left: -3%;
         right: auto;
-        top: 52%;
+        top: 56%;
         bottom: auto;
-        width: 124%;
+        width: 106%;
         height: auto;
+        z-index: 1;
         transform: translateY(-50%) translate3d(calc(var(--px, 0px) + var(--hx, 0px)), calc(var(--py, 0px) + var(--hy, 0px)), 0);
       }
 
       .c-layer-text {
         left: 50% !important;
-        top: 15% !important;
+        top: 10.5% !important;
         width: 88% !important;
+        z-index: 4;
         font-size: clamp(0.76rem, 3.1vw, 0.96rem);
         line-height: 1.32;
       }
 
       .c-text-heading-only .c-text-label {
-        font-size: clamp(1.08rem, 4.8vw, 1.55rem);
-        line-height: 1.24;
+        font-size: clamp(1.06rem, 4.7vw, 1.5rem);
+        line-height: 1.22;
       }
 
-      /* Lahve zůstávají na mobilu zcela stabilní, syté a čitelné */
+      /* Všechny lahve napříč kolekcemi na stejné linii, poměrově shodné velikosti a vždy nad pozadím i pod názvem */
       .c-layer-bottle {
         top: auto !important;
         bottom: 4% !important;
-        transform: none !important;
+        height: 54% !important;
+        width: auto !important;
+        z-index: 5 !important;
+        transform: translateX(-50%) !important;
       }
 
       .c-layer-bottle:nth-child(3):last-child {
-        left: 36% !important;
-        width: 28% !important;
+        left: 50% !important;
       }
 
       .c-layer-bottle:nth-child(3):not(:last-child) {
-        left: 21% !important;
-        width: 25% !important;
+        left: 34% !important;
       }
 
       .c-layer-bottle:nth-child(4) {
-        left: 54% !important;
-        width: 25% !important;
+        left: 66% !important;
       }
 
       .contact-section {
         min-height: 100vh;
         min-height: 100svh;
-        padding: 3.5rem 5.5vw 4rem;
+        padding: 2.4rem 6vw 4.5rem;
       }
 
       .contact-art-stage {
         width: 96vw;
-        aspect-ratio: 16 / 6;
-        margin-bottom: 1.4rem;
+        aspect-ratio: 16 / 5.6;
+        margin-top: -1.5rem;
+        margin-bottom: 2.6rem;
       }
 
       .contact-hills {
@@ -886,12 +899,12 @@
 
       .contact-grid {
         grid-template-columns: 1fr;
-        gap: 1.15rem;
-        margin-bottom: 1.4rem;
+        gap: 2.1rem;
+        margin-bottom: 2.6rem;
       }
 
       .contact-footer {
-        margin-bottom: 1.5rem;
+        margin-bottom: 2.8rem;
       }
 
       :root {
