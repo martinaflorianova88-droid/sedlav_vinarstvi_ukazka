@@ -1,3 +1,9 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
 :root {
   --bg-white: #ffffff;
   --bg-detail: #fdf9f3;
@@ -292,12 +298,12 @@ body.detail-page {
   background-color: var(--bg-detail);
   color: var(--ink-body);
   font-family: var(--font-sans);
-  overflow-x: hidden;
+  overflow-x: clip;
   position: relative;
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: center;
-  padding: clamp(4.8rem, 8vh, 5.8rem) clamp(1.5rem, 5vw, 5rem) clamp(2.5rem, 5vh, 4rem);
+  padding: clamp(5.2rem, 9.5vh, 7rem) clamp(1.5rem, 5vw, 5rem) clamp(2.5rem, 5vh, 4rem);
 }
 
 .detail-ribbon {
@@ -332,30 +338,37 @@ body.detail-page {
   width: min(92vw, 1260px);
   display: grid;
   grid-template-columns: minmax(190px, 0.36fr) minmax(300px, 0.64fr);
-  align-items: center;
+  align-items: start;
   gap: clamp(2rem, 5vw, 5.5rem);
 }
 
 .detail-bottle-wrap {
   position: relative;
   z-index: 15;
+  height: clamp(340px, 72vh, 660px);
   display: flex;
   justify-content: center;
-  align-items: center;
+  align-items: flex-end;
 }
 
 .detail-bottle-img {
   display: block;
-  height: clamp(320px, 74vh, 720px);
+  height: calc(100% * var(--detail-bottle-ratio, 1));
+  max-height: 100%;
   width: auto;
   max-width: 100%;
   object-fit: contain;
+  object-position: center bottom;
   filter: drop-shadow(0 18px 28px rgba(40, 35, 30, 0.08));
 }
 
 .detail-content {
   width: 100%;
   max-width: 720px;
+  min-height: clamp(340px, 72vh, 660px);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
 }
 
 .detail-header-card {
@@ -484,32 +497,42 @@ body.detail-page {
     padding: 0.45rem 0.78rem;
   }
 
-  /* MOBILNÍ GALERIE VÍN (5 lahví v oblouku + swipe + název pod středem) */
+  /* MOBILNÍ GALERIE VÍN (karusel se swipem až ke krajním lahvím + název pod středem) */
   body.collection-page {
+    width: 100%;
     justify-content: flex-start;
+    overflow-x: clip;
     padding: 4.4rem 0 2.4rem;
   }
 
   .collection-header {
     width: 100%;
-    margin-bottom: 0.75rem;
+    max-width: 100%;
+    margin: 0 auto 0.75rem;
     padding: 0 6vw;
+    text-align: center;
   }
 
   .collection-title {
-    font-size: clamp(1.2rem, 5.2vw, 1.6rem);
+    padding-left: 0;
+    font-size: clamp(1.16rem, 5vw, 1.55rem);
     letter-spacing: 0.11em;
+    overflow-wrap: break-word;
   }
 
   .collection-subtitle {
+    padding-left: 0;
     font-size: clamp(0.68rem, 2.8vw, 0.85rem);
     margin-top: 0.6rem;
   }
 
   .collection-desc {
-    font-size: clamp(0.76rem, 3.2vw, 0.92rem);
+    width: 100%;
+    max-width: 100%;
+    margin: 0.7rem auto 0;
+    font-size: clamp(0.74rem, 3.1vw, 0.9rem);
     line-height: 1.44;
-    margin-top: 0.7rem;
+    overflow-wrap: break-word;
   }
 
   .collection-stage {
@@ -519,7 +542,7 @@ body.detail-page {
     flex-direction: column;
     align-items: center;
     width: 100%;
-    overflow: visible;
+    overflow-x: clip;
   }
 
   .collection-ribbon {
@@ -544,8 +567,18 @@ body.detail-page {
     overflow-y: visible;
     scroll-snap-type: x mandatory;
     -webkit-overflow-scrolling: touch;
+    overscroll-behavior-x: contain;
+    touch-action: pan-x pan-y;
     scrollbar-width: none;
-    padding: 3.6rem calc(50vw - (var(--mobile-slot, 19vw) / 2)) 2.4rem;
+    padding: 3.4rem 0 2.3rem;
+  }
+
+  .bottles-row::before,
+  .bottles-row::after {
+    content: '';
+    flex: 0 0 calc(50% - (var(--mobile-slot, 19vw) / 2));
+    height: 1px;
+    pointer-events: none;
   }
 
   .bottles-row.is-two-bottles {
@@ -554,6 +587,11 @@ body.detail-page {
     padding: 1.8rem 6vw 1.6rem;
     overflow-x: visible;
     scroll-snap-type: none;
+  }
+
+  .bottles-row.is-two-bottles::before,
+  .bottles-row.is-two-bottles::after {
+    display: none;
   }
 
   .bottles-row::-webkit-scrollbar {
@@ -565,6 +603,9 @@ body.detail-page {
     flex: 0 0 auto;
     scroll-snap-align: center;
     justify-content: flex-end;
+    user-select: none;
+    -webkit-user-drag: none;
+    touch-action: pan-x pan-y;
   }
 
   .bottles-row.is-two-bottles .bottle-card {
@@ -618,7 +659,7 @@ body.detail-page {
     will-change: transform;
   }
 
-  /* MOBILNÍ DETAIL VÍNA (lahev vlevo + popis vpravo, pásek pod nimi, lišty dole) */
+  /* MOBILNÍ DETAIL VÍNA (pevná výška a sjednocená pozice lahve + popis vpravo, pásek pod nimi, lišty dole) */
   body.detail-page {
     align-items: flex-start;
     padding: 4.5rem 5vw 2.8rem;
@@ -627,26 +668,34 @@ body.detail-page {
   .detail-layout {
     grid-template-columns: 0.37fr 0.63fr;
     gap: 0.9rem 1rem;
-    align-items: center;
+    align-items: start;
     width: 100%;
   }
 
   .detail-content {
     display: contents;
+    min-height: 0;
   }
 
   .detail-bottle-wrap {
     grid-column: 1;
     grid-row: 1;
+    height: clamp(235px, 38svh, 305px);
+    align-items: flex-end;
   }
 
   .detail-bottle-img {
-    height: clamp(235px, 40vh, 330px);
+    height: calc(100% * var(--detail-bottle-ratio, 1));
+    max-height: 100%;
   }
 
   .detail-info {
     grid-column: 2;
     grid-row: 1;
+    min-height: clamp(235px, 38svh, 305px);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
   }
 
   .detail-header-card {

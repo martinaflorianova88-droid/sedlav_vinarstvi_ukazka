@@ -138,8 +138,11 @@
       document.title = titleText + ' — Rodinné vinařství SEDLÁK';
       document.getElementById('wineTitle').textContent = titleText;
       document.getElementById('wineCollectionLabel').textContent = col.title;
-      document.getElementById('detailBottleImg').src = col.dir + wineFile;
-      document.getElementById('detailBottleImg').alt = titleText;
+      var bottleEl = document.getElementById('detailBottleImg');
+      bottleEl.src = col.dir + wineFile;
+      bottleEl.alt = titleText;
+      var bottleRatio = wineFile === '5 SEKT.png' ? '0.94' : (wineFile === '4 FRIZZANTE.png' ? '0.97' : '1');
+      bottleEl.style.setProperty('--detail-bottle-ratio', bottleRatio);
       document.getElementById('detailRibbon').src = col.ribbon;
       document.getElementById('navBackLink').href = col.page;
 

@@ -192,7 +192,7 @@
       }
 
       rowEl.classList.remove('is-two-bottles');
-      var slotVw = cards.length >= 4 ? '19vw' : '25vw';
+      var slotVw = cards.length >= 4 ? '19vw' : '26vw';
       rowEl.style.setProperty('--mobile-slot', slotVw);
 
       centerInitialCarouselCard();
@@ -263,8 +263,52 @@
     }
 
     if (rowEl) {
+      var dragState = { active: false, pointerId: null, startX: 0, startScroll: 0, moved: false };
+      var suppressClickUntil = 0;
+
+      rowEl.addEventListener('dragstart', function (e) {
+        e.preventDefault();
+      });
+
       rowEl.addEventListener('touchstart', function () { userInteracted = true; }, { passive: true });
-      rowEl.addEventListener('pointerdown', function () { userInteracted = true; }, { passive: true });
+      rowEl.addEventListener('pointerdown', function (e) {
+        userInteracted = true;
+        if (window.innerWidth > 860 || isTwoBottlePair || e.pointerType === 'touch') return;
+        dragState.active = true;
+        dragState.pointerId = e.pointerId;
+        dragState.startX = e.clientX;
+        dragState.startScroll = rowEl.scrollLeft;
+        dragState.moved = false;
+        rowEl.style.scrollSnapType = 'none';
+      });
+
+      window.addEventListener('pointermove', function (e) {
+        if (!dragState.active || e.pointerId !== dragState.pointerId) return;
+        var dx = e.clientX - dragState.startX;
+        if (Math.abs(dx) > 6) dragState.moved = true;
+        rowEl.scrollLeft = dragState.startScroll - dx;
+      }, { passive: true });
+
+      function endPointerDrag(e) {
+        if (!dragState.active || (e && e.pointerId !== dragState.pointerId)) return;
+        dragState.active = false;
+        if (dragState.moved) {
+          suppressClickUntil = Date.now() + 220;
+        }
+        rowEl.style.removeProperty('scroll-snap-type');
+        updateMobileCarousel();
+      }
+
+      window.addEventListener('pointerup', endPointerDrag);
+      window.addEventListener('pointercancel', endPointerDrag);
+
+      rowEl.addEventListener('click', function (e) {
+        if (Date.now() < suppressClickUntil) {
+          e.preventDefault();
+          e.stopPropagation();
+        }
+      }, true);
+
       rowEl.addEventListener('scroll', scheduleCarouselUpdate, { passive: true });
       window.addEventListener('resize', setupMobileSlotSize);
       window.addEventListener('load', setupMobileSlotSize);
