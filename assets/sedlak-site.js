@@ -147,30 +147,120 @@
     }
   });
 
-  // Jemný paralax pozadí a textů na podstránkách kolekcí (lahve zůstávají zcela stabilní)
+  // Mobilní 5-lahvový karusel se swipem a názvem prostřední odrůdy + jemný paralax (lahve bez paralaxu)
   if (document.body && document.body.classList.contains('collection-page')) {
+    var rowEl = document.querySelector('.bottles-row');
+    var cards = rowEl ? Array.from(rowEl.querySelectorAll('.bottle-card')) : [];
+    var mobileLabelEl = document.querySelector('.mobile-active-wine-name');
+    var bottomRibbonEl = document.querySelector('.mobile-bottom-ribbon');
+    var mobileCarouselInit = false;
+    var carouselRafId = null;
+
+    function setupMobileSlotSize() {
+      if (!rowEl || cards.length === 0) return;
+      if (window.innerWidth > 860) {
+        cards.forEach(function (card) {
+          card.style.removeProperty('z-index');
+          var fig = card.querySelector('.bottle-figure');
+          if (fig) {
+            fig.style.removeProperty('--m-scale');
+            fig.style.removeProperty('--m-dy');
+          }
+        });
+        mobileCarouselInit = false;
+        return;
+      }
+
+      var slotVw = cards.length >= 4 ? '19vw' : (cards.length === 3 ? '25vw' : '32vw');
+      rowEl.style.setProperty('--mobile-slot', slotVw);
+
+      if (!mobileCarouselInit) {
+        mobileCarouselInit = true;
+        var initialIdx = cards.length >= 5 ? 2 : (cards.length === 3 ? 1 : 0);
+        var targetCard = cards[initialIdx];
+        if (targetCard) {
+          var initLeft = targetCard.offsetLeft - (rowEl.clientWidth - targetCard.offsetWidth) / 2;
+          rowEl.scrollLeft = Math.max(0, initLeft);
+        }
+      }
+      updateMobileCarousel();
+    }
+
+    function updateMobileCarousel() {
+      carouselRafId = null;
+      if (!rowEl || window.innerWidth > 860 || cards.length === 0) return;
+
+      var centerX = rowEl.scrollLeft + rowEl.clientWidth / 2;
+      var slotW = cards[0].getBoundingClientRect().width || (window.innerWidth * 0.19);
+      var bestCard = cards[0];
+      var bestDist = Infinity;
+
+      cards.forEach(function (card) {
+        var cardCenter = card.offsetLeft + card.offsetWidth / 2;
+        var d = Math.abs((cardCenter - centerX) / Math.max(1, slotW));
+        var norm = Math.max(0, 1 - Math.min(2.2, d) / 2.2);
+        var scale = 0.88 + 0.38 * Math.pow(norm, 1.45);
+        var dy = 10 * Math.max(0, 1 - d);
+
+        var fig = card.querySelector('.bottle-figure');
+        if (fig) {
+          fig.style.setProperty('--m-scale', scale.toFixed(3));
+          fig.style.setProperty('--m-dy', dy.toFixed(1) + 'px');
+        }
+        card.style.zIndex = String(Math.round(20 - d * 5));
+
+        if (d < bestDist) {
+          bestDist = d;
+          bestCard = card;
+        }
+      });
+
+      if (mobileLabelEl && bestCard) {
+        var img = bestCard.querySelector('.bottle-img');
+        var name = cleanWineNameFromSrc(img && img.getAttribute('src'));
+        if (mobileLabelEl.textContent !== name) {
+          mobileLabelEl.textContent = name;
+        }
+      }
+    }
+
+    function scheduleCarouselUpdate() {
+      if (carouselRafId === null) {
+        carouselRafId = window.requestAnimationFrame(updateMobileCarousel);
+      }
+    }
+
+    if (rowEl) {
+      rowEl.addEventListener('scroll', scheduleCarouselUpdate, { passive: true });
+      window.addEventListener('resize', setupMobileSlotSize);
+      window.addEventListener('load', setupMobileSlotSize);
+      setupMobileSlotSize();
+    }
+
+    // Jemný paralax pozadí a textů na podstránkách kolekcí (desktop myš+scroll, mobil jemný scroll; lahve stabilní)
     var ribbonEl = document.querySelector('.collection-ribbon');
     var titleEl = document.querySelector('.collection-title');
     var subtitleEl = document.querySelector('.collection-subtitle');
     var descEl = document.querySelector('.collection-desc');
 
     var cLayers = [];
-    if (ribbonEl) cLayers.push({ el: ribbonEl, hx: 14, hy: 7, sy: -0.05 });
-    if (titleEl) cLayers.push({ el: titleEl, hx: -5, hy: -3, sy: 0.025 });
-    if (subtitleEl) cLayers.push({ el: subtitleEl, hx: -3.5, hy: -2, sy: 0.018 });
-    if (descEl) cLayers.push({ el: descEl, hx: -3, hy: -2, sy: 0.014 });
+    if (ribbonEl) cLayers.push({ el: ribbonEl, hx: 14, hy: 7, sy: -0.055 });
+    if (bottomRibbonEl) cLayers.push({ el: bottomRibbonEl, hx: 10, hy: 5, sy: -0.04 });
+    if (mobileLabelEl) cLayers.push({ el: mobileLabelEl, hx: -2, hy: -1, sy: 0.015 });
+    if (titleEl) cLayers.push({ el: titleEl, hx: -5, hy: -3, sy: 0.028 });
+    if (subtitleEl) cLayers.push({ el: subtitleEl, hx: -3.5, hy: -2, sy: 0.02 });
+    if (descEl) cLayers.push({ el: descEl, hx: -3, hy: -2, sy: 0.015 });
 
     var finePtrQuery = window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)');
     var pState = { tx: 0, ty: 0, cx: 0, cy: 0, rafId: null };
 
-    function canRunParallax() {
+    function canHoverParallax() {
       return window.innerWidth > 860 && !reducedMotion && (!finePtrQuery || finePtrQuery.matches);
     }
 
     function applyCollectionParallax() {
       pState.rafId = null;
-      if (!canRunParallax()) {
-        pState.cx = 0; pState.cy = 0;
+      if (reducedMotion) {
         cLayers.forEach(function (item) {
           item.el.style.setProperty('--cpx', '0px');
           item.el.style.setProperty('--cpy', '0px');
@@ -178,18 +268,25 @@
         return;
       }
 
-      pState.cx += (pState.tx - pState.cx) * 0.085;
-      pState.cy += (pState.ty - pState.cy) * 0.085;
+      if (canHoverParallax()) {
+        pState.cx += (pState.tx - pState.cx) * 0.085;
+        pState.cy += (pState.ty - pState.cy) * 0.085;
+      } else {
+        pState.cx = 0;
+        pState.cy = 0;
+      }
+
       var scrollOffset = Math.max(-180, Math.min(180, window.scrollY || 0));
+      var scrollGain = window.innerWidth <= 860 ? 0.65 : 1;
 
       cLayers.forEach(function (item) {
         var px = pState.cx * item.hx;
-        var py = pState.cy * item.hy + scrollOffset * item.sy;
+        var py = pState.cy * item.hy + scrollOffset * item.sy * scrollGain;
         item.el.style.setProperty('--cpx', px.toFixed(2) + 'px');
         item.el.style.setProperty('--cpy', py.toFixed(2) + 'px');
       });
 
-      if (Math.abs(pState.tx - pState.cx) > 0.002 || Math.abs(pState.ty - pState.cy) > 0.002) {
+      if (canHoverParallax() && (Math.abs(pState.tx - pState.cx) > 0.002 || Math.abs(pState.ty - pState.cy) > 0.002)) {
         pState.rafId = window.requestAnimationFrame(applyCollectionParallax);
       }
     }
@@ -201,7 +298,7 @@
     }
 
     document.addEventListener('mousemove', function (e) {
-      if (!canRunParallax()) return;
+      if (!canHoverParallax()) return;
       var vw = window.innerWidth || 1;
       var vh = window.innerHeight || 1;
       pState.tx = Math.max(-1, Math.min(1, (e.clientX / vw - 0.5) * 2));
@@ -218,6 +315,19 @@
     window.addEventListener('scroll', scheduleCollectionParallax, { passive: true });
     window.addEventListener('resize', scheduleCollectionParallax);
     scheduleCollectionParallax();
+  }
+
+  // Jemný scroll paralax na detailech vín (pásek a texty jemně plují, lahev zůstává stabilní)
+  if (document.body && document.body.classList.contains('detail-page') && !reducedMotion) {
+    var dRibbon = document.querySelector('.detail-ribbon');
+    var dInfo = document.querySelector('.detail-info');
+    function updateDetailParallax() {
+      var sy = Math.max(-140, Math.min(140, window.scrollY || 0));
+      if (dRibbon) dRibbon.style.setProperty('--cpy', (sy * -0.05).toFixed(2) + 'px');
+      if (dInfo) dInfo.style.setProperty('--cpy', (sy * 0.025).toFixed(2) + 'px');
+    }
+    window.addEventListener('scroll', updateDetailParallax, { passive: true });
+    updateDetailParallax();
   }
 
   if (document.readyState === 'complete') {

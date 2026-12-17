@@ -192,6 +192,11 @@ body.collection-page {
   will-change: transform;
 }
 
+.mobile-bottom-ribbon,
+.mobile-active-wine-name {
+  display: none;
+}
+
 .bottles-row {
   position: relative;
   z-index: 2;
@@ -295,10 +300,16 @@ body.detail-page {
   left: -3%;
   width: 106%;
   top: 52%;
-  transform: translateY(-50%);
+  transform: translateY(-50%) translate3d(var(--cpx, 0px), var(--cpy, 0px), 0);
   height: auto;
   pointer-events: none;
   z-index: 1;
+  will-change: transform;
+}
+
+.detail-info {
+  transform: translate3d(var(--cpx, 0px), var(--cpy, 0px), 0);
+  will-change: transform;
 }
 
 .detail-layout {
@@ -457,44 +468,195 @@ body.detail-page {
     padding: 0.45rem 0.78rem;
   }
 
+  /* MOBILNÍ GALERIE VÍN (5 lahví v oblouku + swipe + název pod středem) */
+  body.collection-page {
+    justify-content: flex-start;
+    padding: 4.4rem 0 2.4rem;
+  }
+
+  .collection-header {
+    width: 100%;
+    margin-bottom: 0.75rem;
+    padding: 0 6vw;
+  }
+
+  .collection-title {
+    font-size: clamp(1.2rem, 5.2vw, 1.6rem);
+    letter-spacing: 0.11em;
+  }
+
+  .collection-subtitle {
+    font-size: clamp(0.68rem, 2.8vw, 0.85rem);
+    margin-top: 0.6rem;
+  }
+
+  .collection-desc {
+    font-size: clamp(0.76rem, 3.2vw, 0.92rem);
+    line-height: 1.44;
+    margin-top: 0.7rem;
+  }
+
   .collection-stage {
-    padding: 1.2rem 1rem 2rem;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+    overflow: visible;
+  }
+
+  .collection-ribbon {
+    position: relative;
+    top: auto;
+    left: -4%;
+    width: 108%;
+    height: auto;
+    transform: translate3d(var(--cpx, 0px), var(--cpy, 0px), 0);
+    margin: -0.2rem 0 0.5rem;
+    z-index: 1;
   }
 
   .bottles-row {
-    flex-wrap: wrap;
-    row-gap: 2.2rem;
-    column-gap: 1.1rem;
+    width: 100%;
+    max-width: 100%;
+    margin: 0;
+    justify-content: flex-start;
+    align-items: flex-end;
+    gap: 0;
+    overflow-x: auto;
+    overflow-y: visible;
+    scroll-snap-type: x mandatory;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    padding: 2.3rem calc(50vw - (var(--mobile-slot, 19vw) / 2)) 2.1rem;
+  }
+
+  .bottles-row::-webkit-scrollbar {
+    display: none;
+  }
+
+  .bottle-card {
+    width: var(--mobile-slot, 19vw);
+    flex: 0 0 auto;
+    scroll-snap-align: center;
+    justify-content: flex-end;
+  }
+
+  .bottle-figure {
+    transform-origin: center bottom;
+    transform: translate3d(0, var(--m-dy, 0px), 0) scale(var(--m-scale, 1));
+    transition: none;
   }
 
   .bottle-img {
-    height: calc(clamp(165px, 28vh, 230px) * var(--bottle-ratio, 1));
+    height: calc(clamp(165px, 31vh, 235px) * var(--bottle-ratio, 1));
   }
 
   .bottle-caption {
-    position: static;
-    transform: none;
-    opacity: 1;
-    margin-top: 0.55rem;
-    font-size: 0.68rem;
-    letter-spacing: 0.08em;
-    white-space: normal;
+    display: none;
+  }
+
+  .mobile-active-wine-name {
+    display: block;
+    width: 88vw;
+    min-height: 2.1em;
+    margin: 0.35rem auto 0;
+    padding-left: 0.14em;
     text-align: center;
-    max-width: 110px;
+    font-family: var(--font-sans);
+    font-weight: 400;
+    font-size: clamp(0.84rem, 3.8vw, 1.06rem);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: #46413e;
+    transform: translate3d(var(--cpx, 0px), var(--cpy, 0px), 0);
+    will-change: transform;
+  }
+
+  .mobile-bottom-ribbon {
+    display: block;
+    position: relative;
+    left: -4%;
+    width: 108%;
+    height: auto;
+    margin-top: 0.65rem;
+    pointer-events: none;
+    transform: translate3d(var(--cpx, 0px), var(--cpy, 0px), 0);
+    will-change: transform;
+  }
+
+  /* MOBILNÍ DETAIL VÍNA (lahev vlevo + popis vpravo, pásek pod nimi, lišty dole) */
+  body.detail-page {
+    align-items: flex-start;
+    padding: 4.5rem 5vw 2.8rem;
   }
 
   .detail-layout {
-    grid-template-columns: 1fr;
-    gap: 1.5rem;
+    grid-template-columns: 0.37fr 0.63fr;
+    gap: 0.9rem 1rem;
+    align-items: center;
     width: 100%;
   }
 
+  .detail-content {
+    display: contents;
+  }
+
+  .detail-bottle-wrap {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
   .detail-bottle-img {
-    height: clamp(240px, 42vh, 360px);
+    height: clamp(235px, 40vh, 330px);
+  }
+
+  .detail-info {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  .detail-header-card {
+    padding: 0.75rem 0.85rem;
+    margin-bottom: 0.85rem;
+  }
+
+  .detail-wine-title {
+    font-size: clamp(0.84rem, 3.5vw, 1.06rem);
+  }
+
+  .detail-varietals,
+  .detail-meta {
+    font-size: clamp(0.72rem, 2.9vw, 0.88rem);
+  }
+
+  .detail-description {
+    font-size: clamp(0.74rem, 3vw, 0.88rem);
+    line-height: 1.38;
+    margin-bottom: 0;
+  }
+
+  .detail-ribbon {
+    position: relative;
+    grid-column: 1 / -1;
+    grid-row: 2;
+    left: -6%;
+    width: 112%;
+    top: auto;
+    transform: translate3d(var(--cpx, 0px), var(--cpy, 0px), 0);
+    margin: 0.55rem 0 0.7rem;
+  }
+
+  .detail-nav-rows {
+    grid-column: 1 / -1;
+    grid-row: 3;
+    width: min(90vw, 440px);
+    margin: 0 auto;
   }
 
   .detail-nav-row {
     grid-template-columns: 56px 1fr 56px;
+    min-height: 3.1rem;
   }
 }
 
@@ -507,9 +669,13 @@ body.detail-page {
   }
 
   .collection-ribbon,
+  .mobile-bottom-ribbon,
+  .mobile-active-wine-name,
   .collection-title,
   .collection-subtitle,
-  .collection-desc {
+  .collection-desc,
+  .detail-ribbon,
+  .detail-info {
     --cpx: 0px;
     --cpy: 0px;
   }

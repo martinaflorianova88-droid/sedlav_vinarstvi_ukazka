@@ -406,7 +406,7 @@
       z-index: 1;
       pointer-events: none;
       transform: perspective(1000px)
-        translate3d(var(--hx, 0px), var(--hy, 0px), 0)
+        translate3d(calc(var(--px, 0px) + var(--hx, 0px)), calc(var(--py, 0px) + var(--hy, 0px)), 0)
         rotateX(var(--hrx, 0deg))
         rotateY(var(--hry, 0deg));
       will-change: transform;
@@ -654,69 +654,99 @@
 
     /* RESPONZIVNÍ ÚPRAVA PRO ÚZKÉ OBRAZOVKY / MOBILY */
     @media (max-width: 860px) {
+      .horizontal-sticky {
+        height: 100vh;
+        height: 100svh;
+      }
+
       .h-panel {
-        padding: 2rem 6vw;
+        height: 100vh;
+        height: 100svh;
+        padding: 1.4rem 5.5vw;
       }
 
       .scene-canvas {
-        height: 84vh;
+        width: 100%;
+        height: auto;
+        max-height: 92svh;
         display: flex;
         flex-direction: column;
         justify-content: center;
       }
 
       .panel-intro .scene-canvas {
+        position: relative;
+        height: 76svh;
         align-items: center;
       }
 
       .intro-palava {
-        left: 0;
-        top: 22%;
-        width: 115%;
+        left: -4%;
+        top: 18%;
+        width: 108%;
       }
 
       .intro-vinohrady {
-        left: 8%;
-        top: 30%;
-        width: 110%;
+        left: 4%;
+        top: 29%;
+        width: 102%;
       }
 
       .intro-sedlak {
-        left: 50%;
-        top: 32%;
-        transform: translateX(-50%);
-        width: 96%;
+        left: 4%;
+        top: 31%;
+        width: 92%;
       }
 
       .intro-content {
-        top: 44%;
+        top: 41%;
       }
 
       .intro-logo-svg {
-        width: clamp(240px, 78vw, 440px);
+        width: clamp(230px, 76vw, 420px);
       }
 
-      .family-trees-bg,
+      .panel-family .scene-canvas,
+      .panel-terroir .scene-canvas {
+        gap: 0.35rem;
+      }
+
+      .family-trees-bg {
+        left: 2%;
+        top: auto;
+        bottom: 10%;
+        width: 65%;
+        opacity: 0.42;
+      }
+
       .terroir-horizon-bg {
-        opacity: 0.45;
+        left: 0;
+        top: auto;
+        bottom: 8%;
+        width: 100%;
+        opacity: 0.42;
       }
 
       .family-hills-bg {
-        left: 10%;
+        left: 6%;
         top: auto;
-        bottom: 6%;
-        width: 94%;
+        bottom: 5%;
+        width: 90%;
         z-index: 2;
         opacity: 0.45;
       }
 
       .section-heading {
         position: static;
-        font-size: clamp(2.4rem, 10vw, 3.6rem);
+        font-size: clamp(1.75rem, 7.6vw, 2.55rem);
         letter-spacing: -0.015em;
-        transform: scaleX(0.84);
+        transform: scaleX(0.84) translate3d(
+          calc(var(--px, 0px) * var(--text-motion-scale, 1)),
+          calc(var(--py, 0px) * var(--text-motion-scale, 1)),
+          0
+        );
         transform-origin: left center;
-        margin-bottom: 0.6rem;
+        margin-bottom: 0.25rem;
         white-space: normal;
       }
 
@@ -728,21 +758,21 @@
       }
 
       .family-lead {
-        font-size: 0.92rem;
-        margin-bottom: 1rem;
+        font-size: clamp(0.76rem, 3.2vw, 0.9rem);
+        margin-bottom: 0.35rem;
       }
 
       .story-copy {
-        font-size: 0.88rem;
-        line-height: 1.5;
-        gap: 0.8rem;
+        font-size: clamp(0.71rem, 2.95vw, 0.85rem);
+        line-height: 1.38;
+        gap: 0.45rem;
       }
 
       .family-water-img {
         position: relative;
         z-index: 3;
-        width: min(82%, 340px);
-        margin: -18% auto -16%;
+        width: min(58vw, 220px);
+        margin: -15% auto -12%;
         clip-path: inset(29.5% 0% 24% 0%);
       }
 
@@ -751,19 +781,19 @@
         right: -4vw;
         top: auto;
         bottom: 4vh;
-        width: 150px;
+        width: 145px;
         opacity: 0.45;
       }
 
       .terroir-riders-img {
         position: static;
-        width: min(65%, 250px);
-        margin: 1.2rem auto 0;
+        width: min(54vw, 210px);
+        margin: 0.65rem auto 0;
       }
 
       .collections-nav {
-        top: 1rem;
-        left: 1rem;
+        top: 0.9rem;
+        left: 0.9rem;
         flex-wrap: wrap;
         gap: 0.45rem;
       }
@@ -776,39 +806,96 @@
 
       .collections-deck {
         width: 96vw;
-        height: min(76vh, 56vw);
+        height: min(74svh, 125vw);
+      }
+
+      .collection-scene {
+        width: 100%;
+        height: 100%;
+        aspect-ratio: auto;
+        max-height: 100%;
+      }
+
+      .c-layer-bg {
+        left: -12%;
+        right: auto;
+        top: 52%;
+        bottom: auto;
+        width: 124%;
+        height: auto;
+        transform: translateY(-50%) translate3d(calc(var(--px, 0px) + var(--hx, 0px)), calc(var(--py, 0px) + var(--hy, 0px)), 0);
       }
 
       .c-layer-text {
-        font-size: clamp(0.46rem, 1.38vw, 0.72rem);
-        line-height: 1.28;
+        left: 50% !important;
+        top: 15% !important;
+        width: 88% !important;
+        font-size: clamp(0.76rem, 3.1vw, 0.96rem);
+        line-height: 1.32;
       }
 
       .c-text-heading-only .c-text-label {
-        font-size: clamp(0.62rem, 1.85vw, 0.96rem);
+        font-size: clamp(1.08rem, 4.8vw, 1.55rem);
+        line-height: 1.24;
+      }
+
+      /* Lahve zůstávají na mobilu zcela stabilní, syté a čitelné */
+      .c-layer-bottle {
+        top: auto !important;
+        bottom: 4% !important;
+        transform: none !important;
+      }
+
+      .c-layer-bottle:nth-child(3):last-child {
+        left: 36% !important;
+        width: 28% !important;
+      }
+
+      .c-layer-bottle:nth-child(3):not(:last-child) {
+        left: 21% !important;
+        width: 25% !important;
+      }
+
+      .c-layer-bottle:nth-child(4) {
+        left: 54% !important;
+        width: 25% !important;
+      }
+
+      .contact-section {
+        min-height: 100vh;
+        min-height: 100svh;
+        padding: 3.5rem 5.5vw 4rem;
       }
 
       .contact-art-stage {
-        aspect-ratio: 16 / 5.5;
-        margin-bottom: 2rem;
+        width: 96vw;
+        aspect-ratio: 16 / 6;
+        margin-bottom: 1.4rem;
       }
 
       .contact-hills {
+        left: 2%;
         width: 96%;
       }
 
       .contact-carriage {
-        left: 24%;
+        left: 28%;
+        top: 14%;
         width: 38%;
       }
 
       .contact-grid {
         grid-template-columns: 1fr;
-        gap: 1.6rem;
+        gap: 1.15rem;
+        margin-bottom: 1.4rem;
+      }
+
+      .contact-footer {
+        margin-bottom: 1.5rem;
       }
 
       :root {
-        --text-motion-scale: 0;
+        --text-motion-scale: 0.45;
       }
 
       .art-layer,
@@ -817,8 +904,6 @@
       .c-layer-bottle,
       .contact-hills,
       .contact-carriage {
-        --px: 0px;
-        --py: 0px;
         --hx: 0px;
         --hy: 0px;
         --hrx: 0deg;
@@ -1102,11 +1187,11 @@
       let cFadeRafId = null;
 
       function parallaxEnabled() {
-        return window.innerWidth > 860 && !reducedMotionQuery.matches;
+        return !reducedMotionQuery.matches;
       }
 
       function hoverEnabled() {
-        return parallaxEnabled() && finePointerQuery.matches;
+        return window.innerWidth > 860 && !reducedMotionQuery.matches && finePointerQuery.matches;
       }
 
       function smoothstep(t) {
@@ -1129,8 +1214,9 @@
 
         hTrack.style.transform = `translate3d(${translateX}px, 0, 0)`;
 
-        // Velmi jemný horizontální scroll paralax podle vzdálenosti panelu od středu
+        // Velmi jemný horizontální scroll paralax podle vzdálenosti panelu od středu (na mobilu zjemněno na 0.45)
         const activePanelPosition = progress * 2;
+        const pScale = window.innerWidth <= 860 ? 0.45 : 1;
         hLayers.forEach((layer) => {
           if (!allowParallax) {
             layer.style.setProperty('--px', '0px');
@@ -1140,7 +1226,7 @@
           const panelIndex = Number(layer.getAttribute('data-h-panel') || 0);
           const depthX = Number(layer.getAttribute('data-px') || 0);
           const panelOffset = Math.max(-1.2, Math.min(1.2, activePanelPosition - panelIndex));
-          const px = panelOffset * depthX;
+          const px = panelOffset * depthX * pScale;
           layer.style.setProperty('--px', `${px.toFixed(2)}px`);
         });
       }
@@ -1175,6 +1261,8 @@
         }
 
         let activeChanged = false;
+        const allowScrollParallax = parallaxEnabled();
+        const mobileFactor = window.innerWidth <= 860 ? 0.65 : 0.45;
         cSlides.forEach((slide, i) => {
           const op = opacities[i];
           const wasActive = slide.classList.contains('is-active');
@@ -1184,6 +1272,19 @@
           slide.style.opacity = op.toFixed(4);
           slide.style.visibility = op > 0.005 ? 'visible' : 'hidden';
           slide.classList.toggle('is-active', isActive);
+
+          // Jemný scroll paralax jen pro pozadí a název (lahve zůstávají zcela stabilní)
+          const bgEl = slide.querySelector('.c-layer-bg');
+          const textEl = slide.querySelector('.c-layer-text');
+          if (allowScrollParallax && transitions > 0) {
+            const delta = (progress * transitions) - i;
+            const clampedDelta = Math.max(-1, Math.min(1, delta));
+            if (bgEl) bgEl.style.setProperty('--py', `${(clampedDelta * -12 * mobileFactor).toFixed(2)}px`);
+            if (textEl) textEl.style.setProperty('--py', `${(clampedDelta * 8 * mobileFactor).toFixed(2)}px`);
+          } else {
+            if (bgEl) bgEl.style.setProperty('--py', '0px');
+            if (textEl) textEl.style.setProperty('--py', '0px');
+          }
         });
 
         // Při přepnutí na novou kolekci plynule naváže aktuální stav hoveru
