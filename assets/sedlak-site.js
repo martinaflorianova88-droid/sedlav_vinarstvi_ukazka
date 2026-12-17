@@ -147,18 +147,31 @@
     }
   });
 
-  // Mobilní 5-lahvový karusel se swipem a názvem prostřední odrůdy + jemný paralax (lahve bez paralaxu)
+  // Mobilní karusel (prostřední lahev vždy největší + swipe + název pod středem; 2 lahve vycentrované jako pár)
   if (document.body && document.body.classList.contains('collection-page')) {
     var rowEl = document.querySelector('.bottles-row');
     var cards = rowEl ? Array.from(rowEl.querySelectorAll('.bottle-card')) : [];
     var mobileLabelEl = document.querySelector('.mobile-active-wine-name');
     var bottomRibbonEl = document.querySelector('.mobile-bottom-ribbon');
-    var mobileCarouselInit = false;
+    var isTwoBottlePair = cards.length === 2;
+    var userInteracted = false;
     var carouselRafId = null;
+
+    function centerInitialCarouselCard() {
+      if (!rowEl || window.innerWidth > 860 || isTwoBottlePair || userInteracted) return;
+      var initialIdx = cards.length >= 5 ? 2 : (cards.length === 3 ? 1 : 0);
+      var targetCard = cards[initialIdx];
+      if (targetCard) {
+        var initLeft = targetCard.offsetLeft - (rowEl.clientWidth - targetCard.offsetWidth) / 2;
+        rowEl.scrollLeft = Math.max(0, initLeft);
+      }
+      updateMobileCarousel();
+    }
 
     function setupMobileSlotSize() {
       if (!rowEl || cards.length === 0) return;
       if (window.innerWidth > 860) {
+        rowEl.classList.remove('is-two-bottles');
         cards.forEach(function (card) {
           card.style.removeProperty('z-index');
           var fig = card.querySelector('.bottle-figure');
@@ -167,28 +180,47 @@
             fig.style.removeProperty('--m-dy');
           }
         });
-        mobileCarouselInit = false;
+        userInteracted = false;
         return;
       }
 
-      var slotVw = cards.length >= 4 ? '19vw' : (cards.length === 3 ? '25vw' : '32vw');
+      if (isTwoBottlePair) {
+        rowEl.classList.add('is-two-bottles');
+        rowEl.style.removeProperty('--mobile-slot');
+        updateMobileCarousel();
+        return;
+      }
+
+      rowEl.classList.remove('is-two-bottles');
+      var slotVw = cards.length >= 4 ? '19vw' : '25vw';
       rowEl.style.setProperty('--mobile-slot', slotVw);
 
-      if (!mobileCarouselInit) {
-        mobileCarouselInit = true;
-        var initialIdx = cards.length >= 5 ? 2 : (cards.length === 3 ? 1 : 0);
-        var targetCard = cards[initialIdx];
-        if (targetCard) {
-          var initLeft = targetCard.offsetLeft - (rowEl.clientWidth - targetCard.offsetWidth) / 2;
-          rowEl.scrollLeft = Math.max(0, initLeft);
-        }
-      }
-      updateMobileCarousel();
+      centerInitialCarouselCard();
+      window.requestAnimationFrame(centerInitialCarouselCard);
     }
 
     function updateMobileCarousel() {
       carouselRafId = null;
       if (!rowEl || window.innerWidth > 860 || cards.length === 0) return;
+
+      if (isTwoBottlePair) {
+        cards.forEach(function (card) {
+          card.style.zIndex = '16';
+          var fig = card.querySelector('.bottle-figure');
+          if (fig) {
+            fig.style.setProperty('--m-scale', '1');
+            fig.style.setProperty('--m-dy', '0px');
+          }
+        });
+        if (mobileLabelEl) {
+          var names = cards.map(function (c) {
+            var img = c.querySelector('.bottle-img');
+            return cleanWineNameFromSrc(img && img.getAttribute('src'));
+          }).filter(Boolean);
+          mobileLabelEl.textContent = names.join('  ·  ');
+        }
+        return;
+      }
 
       var centerX = rowEl.scrollLeft + rowEl.clientWidth / 2;
       var slotW = cards[0].getBoundingClientRect().width || (window.innerWidth * 0.19);
@@ -198,16 +230,16 @@
       cards.forEach(function (card) {
         var cardCenter = card.offsetLeft + card.offsetWidth / 2;
         var d = Math.abs((cardCenter - centerX) / Math.max(1, slotW));
-        var norm = Math.max(0, 1 - Math.min(2.2, d) / 2.2);
-        var scale = 0.88 + 0.38 * Math.pow(norm, 1.45);
-        var dy = 10 * Math.max(0, 1 - d);
+        var norm = Math.max(0, 1 - Math.min(2.15, d) / 2.15);
+        var scale = 0.80 + 0.48 * Math.pow(norm, 1.45);
+        var dy = 14 * Math.max(0, 1 - d);
 
         var fig = card.querySelector('.bottle-figure');
         if (fig) {
           fig.style.setProperty('--m-scale', scale.toFixed(3));
           fig.style.setProperty('--m-dy', dy.toFixed(1) + 'px');
         }
-        card.style.zIndex = String(Math.round(20 - d * 5));
+        card.style.zIndex = String(Math.round(30 - d * 6));
 
         if (d < bestDist) {
           bestDist = d;
@@ -231,11 +263,14 @@
     }
 
     if (rowEl) {
+      rowEl.addEventListener('touchstart', function () { userInteracted = true; }, { passive: true });
+      rowEl.addEventListener('pointerdown', function () { userInteracted = true; }, { passive: true });
       rowEl.addEventListener('scroll', scheduleCarouselUpdate, { passive: true });
       window.addEventListener('resize', setupMobileSlotSize);
       window.addEventListener('load', setupMobileSlotSize);
       setupMobileSlotSize();
     }
+  }
 
   var finePtrQuery = window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)');
 

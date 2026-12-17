@@ -399,11 +399,7 @@
 
     .c-layer-bg {
       position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      object-fit: contain;
-      z-index: 1;
+      height: auto;
       pointer-events: none;
       transform: perspective(1000px)
         translate3d(calc(var(--px, 0px) + var(--hx, 0px)), calc(var(--py, 0px) + var(--hy, 0px)), 0)
@@ -412,11 +408,26 @@
       will-change: transform;
     }
 
+    .c-layer-palava {
+      left: 1%;
+      top: 44.5%;
+      width: 99%;
+      z-index: 1;
+      opacity: 0.96;
+    }
+
+    .c-layer-vinohrady {
+      left: 11.5%;
+      top: 53.5%;
+      width: 88.5%;
+      z-index: 2;
+    }
+
     .c-layer-text {
       position: absolute;
-      left: 48.2%;
-      top: 28.8%;
-      width: 45%;
+      left: 41.5%;
+      top: 38.5%;
+      width: 42%;
       z-index: 4;
       text-align: center;
       font-family: var(--font-sans);
@@ -434,6 +445,24 @@
       will-change: transform;
     }
 
+    .c-layer-sun {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: clamp(92px, min(11vw, 18.8vh), 198px);
+      height: auto;
+      z-index: -1;
+      pointer-events: none;
+      opacity: 0.96;
+      transform: translate(-50%, -50%)
+        translate3d(calc(var(--px, 0px) + var(--hx, 0px)), calc(var(--py, 0px) + var(--hy, 0px)), 0);
+      will-change: transform;
+    }
+
+    .mobile-only-br {
+      display: none;
+    }
+
     .c-layer-text p + p {
       margin-top: 0.85em;
     }
@@ -446,48 +475,24 @@
       color: #4b4745;
     }
 
-    /* Všech 6 kolekcí podle aktuálních podkladů DESKTOP VERZE obsahuje jen čistý název kolekce */
+    /* Všech 6 kolekcí používá jednotné pozicování názvu se sluncem podle jednodušších podkladů */
     .c-text-heading-only .c-text-label {
       margin-top: 0;
-      font-size: clamp(0.84rem, min(1.42vw, 2.52vh), 1.65rem);
+      font-size: clamp(0.84rem, min(1.38vw, 2.45vh), 1.62rem);
       line-height: 1.28;
       letter-spacing: 0.06em;
+      white-space: nowrap;
     }
 
-    .c-text-icone {
-      left: 50%;
-      top: 20.7%;
-      width: 34%;
-    }
-
-    .c-text-privlastek {
-      left: 49.8%;
-      top: 20.4%;
-      width: 40%;
-    }
-
-    .c-text-special {
-      left: 49.5%;
-      top: 27.6%;
-      width: 36%;
-    }
-
-    .c-text-mzv {
-      left: 48.8%;
-      top: 27.6%;
-      width: 40%;
-    }
-
-    .c-text-obdobi {
-      left: 49.5%;
-      top: 29.8%;
-      width: 36%;
-    }
-
+    .c-text-icone,
+    .c-text-privlastek,
+    .c-text-special,
+    .c-text-mzv,
+    .c-text-obdobi,
     .c-text-husi {
-      left: 49.2%;
-      top: 28.4%;
-      width: 40%;
+      left: 41.5%;
+      top: 38.5%;
+      width: 44%;
     }
 
     .c-collection-link {
@@ -514,14 +519,30 @@
 
     .c-layer-bottle {
       position: absolute;
-      height: auto;
-      z-index: 3;
+      top: auto;
+      bottom: 14%;
+      height: 61%;
+      width: auto;
+      z-index: 5;
       pointer-events: none;
       transform: perspective(900px)
+        translateX(-50%)
         translate3d(var(--hx, 0px), var(--hy, 0px), 0)
         rotateX(var(--hrx, 0deg))
         rotateY(var(--hry, 0deg));
       will-change: transform;
+    }
+
+    .c-bottle-single {
+      left: 74.4%;
+    }
+
+    .c-bottle-left {
+      left: 66.5%;
+    }
+
+    .c-bottle-right {
+      left: 82.2%;
     }
 
     /* =========================
@@ -711,35 +732,46 @@
         width: clamp(230px, 76vw, 420px);
       }
 
-      .panel-family .scene-canvas,
+      .panel-family .scene-canvas {
+        --fw: clamp(132px, 45vw, 186px);
+        position: relative;
+        justify-content: flex-start;
+        padding-top: calc(var(--fw) * 1.04);
+        gap: 0.3rem;
+      }
+
       .panel-terroir .scene-canvas {
+        position: relative;
         gap: 0.3rem;
       }
 
       .family-trees-bg {
-        left: 4%;
-        top: 1%;
+        left: 2%;
+        top: calc(var(--fw) * 0.04);
         bottom: auto;
-        width: 58%;
+        width: 60%;
         z-index: 1;
-        opacity: 0.36;
+        opacity: 0.48;
       }
 
       .terroir-horizon-bg {
-        left: 0;
-        top: auto;
-        bottom: 8%;
-        width: 100%;
-        opacity: 0.42;
+        left: -3%;
+        top: clamp(14px, 7vw, 40px);
+        bottom: auto;
+        width: 106%;
+        z-index: 1;
+        opacity: 0.84;
       }
 
       .family-hills-bg {
-        position: static;
-        order: 1;
-        width: 106%;
-        margin: 0 -3% 0.25rem;
+        position: absolute;
+        order: 0;
+        left: -4%;
+        top: calc(var(--fw) * 0.44);
+        width: 108%;
+        margin: 0;
         z-index: 2;
-        opacity: 0.78;
+        opacity: 0.88;
       }
 
       .section-heading {
@@ -778,27 +810,34 @@
       }
 
       .family-water-img {
-        position: relative;
-        order: 5;
-        z-index: 4;
-        width: min(55vw, 205px);
-        margin: -13% auto -10%;
+        position: absolute;
+        order: 0;
+        z-index: 3;
+        left: 50%;
+        top: calc(var(--fw) * -0.18);
+        width: var(--fw);
+        margin: 0;
         clip-path: inset(29.5% 0% 24% 0%);
+        transform: perspective(1000px)
+          translateX(-50%)
+          translate3d(calc(var(--px, 0px) + var(--hx, 0px)), calc(var(--py, 0px) + var(--hy, 0px)), 0);
       }
 
       .terroir-trees-bg {
         left: auto;
-        right: -4vw;
-        top: auto;
-        bottom: 4vh;
-        width: 145px;
-        opacity: 0.45;
+        right: 1%;
+        top: 0;
+        bottom: auto;
+        width: clamp(106px, 34vw, 152px);
+        z-index: 2;
+        opacity: 0.88;
       }
 
       .terroir-riders-img {
-        position: static;
-        width: min(54vw, 210px);
-        margin: 0.65rem auto 0;
+        position: relative;
+        z-index: 3;
+        width: min(52vw, 200px);
+        margin: 0.45rem auto 0.35rem;
       }
 
       .collections-nav {
@@ -816,7 +855,7 @@
 
       .collections-deck {
         width: 96vw;
-        height: min(74svh, 125vw);
+        height: min(74svh, 130vw);
       }
 
       .collection-scene {
@@ -826,51 +865,71 @@
         max-height: 100%;
       }
 
-      .c-layer-bg {
-        left: -3%;
+      .c-layer-palava {
+        left: -4%;
         right: auto;
-        top: 56%;
+        top: 53%;
         bottom: auto;
-        width: 106%;
+        width: 108%;
         height: auto;
         z-index: 1;
         transform: translateY(-50%) translate3d(calc(var(--px, 0px) + var(--hx, 0px)), calc(var(--py, 0px) + var(--hy, 0px)), 0);
       }
 
+      .c-layer-vinohrady {
+        left: -2%;
+        right: auto;
+        top: 63%;
+        bottom: auto;
+        width: 104%;
+        height: auto;
+        z-index: 2;
+        transform: translateY(-50%) translate3d(calc(var(--px, 0px) + var(--hx, 0px)), calc(var(--py, 0px) + var(--hy, 0px)), 0);
+      }
+
       .c-layer-text {
         left: 50% !important;
-        top: 10.5% !important;
+        top: 23.5% !important;
         width: 88% !important;
         z-index: 4;
         font-size: clamp(0.76rem, 3.1vw, 0.96rem);
         line-height: 1.32;
       }
 
-      .c-text-heading-only .c-text-label {
-        font-size: clamp(1.06rem, 4.7vw, 1.5rem);
-        line-height: 1.22;
+      .c-layer-sun {
+        width: clamp(82px, 24vw, 118px);
       }
 
-      /* Všechny lahve napříč kolekcemi na stejné linii, poměrově shodné velikosti a vždy nad pozadím i pod názvem */
+      .mobile-only-br {
+        display: inline;
+      }
+
+      .c-text-heading-only .c-text-label {
+        font-size: clamp(1.06rem, 4.7vw, 1.5rem);
+        line-height: 1.24;
+        white-space: normal;
+      }
+
+      /* Všechny lahve vycentrované, poměrově shodné velikosti a linie, vždy nad pozadím i pod názvem */
       .c-layer-bottle {
         top: auto !important;
-        bottom: 4% !important;
-        height: 54% !important;
+        bottom: 5% !important;
+        height: 50% !important;
         width: auto !important;
         z-index: 5 !important;
         transform: translateX(-50%) !important;
       }
 
-      .c-layer-bottle:nth-child(3):last-child {
+      .c-bottle-single {
         left: 50% !important;
       }
 
-      .c-layer-bottle:nth-child(3):not(:last-child) {
-        left: 34% !important;
+      .c-bottle-left {
+        left: 36% !important;
       }
 
-      .c-layer-bottle:nth-child(4) {
-        left: 66% !important;
+      .c-bottle-right {
+        left: 64% !important;
       }
 
       .contact-section {
@@ -1055,81 +1114,93 @@
         <!-- 1. KOLEKCE ICONE -->
         <article class="collection-slide" id="kolekce-icone">
           <div class="collection-scene">
-            <img class="c-layer-bg" src="images/kolekce/vrstvy/icone-pozadi.png" alt="" aria-hidden="true" />
+            <img class="c-layer-bg c-layer-palava" src="images/kolekce/jednodussi/1-palava.png" alt="" aria-hidden="true" />
+            <img class="c-layer-bg c-layer-vinohrady" src="images/kolekce/jednodussi/1-vinohrady.png" alt="" aria-hidden="true" />
             <div class="c-layer-text c-text-heading-only c-text-icone text-parallax">
+              <img class="c-layer-sun" src="images/kolekce/jednodussi/slunce.png" alt="" aria-hidden="true" />
               <div class="c-text-label">
                 <a class="c-collection-link" href="kolekce_vin/icone.html" data-swipe-transition="to-collection">Kolekce Icone</a>
               </div>
             </div>
-            <img class="c-layer-bottle" style="left: 65.62%; top: -0.28%; width: 13.02%;" src="images/kolekce/vrstvy/icone-lahev-leva.png" alt="Kolekce Icone – Chardonnay" />
-            <img class="c-layer-bottle" style="left: 81.20%; top: -0.56%; width: 13.39%;" src="images/kolekce/vrstvy/icone-lahev-prava.png" alt="Kolekce Icone – Merlot" />
+            <img class="c-layer-bottle c-bottle-left" src="images/kolekce/vrstvy/icone-lahev-leva.png" alt="Kolekce Icone – Chardonnay" />
+            <img class="c-layer-bottle c-bottle-right" src="images/kolekce/vrstvy/icone-lahev-prava.png" alt="Kolekce Icone – Merlot" />
           </div>
         </article>
 
         <!-- 2. KOLEKCE PŘÍVLASTKOVÉ -->
         <article class="collection-slide" id="kolekce-privlastek">
           <div class="collection-scene">
-            <img class="c-layer-bg" src="images/kolekce/vrstvy/privlastek-pozadi.png" alt="" aria-hidden="true" />
+            <img class="c-layer-bg c-layer-palava" src="images/kolekce/jednodussi/2-palava.png" alt="" aria-hidden="true" />
+            <img class="c-layer-bg c-layer-vinohrady" src="images/kolekce/jednodussi/2-vinohrady.png" alt="" aria-hidden="true" />
             <div class="c-layer-text c-text-heading-only c-text-privlastek text-parallax">
+              <img class="c-layer-sun" src="images/kolekce/jednodussi/slunce.png" alt="" aria-hidden="true" />
               <div class="c-text-label">
                 <a class="c-collection-link" href="kolekce_vin/privlastek.html" data-swipe-transition="to-collection">Kolekce Přívlastkové</a>
               </div>
             </div>
-            <img class="c-layer-bottle" style="left: 66.46%; top: 0%; width: 11.09%;" src="images/kolekce/vrstvy/privlastek-lahev-leva.png" alt="Kolekce Přívlastkové – Zweigeltrebe pozdní sběr" />
-            <img class="c-layer-bottle" style="left: 82.29%; top: -0.09%; width: 11.15%;" src="images/kolekce/vrstvy/privlastek-lahev-prava.png" alt="Kolekce Přívlastkové – Neuburské pozdní sběr" />
+            <img class="c-layer-bottle c-bottle-left" src="images/kolekce/vrstvy/privlastek-lahev-leva.png" alt="Kolekce Přívlastkové – Zweigeltrebe pozdní sběr" />
+            <img class="c-layer-bottle c-bottle-right" src="images/kolekce/vrstvy/privlastek-lahev-prava.png" alt="Kolekce Přívlastkové – Neuburské pozdní sběr" />
           </div>
         </article>
 
         <!-- 3. KOLEKCE SPECIÁL -->
         <article class="collection-slide" id="kolekce-special">
           <div class="collection-scene">
-            <img class="c-layer-bg" src="images/kolekce/vrstvy/special-pozadi.png" alt="" aria-hidden="true" />
+            <img class="c-layer-bg c-layer-palava" src="images/kolekce/jednodussi/3-palava.png" alt="" aria-hidden="true" />
+            <img class="c-layer-bg c-layer-vinohrady" src="images/kolekce/jednodussi/3-vinohrady.png" alt="" aria-hidden="true" />
             <div class="c-layer-text c-text-heading-only c-text-special text-parallax">
+              <img class="c-layer-sun" src="images/kolekce/jednodussi/slunce.png" alt="" aria-hidden="true" />
               <div class="c-text-label">
                 <a class="c-collection-link" href="kolekce_vin/special.html" data-swipe-transition="to-collection">Kolekce Speciál</a>
               </div>
             </div>
-            <img class="c-layer-bottle" style="left: 13.14%; top: 8.98%; width: 12.20%;" src="images/kolekce/vrstvy/special-lahev-leva.png" alt="Velká červená slípka 2016" />
-            <img class="c-layer-bottle" style="left: 73.57%; top: 8.98%; width: 13.24%;" src="images/kolekce/vrstvy/special-lahev-prava.png" alt="Renomé 2018" />
+            <img class="c-layer-bottle c-bottle-left" src="images/kolekce/vrstvy/special-lahev-prava.png" alt="Renomé 2018" />
+            <img class="c-layer-bottle c-bottle-right" src="images/kolekce/vrstvy/special-lahev-leva.png" alt="Velká červená slípka 2016" />
           </div>
         </article>
 
         <!-- 4. KOLEKCE MORAVSKÉ ZEMSKÉ -->
         <article class="collection-slide" id="kolekce-moravske_zemske">
           <div class="collection-scene">
-            <img class="c-layer-bg" src="images/kolekce/vrstvy/01-pozadi.png" alt="" aria-hidden="true" />
+            <img class="c-layer-bg c-layer-palava" src="images/kolekce/jednodussi/4-palava.png" alt="" aria-hidden="true" />
+            <img class="c-layer-bg c-layer-vinohrady" src="images/kolekce/jednodussi/4-vinohrady.png" alt="" aria-hidden="true" />
             <div class="c-layer-text c-text-heading-only c-text-mzv text-parallax">
+              <img class="c-layer-sun" src="images/kolekce/jednodussi/slunce.png" alt="" aria-hidden="true" />
               <div class="c-text-label">
-                <a class="c-collection-link" href="kolekce_vin/moravske_zemske.html" data-swipe-transition="to-collection">Kolekce<br />Moravské zemské</a>
+                <a class="c-collection-link" href="kolekce_vin/moravske_zemske.html" data-swipe-transition="to-collection">Kolekce<br class="mobile-only-br" /> Moravské zemské</a>
               </div>
             </div>
-            <img class="c-layer-bottle" style="left: 72.26%; top: 3.61%; width: 11.57%;" src="images/kolekce/vrstvy/mzv-portugal-lahev.png" alt="Kolekce Moravské zemské – Modrý Portugal" />
+            <img class="c-layer-bottle c-bottle-single" src="images/kolekce/vrstvy/mzv-portugal-lahev.png" alt="Kolekce Moravské zemské – Modrý Portugal" />
           </div>
         </article>
 
         <!-- 5. KOLEKCE OBDOBÍ (odkazuje na Jarní, letní, bubliny) -->
         <article class="collection-slide" id="kolekce-jarni_letni_bubliny">
           <div class="collection-scene">
-            <img class="c-layer-bg" src="images/kolekce/vrstvy/05-pozadi.png" alt="" aria-hidden="true" />
+            <img class="c-layer-bg c-layer-palava" src="images/kolekce/jednodussi/5-palava.png" alt="" aria-hidden="true" />
+            <img class="c-layer-bg c-layer-vinohrady" src="images/kolekce/jednodussi/5-vinohrady.png" alt="" aria-hidden="true" />
             <div class="c-layer-text c-text-heading-only c-text-obdobi text-parallax">
+              <img class="c-layer-sun" src="images/kolekce/jednodussi/slunce.png" alt="" aria-hidden="true" />
               <div class="c-text-label">
                 <a class="c-collection-link" href="kolekce_vin/jarni_letni_bubliny.html" data-swipe-transition="to-collection">Kolekce Období</a>
               </div>
             </div>
-            <img class="c-layer-bottle" style="left: 72.37%; top: 5.56%; width: 11.37%;" src="images/kolekce/vrstvy/05-lahev.png" alt="Kolekce Období – Sedlákovo letní víno" />
+            <img class="c-layer-bottle c-bottle-single" src="images/kolekce/vrstvy/05-lahev.png" alt="Kolekce Období – Sedlákovo letní víno" />
           </div>
         </article>
 
         <!-- 6. KOLEKCE SEDLÁKOVO HUSÍ VÍNO -->
         <article class="collection-slide" id="kolekce-sedlakovo_husi_vino">
           <div class="collection-scene">
-            <img class="c-layer-bg" src="images/kolekce/vrstvy/07-pozadi.png" alt="" aria-hidden="true" />
+            <img class="c-layer-bg c-layer-palava" src="images/kolekce/jednodussi/6-palava.png" alt="" aria-hidden="true" />
+            <img class="c-layer-bg c-layer-vinohrady" src="images/kolekce/jednodussi/6-vinohrady.png" alt="" aria-hidden="true" />
             <div class="c-layer-text c-text-heading-only c-text-husi text-parallax">
+              <img class="c-layer-sun" src="images/kolekce/jednodussi/slunce.png" alt="" aria-hidden="true" />
               <div class="c-text-label">
-                <a class="c-collection-link" href="kolekce_vin/sedlakovo_husi_vino.html" data-swipe-transition="to-collection">Kolekce<br />Sedlákovo husí víno</a>
+                <a class="c-collection-link" href="kolekce_vin/sedlakovo_husi_vino.html" data-swipe-transition="to-collection">Kolekce<br class="mobile-only-br" /> Sedlákovo husí víno</a>
               </div>
             </div>
-            <img class="c-layer-bottle" style="left: 72.47%; top: 6.20%; width: 11.05%;" src="images/kolekce/vrstvy/07-lahev.png" alt="Kolekce Sedlákovo husí víno – Rosé Zweigeltrebe" />
+            <img class="c-layer-bottle c-bottle-single" src="images/kolekce/vrstvy/07-lahev.png" alt="Kolekce Sedlákovo husí víno – Rosé Zweigeltrebe" />
           </div>
         </article>
       </div>
@@ -1286,16 +1357,22 @@
           slide.style.visibility = op > 0.005 ? 'visible' : 'hidden';
           slide.classList.toggle('is-active', isActive);
 
-          // Jemný scroll paralax jen pro pozadí a název (lahve zůstávají zcela stabilní)
-          const bgEl = slide.querySelector('.c-layer-bg');
+          // Jemný scroll paralax jen pro vrstvy pozadí, slunce a název (lahve zůstávají zcela stabilní)
+          const palavaEl = slide.querySelector('.c-layer-palava');
+          const vinohradyEl = slide.querySelector('.c-layer-vinohrady');
+          const sunEl = slide.querySelector('.c-layer-sun');
           const textEl = slide.querySelector('.c-layer-text');
           if (allowScrollParallax && transitions > 0) {
             const delta = (progress * transitions) - i;
             const clampedDelta = Math.max(-1, Math.min(1, delta));
-            if (bgEl) bgEl.style.setProperty('--py', `${(clampedDelta * -12 * mobileFactor).toFixed(2)}px`);
+            if (palavaEl) palavaEl.style.setProperty('--py', `${(clampedDelta * -8 * mobileFactor).toFixed(2)}px`);
+            if (vinohradyEl) vinohradyEl.style.setProperty('--py', `${(clampedDelta * -14 * mobileFactor).toFixed(2)}px`);
+            if (sunEl) sunEl.style.setProperty('--py', `${(clampedDelta * -4 * mobileFactor).toFixed(2)}px`);
             if (textEl) textEl.style.setProperty('--py', `${(clampedDelta * 8 * mobileFactor).toFixed(2)}px`);
           } else {
-            if (bgEl) bgEl.style.setProperty('--py', '0px');
+            if (palavaEl) palavaEl.style.setProperty('--py', '0px');
+            if (vinohradyEl) vinohradyEl.style.setProperty('--py', '0px');
+            if (sunEl) sunEl.style.setProperty('--py', '0px');
             if (textEl) textEl.style.setProperty('--py', '0px');
           }
         });
@@ -1485,25 +1562,31 @@
         }
       });
 
-      // 2) Hover pro kolekce vín – 3 samostatné vrstvy (pozadí, text, lahve) bez zoomu
+      // 2) Hover pro kolekce vín – Pálava, vinohrady, slunce, text a lahve bez zoomu
       const collectionsTrigger = cSticky || cDeck;
       if (collectionsTrigger) {
         createHoverController(collectionsTrigger, () => {
           const list = [];
           cSlides.forEach((slide) => {
-            const bgEl = slide.querySelector('.c-layer-bg');
+            const palavaEl = slide.querySelector('.c-layer-palava');
+            const vinohradyEl = slide.querySelector('.c-layer-vinohrady');
+            const sunEl = slide.querySelector('.c-layer-sun');
             const textEl = slide.querySelector('.c-layer-text');
             const bottleEls = Array.from(slide.querySelectorAll('.c-layer-bottle'));
             const active = slide.classList.contains('is-active') || Number(slide.style.opacity || 0) > 0.08;
 
             if (active) {
-              if (bgEl) list.push({ el: bgEl, x: 5, y: 3, r: 0.6, s: 0 });
+              if (palavaEl) list.push({ el: palavaEl, x: 4, y: 2.5, r: 0.4, s: 0 });
+              if (vinohradyEl) list.push({ el: vinohradyEl, x: 7, y: 4, r: 0.7, s: 0 });
+              if (sunEl) list.push({ el: sunEl, x: 2.5, y: 1.5, r: 0, s: 0 });
               if (textEl) list.push({ el: textEl, x: 3, y: 2, r: 0, s: 0 });
               bottleEls.forEach((bottleEl) => {
                 list.push({ el: bottleEl, x: 10, y: 6, r: 1.5, s: 0 });
               });
             } else {
-              if (bgEl) applyHoverVars(bgEl, 0, 0, 0, {});
+              if (palavaEl) applyHoverVars(palavaEl, 0, 0, 0, {});
+              if (vinohradyEl) applyHoverVars(vinohradyEl, 0, 0, 0, {});
+              if (sunEl) applyHoverVars(sunEl, 0, 0, 0, {});
               if (textEl) applyHoverVars(textEl, 0, 0, 0, {});
               bottleEls.forEach((bottleEl) => applyHoverVars(bottleEl, 0, 0, 0, {}));
             }
