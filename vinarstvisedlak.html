@@ -1659,69 +1659,176 @@
         ]);
       }
 
-      let hSettleTimer = null;
-      let hSettleRafId = null;
-      let isTouchActive = false;
+      const STEP_TRANSITION_MS = 680;
+      const STEP_COOLDOWN_MS = 760;
 
-      function cancelHorizontalSettle() {
-        if (hSettleTimer !== null) {
-          window.clearTimeout(hSettleTimer);
-          hSettleTimer = null;
+      let stepRafId = null;
+      let idleSettleTimer = null;
+      let lockUntil = 0;
+      let wheelAccum = 0;
+      let wheelPauseTimer = null;
+      let prevWheelTime = 0;
+      let prevWheelAbs = 0;
+      let currentStopIndex = 0;
+
+      let touchStartY = 0;
+      let touchStartX = 0;
+      let touchSwiped = false;
+      let touchStartLocked = false;
+      let lastVerticalSwipeAt = 0;
+
+      function getScrollStops() {
+        const docMax = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+        const stops = [];
+        if (hStage) {
+          const hTop = hStage.getBoundingClientRect().top + window.scrollY;
+          const hDist = Math.max(0, hStage.offsetHeight - window.innerHeight);
+          stops.push(Math.round(hTop));
+          stops.push(Math.round(hTop + 0.5 * hDist));
+          stops.push(Math.round(hTop + hDist));
         }
-        if (hSettleRafId !== null) {
-          window.cancelAnimationFrame(hSettleRafId);
-          hSettleRafId = null;
-        }
-      }
-
-      function settleHorizontalPanel() {
-        hSettleTimer = null;
-        if (!hStage || isTouchActive || reducedMotionQuery.matches) return;
-        const rect = hStage.getBoundingClientRect();
-        const scrollableDistance = hStage.offsetHeight - window.innerHeight;
-        if (scrollableDistance <= 0) return;
-
-        const rawProgress = -rect.top / scrollableDistance;
-        if (rawProgress <= 0.015 || rawProgress >= 0.992) return;
-
-        let targetStop = 0.5;
-        if (rawProgress < 0.23) {
-          targetStop = 0;
-        } else if (rawProgress > 0.77) {
-          targetStop = 1;
-        }
-
-        const stageTopY = rect.top + window.scrollY;
-        const targetY = Math.round(stageTopY + targetStop * scrollableDistance);
-        const startY = window.scrollY;
-        const delta = targetY - startY;
-        if (Math.abs(delta) < 4) return;
-
-        const duration = 360;
-        const startTime = performance.now();
-        function step(now) {
-          const t = Math.min(1, (now - startTime) / duration);
-          const eased = 1 - Math.pow(1 - t, 3);
-          window.scrollTo(0, startY + delta * eased);
-          if (t < 1) {
-            hSettleRafId = window.requestAnimationFrame(step);
-          } else {
-            hSettleRafId = null;
+        if (cStage && cSlides.length > 0) {
+          const cTop = cStage.getBoundingClientRect().top + window.scrollY;
+          const cDist = Math.max(0, cStage.offsetHeight - window.innerHeight);
+          const transitions = Math.max(1, cSlides.length - 1);
+          for (let i = 0; i < cSlides.length; i += 1) {
+            const p = cSlides.length === 1 ? 0 : i / transitions;
+            stops.push(Math.round(cTop + p * cDist));
           }
         }
-        hSettleRafId = window.requestAnimationFrame(step);
+        if (kontaktEl) {
+          const kTop = kontaktEl.getBoundingClientRect().top + window.scrollY;
+          stops.push(Math.min(docMax, Math.round(kTop)));
+        }
+        return stops.map((y) => Math.max(0, Math.min(docMax, y)));
       }
 
-      function scheduleHorizontalSettle() {
-        cancelHorizontalSettle();
-        if (!hStage || isTouchActive || reducedMotionQuery.matches) return;
-        const rect = hStage.getBoundingClientRect();
-        const scrollableDistance = hStage.offsetHeight - window.innerHeight;
-        if (scrollableDistance <= 0) return;
-        const rawProgress = -rect.top / scrollableDistance;
-        if (rawProgress > 0.015 && rawProgress < 0.992) {
-          hSettleTimer = window.setTimeout(settleHorizontalPanel, 180);
+      function findNearestStopIndex(stops, y) {
+        let bestIdx = 0;
+        let bestDist = Infinity;
+        stops.forEach((sy, idx) => {
+          const dist = Math.abs(sy - y);
+          if (dist < bestDist) {
+            bestDist = dist;
+            bestIdx = idx;
+          }
+        });
+        return bestIdx;
+      }
+
+      function cancelStepScroll() {
+        if (stepRafId !== null) {
+          window.cancelAnimationFrame(stepRafId);
+          stepRafId = null;
         }
+        if (idleSettleTimer !== null) {
+          window.clearTimeout(idleSettleTimer);
+          idleSettleTimer = null;
+        }
+      }
+
+      function easeInOutCubic(t) {
+        return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+      }
+
+      function animateScrollToStop(targetIdx, durationMs) {
+        const stops = getScrollStops();
+        if (stops.length === 0) return;
+        const clampedIdx = Math.max(0, Math.min(stops.length - 1, targetIdx));
+        currentStopIndex = clampedIdx;
+        const targetY = stops[clampedIdx];
+        const startY = window.scrollY;
+        const delta = targetY - startY;
+
+        cancelStepScroll();
+        lockUntil = performance.now() + STEP_COOLDOWN_MS;
+
+        if (Math.abs(delta) < 2 || reducedMotionQuery.matches) {
+          window.scrollTo(0, targetY);
+          updateAll(true);
+          return;
+        }
+
+        const dur = durationMs || STEP_TRANSITION_MS;
+        const startTime = performance.now();
+        function step(now) {
+          const t = Math.min(1, (now - startTime) / dur);
+          const eased = easeInOutCubic(t);
+          window.scrollTo(0, startY + delta * eased);
+          if (t < 1) {
+            stepRafId = window.requestAnimationFrame(step);
+          } else {
+            stepRafId = null;
+            updateAll(false);
+          }
+        }
+        stepRafId = window.requestAnimationFrame(step);
+      }
+
+      function stepInDirection(dir) {
+        if (reducedMotionQuery.matches) return;
+        const stops = getScrollStops();
+        if (stops.length === 0) return;
+
+        const now = performance.now();
+        if (now < lockUntil) return;
+
+        const y = window.scrollY;
+        const nearestIdx = findNearestStopIndex(stops, y);
+        const lastIdx = stops.length - 1;
+
+        // Pokud je Kontakt na malém displeji vyšší než okno, dovol dočíst dolů a při návratu nahoru nejdřív zarovnat horní okraj Kontaktu
+        if (nearestIdx === lastIdx && y > stops[lastIdx] + 24) {
+          if (dir < 0) {
+            animateScrollToStop(lastIdx, 520);
+          }
+          return;
+        }
+
+        let baseIdx = nearestIdx;
+        if (Math.abs(y - stops[nearestIdx]) > 14) {
+          if (dir > 0) {
+            const firstBelow = stops.findIndex((sy) => sy > y + 14);
+            if (firstBelow !== -1) {
+              animateScrollToStop(firstBelow);
+              return;
+            }
+          } else if (dir < 0) {
+            for (let i = stops.length - 1; i >= 0; i -= 1) {
+              if (stops[i] < y - 14) {
+                animateScrollToStop(i);
+                return;
+              }
+            }
+          }
+        }
+
+        const nextIdx = Math.max(0, Math.min(lastIdx, baseIdx + dir));
+        if (nextIdx === baseIdx && dir > 0 && nextIdx === lastIdx) {
+          return;
+        }
+        animateScrollToStop(nextIdx);
+      }
+
+      function scheduleIdleSettle() {
+        if (idleSettleTimer !== null) {
+          window.clearTimeout(idleSettleTimer);
+        }
+        if (stepRafId !== null || reducedMotionQuery.matches) return;
+        idleSettleTimer = window.setTimeout(() => {
+          idleSettleTimer = null;
+          if (stepRafId !== null || performance.now() < lockUntil) return;
+          const stops = getScrollStops();
+          if (stops.length === 0) return;
+          const y = window.scrollY;
+          const lastStop = stops[stops.length - 1];
+          if (y > lastStop + 24) return;
+          const nearest = findNearestStopIndex(stops, y);
+          currentStopIndex = nearest;
+          if (Math.abs(y - stops[nearest]) > 10) {
+            animateScrollToStop(nearest, 420);
+          }
+        }, 200);
       }
 
       function updateAll(immediateCollections) {
@@ -1738,48 +1845,149 @@
         }
       }
 
-      window.addEventListener('wheel', cancelHorizontalSettle, { passive: true });
-      window.addEventListener('touchstart', () => { isTouchActive = true; cancelHorizontalSettle(); }, { passive: true });
-      window.addEventListener('touchend', () => { isTouchActive = false; scheduleHorizontalSettle(); }, { passive: true });
-      window.addEventListener('pointerdown', cancelHorizontalSettle, { passive: true });
-      window.addEventListener('keydown', cancelHorizontalSettle, { passive: true });
+      window.addEventListener('wheel', (e) => {
+        if (reducedMotionQuery.matches || e.ctrlKey) return;
+        const absDelta = Math.abs(e.deltaY);
+        if (absDelta < 0.5 && Math.abs(e.deltaX) > absDelta) return;
+
+        const stops = getScrollStops();
+        const docMax = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+        const lastStop = stops.length ? stops[stops.length - 1] : docMax;
+        // Pokud je Kontakt na nízkém mobilu vyšší než obrazovka, ponech plynulé posouvání uvnitř patičky Kontaktu
+        if (window.scrollY > lastStop + 24 && e.deltaY > 0) return;
+        if (window.scrollY > lastStop + 24 && e.deltaY < 0) {
+          e.preventDefault();
+          stepInDirection(-1);
+          return;
+        }
+
+        e.preventDefault();
+        const now = performance.now();
+
+        if (wheelPauseTimer !== null) {
+          window.clearTimeout(wheelPauseTimer);
+        }
+        wheelPauseTimer = window.setTimeout(() => {
+          wheelAccum = 0;
+          prevWheelAbs = 0;
+        }, 105);
+
+        const gapMs = now - prevWheelTime;
+        prevWheelTime = now;
+
+        if (now < lockUntil) {
+          wheelAccum = 0;
+          prevWheelAbs = absDelta;
+          return;
+        }
+
+        // Potlač doznívající setrvačnost trackpadu po dojezdu (pokud nenastala pauza ani nový nárůst impulzu)
+        const isFreshGesture = gapMs > 95 || (now > lockUntil + 220 && absDelta > Math.max(18, prevWheelAbs * 1.35));
+        prevWheelAbs = absDelta;
+        if (gapMs <= 95 && !isFreshGesture && wheelAccum === 0) {
+          return;
+        }
+
+        wheelAccum += e.deltaY;
+        if (Math.abs(wheelAccum) >= 12) {
+          const dir = wheelAccum > 0 ? 1 : -1;
+          wheelAccum = 0;
+          stepInDirection(dir);
+        }
+      }, { passive: false });
+
+      window.addEventListener('touchstart', (e) => {
+        if (!e.touches || e.touches.length !== 1) return;
+        touchStartY = e.touches[0].clientY;
+        touchStartX = e.touches[0].clientX;
+        touchSwiped = false;
+        touchStartLocked = performance.now() < lockUntil;
+      }, { passive: true });
+
+      window.addEventListener('touchmove', (e) => {
+        if (reducedMotionQuery.matches || !e.touches || e.touches.length !== 1) return;
+        if (e.target && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
+
+        const dy = touchStartY - e.touches[0].clientY;
+        const dx = touchStartX - e.touches[0].clientX;
+        if (Math.abs(dx) > Math.abs(dy)) return;
+
+        const stops = getScrollStops();
+        const lastStop = stops.length ? stops[stops.length - 1] : 0;
+        if (window.scrollY > lastStop + 24 && dy > 0) return;
+
+        if (Math.abs(dy) >= 10) {
+          e.preventDefault();
+        }
+        if (touchSwiped || touchStartLocked || performance.now() < lockUntil) return;
+
+        if (Math.abs(dy) >= 22) {
+          touchSwiped = true;
+          lastVerticalSwipeAt = performance.now();
+          stepInDirection(dy > 0 ? 1 : -1);
+        }
+      }, { passive: false });
+
+      document.addEventListener('click', (e) => {
+        if (performance.now() - lastVerticalSwipeAt < 280) {
+          e.preventDefault();
+          e.stopPropagation();
+        }
+      }, true);
+
+      window.addEventListener('keydown', (e) => {
+        if (reducedMotionQuery.matches) return;
+        if (e.target && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
+        if (e.key === 'ArrowDown' || e.key === 'PageDown' || (e.key === ' ' && !e.shiftKey)) {
+          e.preventDefault();
+          stepInDirection(1);
+        } else if (e.key === 'ArrowUp' || e.key === 'PageUp' || (e.key === ' ' && e.shiftKey)) {
+          e.preventDefault();
+          stepInDirection(-1);
+        } else if (e.key === 'Home') {
+          e.preventDefault();
+          animateScrollToStop(0, 720);
+        } else if (e.key === 'End') {
+          e.preventDefault();
+          const stops = getScrollStops();
+          if (stops.length) animateScrollToStop(stops.length - 1, 720);
+        }
+      });
 
       document.querySelectorAll('[data-scroll-target]').forEach((btn) => {
         btn.addEventListener('click', () => {
-          cancelHorizontalSettle();
           const target = btn.getAttribute('data-scroll-target');
+          const stops = getScrollStops();
           if (target === 'home') {
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-          } else if (target === 'kontakt' && kontaktEl) {
-            kontaktEl.scrollIntoView({ behavior: 'smooth' });
+            animateScrollToStop(0, 760);
+          } else if (target === 'kontakt' && stops.length > 0) {
+            animateScrollToStop(stops.length - 1, 760);
           }
         });
       });
 
       function jumpToHashTarget() {
-        cancelHorizontalSettle();
+        cancelStepScroll();
         const hash = window.location.hash;
         if (!hash) return;
-        if (hash === '#kontakt' && kontaktEl) {
-          const y = kontaktEl.getBoundingClientRect().top + window.scrollY;
-          window.scrollTo({ top: y, behavior: 'auto' });
+        const stops = getScrollStops();
+        if (hash === '#kontakt' && stops.length > 0) {
+          currentStopIndex = stops.length - 1;
+          window.scrollTo({ top: stops[currentStopIndex], behavior: 'auto' });
           updateAll(true);
           return;
         }
         const slugIndex = Array.from(cSlides).findIndex((s) => '#' + s.id === hash);
-        if (slugIndex >= 0 && cStage) {
-          const stageTop = cStage.getBoundingClientRect().top + window.scrollY;
-          const scrollable = Math.max(0, cStage.offsetHeight - window.innerHeight);
-          const transitions = Math.max(1, cSlides.length - 1);
-          const y = stageTop + (slugIndex / transitions) * scrollable;
-          window.scrollTo({ top: y, behavior: 'auto' });
+        if (slugIndex >= 0 && stops.length >= 3 + slugIndex) {
+          currentStopIndex = 3 + slugIndex;
+          window.scrollTo({ top: stops[currentStopIndex], behavior: 'auto' });
           updateAll(true);
         }
       }
 
       window.addEventListener('scroll', () => {
         updateAll(false);
-        scheduleHorizontalSettle();
+        scheduleIdleSettle();
       }, { passive: true });
       window.addEventListener('resize', () => updateAll(true));
       window.addEventListener('load', () => {
