@@ -1729,15 +1729,38 @@
         : null;
       const bottleHoverState = { x: 0, y: 0, rx: 0, ry: 0 };
       let lastBottleRenderState = { curIdx: 0, nextIdx: 0, localPhase: 0, hover: bottleHoverState, reducedMotion: false };
+      let bottle3DFallbackActive = !bottle3DEngine;
+
+      function renderFallbackBottles(curIdx, nextIdx, localPhase) {
+        const phaseLeft = Math.max(0, Math.min(1, localPhase / 0.90));
+        const phaseRight = Math.max(0, Math.min(1, (localPhase - 0.08) / 0.90));
+        updateBottleSlot3D(bottleRotorLeft, bottleImgLeft, curIdx, nextIdx, 'left', 'altLeft', phaseLeft, 1);
+        updateBottleSlot3D(bottleRotorRight, bottleImgRight, curIdx, nextIdx, 'right', 'altRight', phaseRight, 1);
+      }
+
+      function activateBottle2DFallback() {
+        bottle3DFallbackActive = true;
+        if (bottles3DCanvas) bottles3DCanvas.style.display = 'none';
+        if (bottleSlotLeft) bottleSlotLeft.style.display = '';
+        if (bottleSlotRight) bottleSlotRight.style.display = '';
+      }
 
       if (bottle3DEngine) {
         if (bottleSlotLeft) bottleSlotLeft.style.display = 'none';
         if (bottleSlotRight) bottleSlotRight.style.display = 'none';
-        bottle3DEngine.onTextureReady(() => {
-          bottle3DEngine.render(lastBottleRenderState);
+        bottle3DEngine.onTextureReady((isTainted) => {
+          if (isTainted) {
+            activateBottle2DFallback();
+            renderFallbackBottles(lastBottleRenderState.curIdx, lastBottleRenderState.nextIdx, lastBottleRenderState.localPhase);
+            return;
+          }
+          if (!bottle3DEngine.render(lastBottleRenderState)) {
+            activateBottle2DFallback();
+            renderFallbackBottles(lastBottleRenderState.curIdx, lastBottleRenderState.nextIdx, lastBottleRenderState.localPhase);
+          }
         });
       } else {
-        if (bottles3DCanvas) bottles3DCanvas.style.display = 'none';
+        activateBottle2DFallback();
         COLLECTION_BOTTLES.forEach((pair) => {
           [pair.left, pair.right].forEach((src) => {
             const preImg = new Image();
@@ -1908,7 +1931,7 @@
           }
         }
 
-        // Skutečný 3D WebGL model páru lahví (nebo záloha CSS 3D při absenci WebGL)
+        // Skutečný 3D WebGL model páru lahví (nebo záloha CSS 3D při absenci WebGL / lokálním file://)
         lastBottleRenderState = {
           curIdx,
           nextIdx,
@@ -1916,13 +1939,14 @@
           hover: bottleHoverState,
           reducedMotion: reducedMotionQuery.matches
         };
-        if (bottle3DEngine) {
-          bottle3DEngine.render(lastBottleRenderState);
+        if (bottle3DEngine && !bottle3DFallbackActive) {
+          const rendered = bottle3DEngine.render(lastBottleRenderState);
+          if (!rendered) {
+            activateBottle2DFallback();
+            renderFallbackBottles(curIdx, nextIdx, localPhase);
+          }
         } else {
-          const phaseLeft = Math.max(0, Math.min(1, localPhase / 0.90));
-          const phaseRight = Math.max(0, Math.min(1, (localPhase - 0.08) / 0.90));
-          updateBottleSlot3D(bottleRotorLeft, bottleImgLeft, curIdx, nextIdx, 'left', 'altLeft', phaseLeft, 1);
-          updateBottleSlot3D(bottleRotorRight, bottleImgRight, curIdx, nextIdx, 'right', 'altRight', phaseRight, 1);
+          renderFallbackBottles(curIdx, nextIdx, localPhase);
         }
 
         let activeChanged = false;
@@ -2181,7 +2205,7 @@
               else if (prop === '--hy') bottleHoverState.y = num;
               else if (prop === '--hrx') bottleHoverState.rx = num * 0.015;
               else if (prop === '--hry') bottleHoverState.ry = num * 0.025;
-              if (bottle3DEngine) {
+              if (bottle3DEngine && !bottle3DFallbackActive) {
                 bottle3DEngine.render(lastBottleRenderState);
               }
             }
@@ -2189,7 +2213,7 @@
         };
         createHoverController(collectionsTrigger, () => {
           const list = [];
-          if (bottle3DEngine) {
+          if (bottle3DEngine && !bottle3DFallbackActive) {
             list.push({ el: bottleHoverProxy, x: 9, y: 5, r: 1.4, s: 0 });
           } else {
             if (bottleSlotLeft) list.push({ el: bottleSlotLeft, x: 9, y: 5.5, r: 1.4, s: 0 });
