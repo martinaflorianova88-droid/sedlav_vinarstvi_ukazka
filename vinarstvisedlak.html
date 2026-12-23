@@ -367,28 +367,29 @@
       background: #ffffff;
     }
 
-    /* Boční svislá navigace se 6 tečkami a aktivním názvem kolekce */
+    /* Boční svislá navigace se 6 vyplněnými tečkami a jemnou linkou téměř přes celou výšku okna */
     .collections-rail {
       position: absolute;
       left: clamp(1.05rem, 2.2vw, 2.2rem);
-      top: 50%;
+      top: 52%;
+      height: 80vh;
       transform: translateY(-50%);
       z-index: 22;
       display: flex;
       flex-direction: column;
+      justify-content: space-between;
       align-items: flex-start;
-      gap: clamp(1.1rem, 2.3vh, 1.8rem);
       pointer-events: auto;
     }
 
     .collections-rail-line {
       position: absolute;
-      left: 5px;
+      left: 5.25px;
       top: 8px;
       bottom: 8px;
-      width: 2px;
+      width: 1.5px;
       border-radius: 999px;
-      background: rgba(74, 69, 68, 0.32);
+      background: rgba(125, 118, 114, 0.22);
       z-index: 0;
       pointer-events: none;
     }
@@ -397,7 +398,7 @@
       width: 100%;
       height: 0%;
       border-radius: 999px;
-      background: #4a4544;
+      background: rgba(96, 90, 86, 0.52);
       transition: height 0.45s cubic-bezier(0.42, 0, 0.16, 1);
     }
 
@@ -427,24 +428,22 @@
     }
 
     .rail-dot {
-      width: 8px;
-      height: 8px;
+      width: 7px;
+      height: 7px;
       border-radius: 50%;
-      background: #ffffff;
-      border: 1.5px solid #5e5856;
-      transition: transform 0.42s cubic-bezier(0.42, 0, 0.16, 1), background-color 0.35s ease, border-color 0.35s ease, box-shadow 0.35s ease;
+      background: rgba(125, 118, 114, 0.34);
+      border: none;
+      transition: transform 0.42s cubic-bezier(0.42, 0, 0.16, 1), background-color 0.35s ease, box-shadow 0.35s ease;
     }
 
     .rail-item.is-visited .rail-dot {
-      background: rgba(99, 93, 95, 0.45);
-      border-color: rgba(99, 93, 95, 0.72);
+      background: rgba(102, 95, 91, 0.56);
     }
 
     .rail-item.is-current .rail-dot {
-      background: var(--ink-dark);
-      border-color: var(--ink-dark);
-      transform: scale(1.42);
-      box-shadow: 0 0 0 3px rgba(74, 69, 68, 0.12);
+      background: rgba(74, 69, 68, 0.84);
+      transform: scale(1.38);
+      box-shadow: 0 0 0 3px rgba(125, 118, 114, 0.14);
     }
 
     .rail-label {
@@ -525,7 +524,7 @@
 
     .c-layer-palava {
       left: 1%;
-      top: 44.5%;
+      top: 40%;
       width: 99%;
       z-index: 1;
       opacity: 0.96;
@@ -533,7 +532,7 @@
 
     .c-layer-vinohrady {
       left: 11.5%;
-      top: 53.5%;
+      top: 48%;
       width: 88.5%;
       z-index: 2;
     }
@@ -541,7 +540,7 @@
     .c-layer-text {
       position: absolute;
       left: 41.5%;
-      top: 38.5%;
+      top: 35.5%;
       width: 42%;
       z-index: 4;
       text-align: center;
@@ -606,7 +605,7 @@
     .c-text-obdobi,
     .c-text-husi {
       left: 41.5%;
-      top: 38.5%;
+      top: 35.5%;
       width: 44%;
     }
 
@@ -685,8 +684,8 @@
     .c-layer-bottle {
       position: absolute;
       top: auto;
-      bottom: 14%;
-      height: 61%;
+      bottom: 4%;
+      height: 71%;
       width: auto;
       z-index: 5;
       pointer-events: none;
@@ -856,7 +855,7 @@
       }
 
       .collections-stage {
-        margin-top: -6svh;
+        margin-top: -4svh;
         position: relative;
         z-index: 2;
       }
@@ -864,8 +863,8 @@
       .collections-sticky {
         height: 100vh;
         height: 100svh;
-        align-items: flex-start;
-        padding-top: clamp(2.4rem, 5.5svh, 3.6rem);
+        align-items: center;
+        padding-top: 0;
       }
 
       .h-panel {
@@ -1041,12 +1040,13 @@
 
       .collections-rail {
         left: 0.55rem;
-        top: 54%;
-        gap: 0.85rem;
+        top: 53%;
+        height: 78svh;
+        justify-content: space-between;
       }
 
       .collections-rail-line {
-        left: 5px;
+        left: 5.25px;
         top: 7px;
         bottom: 7px;
       }
@@ -1079,7 +1079,7 @@
 
       .collections-deck {
         width: 96vw;
-        height: min(76svh, 126vw);
+        height: min(76svh, 132vw);
       }
 
       .collection-scene {
@@ -1092,7 +1092,7 @@
       .c-layer-palava {
         left: -4%;
         right: auto;
-        top: 50%;
+        top: 54%;
         bottom: auto;
         width: 108%;
         height: auto;
@@ -1103,7 +1103,7 @@
       .c-layer-vinohrady {
         left: -2%;
         right: auto;
-        top: 60%;
+        top: 61%;
         bottom: auto;
         width: 104%;
         height: auto;
@@ -1113,7 +1113,7 @@
 
       .c-layer-text {
         left: 50% !important;
-        top: 17.5% !important;
+        top: 26% !important;
         width: 92% !important;
         padding: 0 0.75rem;
         z-index: 4;
@@ -1138,11 +1138,11 @@
         overflow-wrap: break-word;
       }
 
-      /* Všechny lahve vycentrované, poměrově shodné velikosti a linie, vždy nad pozadím i pod názvem */
+      /* Všechny lahve vycentrované, poměrově shodné velikosti a dnem pod kresbou v pozadí */
       .c-layer-bottle {
         top: auto !important;
-        bottom: 9% !important;
-        height: 50% !important;
+        bottom: 5% !important;
+        height: 59% !important;
         width: auto !important;
         z-index: 5 !important;
         transform: translateX(-50%) !important;
