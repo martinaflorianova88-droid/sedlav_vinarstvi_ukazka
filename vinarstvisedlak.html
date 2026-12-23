@@ -709,6 +709,98 @@
       left: 82.2%;
     }
 
+    /* Sdílená 3D scéna páru lahví nad kolekcemi (CSS 3D iluze bezpečná i pro mobil) */
+    .c-bottles-3d-stage {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 5;
+      pointer-events: none;
+    }
+
+    .c-bottles-3d-scene {
+      position: relative;
+      width: min(100%, 163.3vh);
+      aspect-ratio: 1918 / 1080;
+      max-height: 100%;
+      pointer-events: none;
+    }
+
+    .bottle-3d-slot {
+      position: absolute;
+      bottom: 4%;
+      height: 71%;
+      aspect-ratio: 28 / 118;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      perspective: 1100px;
+      pointer-events: none;
+      transform: translateX(-50%)
+        translate3d(var(--hx, 0px), var(--hy, 0px), 0)
+        rotateX(var(--hrx, 0deg))
+        rotateY(var(--hry, 0deg));
+      will-change: transform;
+    }
+
+    .bottle-3d-slot.is-left {
+      left: 66.5%;
+    }
+
+    .bottle-3d-slot.is-right {
+      left: 82.2%;
+    }
+
+    .bottle-3d-rotor {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      transform-style: preserve-3d;
+      transform: translate3d(0, 0, var(--b3d-z, 0px)) rotateY(var(--b3d-rot, 0deg));
+      will-change: transform;
+    }
+
+    .bottle-3d-img {
+      position: relative;
+      height: 100%;
+      width: auto;
+      max-width: none;
+      object-fit: contain;
+      object-position: center bottom;
+      opacity: var(--b3d-op, 1);
+      filter: brightness(var(--b3d-bright, 1))
+        drop-shadow(0 16px 26px rgba(34, 29, 25, var(--b3d-shadow, 0.14)));
+      will-change: filter, opacity;
+    }
+
+    .bottle-3d-sheen {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        90deg,
+        rgba(30, 26, 23, 0.36) 0%,
+        rgba(255, 255, 255, 0.42) var(--b3d-hl, 35%),
+        rgba(30, 26, 23, 0.40) 100%
+      );
+      -webkit-mask-image: var(--b3d-mask);
+      mask-image: var(--b3d-mask);
+      -webkit-mask-size: contain;
+      mask-size: contain;
+      -webkit-mask-repeat: no-repeat;
+      mask-repeat: no-repeat;
+      -webkit-mask-position: center bottom;
+      mask-position: center bottom;
+      opacity: var(--b3d-sheen, 0);
+      mix-blend-mode: soft-light;
+      pointer-events: none;
+      will-change: opacity;
+    }
+
     /* =========================
        5. KONTAKT
        ========================= */
@@ -1139,6 +1231,27 @@
       }
 
       /* Všechny lahve vycentrované, poměrově shodné velikosti a dnem pod kresbou v pozadí */
+      .c-bottles-3d-scene {
+        width: 100%;
+        height: 100%;
+        aspect-ratio: auto;
+        max-height: 100%;
+      }
+
+      .bottle-3d-slot {
+        bottom: 5%;
+        height: 59%;
+        transform: translateX(-50%);
+      }
+
+      .bottle-3d-slot.is-left {
+        left: 36%;
+      }
+
+      .bottle-3d-slot.is-right {
+        left: 64%;
+      }
+
       .c-layer-bottle {
         top: auto !important;
         bottom: 5% !important;
@@ -1382,8 +1495,6 @@
               </div>
               <div class="c-discover-hint" aria-hidden="true">Zjistit více<span class="c-discover-arrow">→</span></div>
             </div>
-            <img class="c-layer-bottle c-bottle-left" src="images/kolekce/vrstvy/icone-lahev-leva.png" alt="Kolekce Icone – Chardonnay" />
-            <img class="c-layer-bottle c-bottle-right" src="images/kolekce/vrstvy/icone-lahev-prava.png" alt="Kolekce Icone – Merlot" />
           </div>
         </article>
 
@@ -1400,8 +1511,6 @@
               </div>
               <div class="c-discover-hint" aria-hidden="true">Zjistit více<span class="c-discover-arrow">→</span></div>
             </div>
-            <img class="c-layer-bottle c-bottle-left" src="images/kolekce/vrstvy/privlastek-lahev-leva.png" alt="Kolekce Přívlastkové – Zweigeltrebe pozdní sběr" />
-            <img class="c-layer-bottle c-bottle-right" src="images/kolekce/vrstvy/privlastek-lahev-prava.png" alt="Kolekce Přívlastkové – Neuburské pozdní sběr" />
           </div>
         </article>
 
@@ -1418,8 +1527,6 @@
               </div>
               <div class="c-discover-hint" aria-hidden="true">Zjistit více<span class="c-discover-arrow">→</span></div>
             </div>
-            <img class="c-layer-bottle c-bottle-left" src="images/kolekce/vrstvy/special-lahev-prava.png" alt="Renomé 2018" />
-            <img class="c-layer-bottle c-bottle-right" src="images/kolekce/vrstvy/special-lahev-leva.png" alt="Velká červená slípka 2016" />
           </div>
         </article>
 
@@ -1436,7 +1543,6 @@
               </div>
               <div class="c-discover-hint" aria-hidden="true">Zjistit více<span class="c-discover-arrow">→</span></div>
             </div>
-            <img class="c-layer-bottle c-bottle-single" src="images/kolekce/vrstvy/mzv-portugal-lahev.png" alt="Kolekce Moravské zemské – Modrý Portugal" />
           </div>
         </article>
 
@@ -1453,7 +1559,6 @@
               </div>
               <div class="c-discover-hint" aria-hidden="true">Zjistit více<span class="c-discover-arrow">→</span></div>
             </div>
-            <img class="c-layer-bottle c-bottle-single" src="images/kolekce/vrstvy/05-lahev.png" alt="Kolekce Období – Sedlákovo letní víno" />
           </div>
         </article>
 
@@ -1470,9 +1575,26 @@
               </div>
               <div class="c-discover-hint" aria-hidden="true">Zjistit více<span class="c-discover-arrow">→</span></div>
             </div>
-            <img class="c-layer-bottle c-bottle-single" src="images/kolekce/vrstvy/07-lahev.png" alt="Kolekce Sedlákovo husí víno – Rosé Zweigeltrebe" />
           </div>
         </article>
+
+        <!-- PERSISTENTNÍ 3D SCÉNA PRO PÁRY LAHVÍ (PŘETÁČEJÍ SE MEZI KOLEKCEMI) -->
+        <div class="c-bottles-3d-stage" id="collections3DStage" aria-hidden="true">
+          <div class="c-bottles-3d-scene">
+            <div class="bottle-3d-slot is-left" id="bottleSlotLeft">
+              <div class="bottle-3d-rotor" id="bottleRotorLeft">
+                <img class="bottle-3d-img" id="bottleImgLeft" src="images/kolekce/vrstvy/icone-lahev-leva.png" alt="" />
+                <div class="bottle-3d-sheen"></div>
+              </div>
+            </div>
+            <div class="bottle-3d-slot is-right" id="bottleSlotRight">
+              <div class="bottle-3d-rotor" id="bottleRotorRight">
+                <img class="bottle-3d-img" id="bottleImgRight" src="images/kolekce/vrstvy/icone-lahev-prava.png" alt="" />
+                <div class="bottle-3d-sheen"></div>
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
   </section>
@@ -1522,6 +1644,60 @@
       const cRailProgress = document.getElementById('collectionsRailProgress');
       const cRailItems = Array.from(document.querySelectorAll('#collectionsRail .rail-item'));
       const cSlides = Array.from(document.querySelectorAll('#collectionsDeck .collection-slide'));
+      const bottleSlotLeft = document.getElementById('bottleSlotLeft');
+      const bottleSlotRight = document.getElementById('bottleSlotRight');
+      const bottleRotorLeft = document.getElementById('bottleRotorLeft');
+      const bottleRotorRight = document.getElementById('bottleRotorRight');
+      const bottleImgLeft = document.getElementById('bottleImgLeft');
+      const bottleImgRight = document.getElementById('bottleImgRight');
+
+      const COLLECTION_BOTTLES = [
+        {
+          left: 'images/kolekce/vrstvy/icone-lahev-leva.png',
+          right: 'images/kolekce/vrstvy/icone-lahev-prava.png',
+          altLeft: 'Kolekce Icone – Chardonnay',
+          altRight: 'Kolekce Icone – Merlot'
+        },
+        {
+          left: 'images/kolekce/vrstvy/privlastek-lahev-leva.png',
+          right: 'images/kolekce/vrstvy/privlastek-lahev-prava.png',
+          altLeft: 'Kolekce Přívlastkové – Zweigeltrebe pozdní sběr',
+          altRight: 'Kolekce Přívlastkové – Neuburské pozdní sběr'
+        },
+        {
+          left: 'images/kolekce/vrstvy/special-lahev-prava.png',
+          right: 'images/kolekce/vrstvy/special-lahev-leva.png',
+          altLeft: 'Kolekce Speciál – Renomé 2018',
+          altRight: 'Kolekce Speciál – Velká červená slípka 2016'
+        },
+        {
+          left: 'images/kolekce_galerie/mzv/4 CHARDONNAY PINOT.png',
+          right: 'images/kolekce_galerie/mzv/2 MODRÝ PORTUGAL.png',
+          altLeft: 'Kolekce Moravské zemské – Chardonnay Pinot',
+          altRight: 'Kolekce Moravské zemské – Modrý Portugal'
+        },
+        {
+          left: 'images/kolekce_galerie/obdobi/2SEDLÁKOVO LETNÍ ROSÉ.png',
+          right: 'images/kolekce_galerie/obdobi/3 SEDLÁKOVO LETNÍ VÍNO.png',
+          altLeft: 'Kolekce Období – Sedlákovo letní rosé',
+          altRight: 'Kolekce Období – Sedlákovo letní víno'
+        },
+        {
+          left: 'images/kolekce_galerie/husi/2 SEDLÁKOVO HUSÍ VÍNO MÜLLER THURGAU.png',
+          right: 'images/kolekce_galerie/husi/3 SEDLÁKOVO HUSÍ VÍNO ZWEGELTREBE ROSÉ.png',
+          altLeft: 'Kolekce Sedlákovo husí víno – Müller Thurgau',
+          altRight: 'Kolekce Sedlákovo husí víno – Zweigeltrebe Rosé'
+        }
+      ];
+
+      // Přednačtení párů lahví všech 6 kolekcí pro okamžitou 3D výměnu etiket při scrollu
+      COLLECTION_BOTTLES.forEach((pair) => {
+        [pair.left, pair.right].forEach((src) => {
+          const preImg = new Image();
+          preImg.src = src;
+        });
+      });
+
       let railScrollTimer = null;
       let lastRailIdx = -1;
 
@@ -1590,30 +1766,105 @@
         });
       }
 
+      function updateBottleSlot3D(rotorEl, imgEl, idx, nextIdx, side, altKey, phaseP, dirSign) {
+        if (!rotorEl || !imgEl) return;
+        const p = Math.max(0, Math.min(1, phaseP));
+        const activePair = p <= 0.5 ? COLLECTION_BOTTLES[idx] : COLLECTION_BOTTLES[nextIdx];
+        if (activePair) {
+          const wantedSrc = activePair[side];
+          const wantedAlt = activePair[altKey];
+          if (imgEl.getAttribute('src') !== wantedSrc) {
+            imgEl.setAttribute('src', wantedSrc);
+          }
+          if (imgEl.getAttribute('alt') !== wantedAlt) {
+            imgEl.setAttribute('alt', wantedAlt);
+          }
+          rotorEl.style.setProperty('--b3d-mask', `url("${encodeURI(wantedSrc)}")`);
+        }
+
+        if (reducedMotionQuery.matches) {
+          rotorEl.style.setProperty('--b3d-rot', '0deg');
+          rotorEl.style.setProperty('--b3d-z', '0px');
+          rotorEl.style.setProperty('--b3d-bright', '1');
+          rotorEl.style.setProperty('--b3d-shadow', '0.14');
+          rotorEl.style.setProperty('--b3d-sheen', '0');
+          rotorEl.style.setProperty('--b3d-op', '1');
+          return;
+        }
+
+        let rotDeg = 0;
+        let zDepth = 0;
+        let bright = 1;
+        let shadow = 0.14;
+        let sheen = 0;
+        let hl = 35;
+        let op = 1;
+
+        if (p <= 0.5) {
+          const u = p / 0.5;
+          const eased = 1 - Math.cos((u * Math.PI) / 2);
+          rotDeg = dirSign * eased * 82;
+          zDepth = -28 * eased;
+          bright = 1 - 0.24 * eased;
+          shadow = 0.14 + 0.08 * eased;
+          sheen = 0.85 * Math.sin((u * Math.PI) / 2);
+          hl = 35 + 48 * u;
+          op = u > 0.84 ? 1 - ((u - 0.84) / 0.16) * 0.22 : 1;
+        } else {
+          const v = (p - 0.5) / 0.5;
+          const eased = Math.sin((v * Math.PI) / 2);
+          rotDeg = -dirSign * 82 * (1 - eased);
+          zDepth = -28 * (1 - eased);
+          bright = 0.76 + 0.24 * eased;
+          shadow = 0.14 + 0.08 * (1 - eased);
+          sheen = 0.85 * Math.cos((v * Math.PI) / 2);
+          hl = 16 + 19 * v;
+          op = v < 0.16 ? 0.78 + (v / 0.16) * 0.22 : 1;
+        }
+
+        rotorEl.style.setProperty('--b3d-rot', `${rotDeg.toFixed(2)}deg`);
+        rotorEl.style.setProperty('--b3d-z', `${zDepth.toFixed(1)}px`);
+        rotorEl.style.setProperty('--b3d-bright', bright.toFixed(3));
+        rotorEl.style.setProperty('--b3d-shadow', shadow.toFixed(3));
+        rotorEl.style.setProperty('--b3d-sheen', sheen.toFixed(3));
+        rotorEl.style.setProperty('--b3d-hl', `${hl.toFixed(1)}%`);
+        rotorEl.style.setProperty('--b3d-op', op.toFixed(3));
+      }
+
       function renderCollectionsAtProgress(progress) {
         if (cSlides.length === 0) return;
 
         const count = cSlides.length;
         const transitions = count - 1;
         const opacities = new Array(count).fill(0);
+        let curIdx = 0;
+        let nextIdx = 0;
+        let localPhase = 0;
 
         if (transitions <= 0) {
           opacities[0] = 1;
         } else {
           const scaled = progress * transitions;
-          const idx = Math.min(transitions - 1, Math.floor(scaled));
-          const local = scaled - idx;
+          curIdx = Math.min(transitions - 1, Math.floor(scaled));
+          nextIdx = Math.min(count - 1, curIdx + 1);
+          localPhase = scaled - curIdx;
 
-          // Sekvenční neprůhledný přechod přes čistý podklad (bez prosvítání a míchání staré a nové kolekce)
+          // Sekvenční neprůhledný přechod pozadí a názvu (bez prosvítání)
           const fadeOutEnd = 0.45;
           const fadeInStart = 0.55;
 
-          if (local <= fadeOutEnd) {
-            opacities[idx] = 1 - smoothstep(local / fadeOutEnd);
-          } else if (local >= fadeInStart) {
-            opacities[idx + 1] = smoothstep((local - fadeInStart) / (1 - fadeInStart));
+          if (localPhase <= fadeOutEnd) {
+            opacities[curIdx] = 1 - smoothstep(localPhase / fadeOutEnd);
+          } else if (localPhase >= fadeInStart) {
+            opacities[nextIdx] = smoothstep((localPhase - fadeInStart) / (1 - fadeInStart));
           }
         }
+
+        // 3D otočení páru lahví s mírným fázovým posunem mezi levou a pravou lahví
+        const phaseLeft = Math.max(0, Math.min(1, localPhase / 0.90));
+        const phaseRight = Math.max(0, Math.min(1, (localPhase - 0.08) / 0.90));
+        updateBottleSlot3D(bottleRotorLeft, bottleImgLeft, curIdx, nextIdx, 'left', 'altLeft', phaseLeft, 1);
+        updateBottleSlot3D(bottleRotorRight, bottleImgRight, curIdx, nextIdx, 'right', 'altRight', phaseRight, 1);
 
         let activeChanged = false;
         const allowScrollParallax = parallaxEnabled();
@@ -1860,17 +2111,18 @@
         }
       });
 
-      // 2) Hover pro kolekce vín – Pálava, vinohrady, slunce, text a lahve bez zoomu
+      // 2) Hover pro kolekce vín – Pálava, vinohrady, slunce, text a 3D pár lahví bez zoomu
       const collectionsTrigger = cSticky || cDeck;
       if (collectionsTrigger) {
         createHoverController(collectionsTrigger, () => {
           const list = [];
+          if (bottleSlotLeft) list.push({ el: bottleSlotLeft, x: 9, y: 5.5, r: 1.4, s: 0 });
+          if (bottleSlotRight) list.push({ el: bottleSlotRight, x: 11, y: 6.5, r: 1.6, s: 0 });
           cSlides.forEach((slide) => {
             const palavaEl = slide.querySelector('.c-layer-palava');
             const vinohradyEl = slide.querySelector('.c-layer-vinohrady');
             const sunEl = slide.querySelector('.c-layer-sun');
             const textEl = slide.querySelector('.c-layer-text');
-            const bottleEls = Array.from(slide.querySelectorAll('.c-layer-bottle'));
             const active = slide.classList.contains('is-active') || Number(slide.style.opacity || 0) > 0.08;
 
             if (active) {
@@ -1878,15 +2130,11 @@
               if (vinohradyEl) list.push({ el: vinohradyEl, x: 7, y: 4, r: 0.7, s: 0 });
               if (sunEl) list.push({ el: sunEl, x: 2.5, y: 1.5, r: 0, s: 0 });
               if (textEl) list.push({ el: textEl, x: 3, y: 2, r: 0, s: 0 });
-              bottleEls.forEach((bottleEl) => {
-                list.push({ el: bottleEl, x: 10, y: 6, r: 1.5, s: 0 });
-              });
             } else {
               if (palavaEl) applyHoverVars(palavaEl, 0, 0, 0, {});
               if (vinohradyEl) applyHoverVars(vinohradyEl, 0, 0, 0, {});
               if (sunEl) applyHoverVars(sunEl, 0, 0, 0, {});
               if (textEl) applyHoverVars(textEl, 0, 0, 0, {});
-              bottleEls.forEach((bottleEl) => applyHoverVars(bottleEl, 0, 0, 0, {}));
             }
           });
           return list;
