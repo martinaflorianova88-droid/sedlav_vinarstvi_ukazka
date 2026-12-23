@@ -367,6 +367,120 @@
       background: #ffffff;
     }
 
+    /* Boční svislá navigace se 6 tečkami a aktivním názvem kolekce */
+    .collections-rail {
+      position: absolute;
+      left: clamp(1.05rem, 2.2vw, 2.2rem);
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 22;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: clamp(1.1rem, 2.3vh, 1.8rem);
+      pointer-events: auto;
+    }
+
+    .collections-rail-line {
+      position: absolute;
+      left: 5px;
+      top: 8px;
+      bottom: 8px;
+      width: 2px;
+      border-radius: 999px;
+      background: rgba(74, 69, 68, 0.32);
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .collections-rail-progress {
+      width: 100%;
+      height: 0%;
+      border-radius: 999px;
+      background: #4a4544;
+      transition: height 0.45s cubic-bezier(0.42, 0, 0.16, 1);
+    }
+
+    .rail-item {
+      position: relative;
+      z-index: 1;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.65rem;
+      height: 16px;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      cursor: pointer;
+      color: var(--ink-muted);
+      text-align: left;
+      outline: none;
+    }
+
+    .rail-dot-slot {
+      width: 12px;
+      height: 16px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .rail-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #ffffff;
+      border: 1.5px solid #5e5856;
+      transition: transform 0.42s cubic-bezier(0.42, 0, 0.16, 1), background-color 0.35s ease, border-color 0.35s ease, box-shadow 0.35s ease;
+    }
+
+    .rail-item.is-visited .rail-dot {
+      background: rgba(99, 93, 95, 0.45);
+      border-color: rgba(99, 93, 95, 0.72);
+    }
+
+    .rail-item.is-current .rail-dot {
+      background: var(--ink-dark);
+      border-color: var(--ink-dark);
+      transform: scale(1.42);
+      box-shadow: 0 0 0 3px rgba(74, 69, 68, 0.12);
+    }
+
+    .rail-label {
+      font-family: var(--font-sans);
+      font-weight: 400;
+      font-size: 0.62rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: rgba(74, 69, 68, 0.62);
+      white-space: nowrap;
+      pointer-events: none;
+      opacity: 0;
+      transform: translateX(-6px);
+      transition: opacity 0.46s cubic-bezier(0.42, 0, 0.16, 1), transform 0.46s cubic-bezier(0.42, 0, 0.16, 1), color 0.3s ease;
+    }
+
+    .collections-rail.is-scrolling .rail-label,
+    .collections-rail:hover .rail-label {
+      opacity: 0.56;
+      transform: translateX(0);
+    }
+
+    .rail-item:hover .rail-label,
+    .rail-item:focus-visible .rail-label {
+      opacity: 0.92;
+      transform: translateX(0);
+      color: var(--ink-dark);
+    }
+
+    .rail-item.is-current .rail-label {
+      opacity: 1 !important;
+      transform: translateX(0);
+      color: var(--ink-dark);
+      font-weight: 500;
+    }
+
     .collections-deck {
       position: relative;
       width: min(96vw, 170vh);
@@ -519,6 +633,38 @@
       color: #242120;
       border-bottom-color: rgba(36, 33, 32, 0.72);
       outline: none;
+    }
+
+    .c-discover-hint {
+      margin-top: 0.9em;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.42em;
+      font-family: var(--font-sans);
+      font-weight: 400;
+      font-size: clamp(0.54rem, min(0.75vw, 1.32vh), 0.74rem);
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: rgba(75, 71, 69, 0.68);
+      transition: color 0.42s cubic-bezier(0.42, 0, 0.16, 1), opacity 0.42s ease;
+    }
+
+    .c-discover-arrow {
+      display: inline-block;
+      transition: transform 0.48s cubic-bezier(0.42, 0, 0.16, 1);
+    }
+
+    .collection-slide.is-active .c-slide-hitarea:hover ~ .collection-scene .c-discover-hint,
+    .collection-slide.is-active .c-slide-hitarea:focus-visible ~ .collection-scene .c-discover-hint,
+    .collection-slide.is-active .collection-scene:hover .c-discover-hint {
+      color: #242120;
+    }
+
+    .collection-slide.is-active .c-slide-hitarea:hover ~ .collection-scene .c-discover-arrow,
+    .collection-slide.is-active .c-slide-hitarea:focus-visible ~ .collection-scene .c-discover-arrow,
+    .collection-slide.is-active .collection-scene:hover .c-discover-arrow {
+      transform: translateX(4px);
     }
 
     .c-slide-hitarea {
@@ -893,6 +1039,44 @@
         padding: 0.45rem 0.78rem;
       }
 
+      .collections-rail {
+        left: 0.55rem;
+        top: 54%;
+        gap: 0.85rem;
+      }
+
+      .collections-rail-line {
+        left: 5px;
+        top: 7px;
+        bottom: 7px;
+      }
+
+      .rail-item {
+        height: 14px;
+        gap: 0.42rem;
+      }
+
+      .rail-dot-slot {
+        height: 14px;
+      }
+
+      .rail-label {
+        font-size: 0.52rem;
+        letter-spacing: 0.08em;
+        line-height: 1.15;
+        max-width: 24vw;
+        white-space: normal;
+        background: rgba(255, 255, 255, 0.86);
+        padding: 0.12rem 0.38rem;
+        border-radius: 999px;
+      }
+
+      .c-discover-hint {
+        margin-top: 0.58em;
+        font-size: clamp(0.54rem, 2.25vw, 0.68rem);
+        letter-spacing: 0.18em;
+      }
+
       .collections-deck {
         width: 96vw;
         height: min(76svh, 126vw);
@@ -1154,6 +1338,36 @@
         <button type="button" class="nav-pill-btn" data-scroll-target="kontakt">Přeskočit na kontakt</button>
       </nav>
 
+      <nav class="collections-rail" id="collectionsRail" aria-label="Přehled kolekcí vín">
+        <div class="collections-rail-line" aria-hidden="true">
+          <div class="collections-rail-progress" id="collectionsRailProgress"></div>
+        </div>
+        <button type="button" class="rail-item is-current" data-col-index="0" aria-label="Přejít na Kolekci Icone">
+          <span class="rail-dot-slot" aria-hidden="true"><span class="rail-dot"></span></span>
+          <span class="rail-label">Icone</span>
+        </button>
+        <button type="button" class="rail-item" data-col-index="1" aria-label="Přejít na Kolekci Přívlastkové">
+          <span class="rail-dot-slot" aria-hidden="true"><span class="rail-dot"></span></span>
+          <span class="rail-label">Přívlastkové</span>
+        </button>
+        <button type="button" class="rail-item" data-col-index="2" aria-label="Přejít na Kolekci Speciál">
+          <span class="rail-dot-slot" aria-hidden="true"><span class="rail-dot"></span></span>
+          <span class="rail-label">Speciál</span>
+        </button>
+        <button type="button" class="rail-item" data-col-index="3" aria-label="Přejít na Kolekci Moravské zemské">
+          <span class="rail-dot-slot" aria-hidden="true"><span class="rail-dot"></span></span>
+          <span class="rail-label">Moravské zemské</span>
+        </button>
+        <button type="button" class="rail-item" data-col-index="4" aria-label="Přejít na Kolekci Období">
+          <span class="rail-dot-slot" aria-hidden="true"><span class="rail-dot"></span></span>
+          <span class="rail-label">Období</span>
+        </button>
+        <button type="button" class="rail-item" data-col-index="5" aria-label="Přejít na Kolekci Sedlákovo husí víno">
+          <span class="rail-dot-slot" aria-hidden="true"><span class="rail-dot"></span></span>
+          <span class="rail-label">Sedlákovo husí víno</span>
+        </button>
+      </nav>
+
       <div class="collections-deck" id="collectionsDeck">
         <!-- 1. KOLEKCE ICONE -->
         <article class="collection-slide" id="kolekce-icone">
@@ -1166,6 +1380,7 @@
               <div class="c-text-label">
                 <a class="c-collection-link" href="kolekce_vin/icone.html" data-swipe-transition="to-collection">Kolekce Icone</a>
               </div>
+              <div class="c-discover-hint" aria-hidden="true">Zjistit více<span class="c-discover-arrow">→</span></div>
             </div>
             <img class="c-layer-bottle c-bottle-left" src="images/kolekce/vrstvy/icone-lahev-leva.png" alt="Kolekce Icone – Chardonnay" />
             <img class="c-layer-bottle c-bottle-right" src="images/kolekce/vrstvy/icone-lahev-prava.png" alt="Kolekce Icone – Merlot" />
@@ -1183,6 +1398,7 @@
               <div class="c-text-label">
                 <a class="c-collection-link" href="kolekce_vin/privlastek.html" data-swipe-transition="to-collection">Kolekce Přívlastkové</a>
               </div>
+              <div class="c-discover-hint" aria-hidden="true">Zjistit více<span class="c-discover-arrow">→</span></div>
             </div>
             <img class="c-layer-bottle c-bottle-left" src="images/kolekce/vrstvy/privlastek-lahev-leva.png" alt="Kolekce Přívlastkové – Zweigeltrebe pozdní sběr" />
             <img class="c-layer-bottle c-bottle-right" src="images/kolekce/vrstvy/privlastek-lahev-prava.png" alt="Kolekce Přívlastkové – Neuburské pozdní sběr" />
@@ -1200,6 +1416,7 @@
               <div class="c-text-label">
                 <a class="c-collection-link" href="kolekce_vin/special.html" data-swipe-transition="to-collection">Kolekce Speciál</a>
               </div>
+              <div class="c-discover-hint" aria-hidden="true">Zjistit více<span class="c-discover-arrow">→</span></div>
             </div>
             <img class="c-layer-bottle c-bottle-left" src="images/kolekce/vrstvy/special-lahev-prava.png" alt="Renomé 2018" />
             <img class="c-layer-bottle c-bottle-right" src="images/kolekce/vrstvy/special-lahev-leva.png" alt="Velká červená slípka 2016" />
@@ -1217,6 +1434,7 @@
               <div class="c-text-label">
                 <a class="c-collection-link" href="kolekce_vin/moravske_zemske.html" data-swipe-transition="to-collection">Kolekce<br class="mobile-only-br" /> Moravské zemské</a>
               </div>
+              <div class="c-discover-hint" aria-hidden="true">Zjistit více<span class="c-discover-arrow">→</span></div>
             </div>
             <img class="c-layer-bottle c-bottle-single" src="images/kolekce/vrstvy/mzv-portugal-lahev.png" alt="Kolekce Moravské zemské – Modrý Portugal" />
           </div>
@@ -1233,6 +1451,7 @@
               <div class="c-text-label">
                 <a class="c-collection-link" href="kolekce_vin/jarni_letni_bubliny.html" data-swipe-transition="to-collection">Kolekce Období</a>
               </div>
+              <div class="c-discover-hint" aria-hidden="true">Zjistit více<span class="c-discover-arrow">→</span></div>
             </div>
             <img class="c-layer-bottle c-bottle-single" src="images/kolekce/vrstvy/05-lahev.png" alt="Kolekce Období – Sedlákovo letní víno" />
           </div>
@@ -1249,6 +1468,7 @@
               <div class="c-text-label">
                 <a class="c-collection-link" href="kolekce_vin/sedlakovo_husi_vino.html" data-swipe-transition="to-collection">Kolekce<br class="mobile-only-br" /> Sedlákovo husí víno</a>
               </div>
+              <div class="c-discover-hint" aria-hidden="true">Zjistit více<span class="c-discover-arrow">→</span></div>
             </div>
             <img class="c-layer-bottle c-bottle-single" src="images/kolekce/vrstvy/07-lahev.png" alt="Kolekce Sedlákovo husí víno – Rosé Zweigeltrebe" />
           </div>
@@ -1298,7 +1518,12 @@
       const cSticky = document.getElementById('collectionsSticky');
       const cDeck = document.getElementById('collectionsDeck');
       const cNav = document.getElementById('collectionsNav');
+      const cRail = document.getElementById('collectionsRail');
+      const cRailProgress = document.getElementById('collectionsRailProgress');
+      const cRailItems = Array.from(document.querySelectorAll('#collectionsRail .rail-item'));
       const cSlides = Array.from(document.querySelectorAll('#collectionsDeck .collection-slide'));
+      let railScrollTimer = null;
+      let lastRailIdx = -1;
 
       const kontaktEl = document.getElementById('kontakt');
       const contactArtStage = document.getElementById('contactArtStage');
@@ -1432,6 +1657,33 @@
         if (cNav) {
           const showNav = progress >= (0.25 / transitions);
           cNav.classList.toggle('is-visible', showNav);
+        }
+
+        // Boční svislá lišta se 6 tečkami a aktivním názvem kolekce
+        if (cRail && cRailItems.length > 0) {
+          const activeIdx = transitions > 0 ? Math.max(0, Math.min(count - 1, Math.round(progress * transitions))) : 0;
+          if (cRailProgress) {
+            cRailProgress.style.height = `${(progress * 100).toFixed(2)}%`;
+          }
+          cRailItems.forEach((item, idx) => {
+            item.classList.toggle('is-current', idx === activeIdx);
+            item.classList.toggle('is-visited', idx < activeIdx);
+            item.setAttribute('aria-current', idx === activeIdx ? 'step' : 'false');
+          });
+          if (activeIdx !== lastRailIdx) {
+            const wasInitialized = lastRailIdx !== -1;
+            lastRailIdx = activeIdx;
+            if (wasInitialized) {
+              cRail.classList.add('is-scrolling');
+              if (railScrollTimer !== null) {
+                window.clearTimeout(railScrollTimer);
+              }
+              railScrollTimer = window.setTimeout(() => {
+                railScrollTimer = null;
+                cRail.classList.remove('is-scrolling');
+              }, 1150);
+            }
+          }
         }
       }
 
@@ -1949,6 +2201,17 @@
           const stops = getScrollStops();
           if (stops.length) animateScrollToStop(stops.length - 1, 720);
         }
+      });
+
+      cRailItems.forEach((item) => {
+        item.addEventListener('click', () => {
+          const colIdx = Number(item.getAttribute('data-col-index') || 0);
+          const stops = getScrollStops();
+          const targetIdx = 3 + colIdx;
+          if (targetIdx < stops.length) {
+            animateScrollToStop(targetIdx, 780);
+          }
+        });
       });
 
       document.querySelectorAll('[data-scroll-target]').forEach((btn) => {
