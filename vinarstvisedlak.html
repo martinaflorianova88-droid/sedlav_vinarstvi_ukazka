@@ -752,6 +752,7 @@
       bottom: 0;
       height: 100%;
       width: auto;
+      isolation: isolate;
       opacity: var(--b-op, 0);
       visibility: hidden;
       transform-origin: center bottom;
@@ -788,25 +789,25 @@
       -webkit-mask-position: center bottom;
       mask-position: center bottom;
       opacity: var(--b-sheen-op, 0);
+      mix-blend-mode: soft-light;
       pointer-events: none;
       will-change: opacity;
     }
 
     .bottle-sheen-beam {
       position: absolute;
-      top: -6%;
-      bottom: -6%;
-      left: -35%;
-      width: 170%;
-      background: linear-gradient(
-        104deg,
-        rgba(255, 252, 245, 0) 34%,
-        rgba(255, 252, 245, 0.08) 44%,
-        rgba(255, 252, 245, 0.22) 50%,
-        rgba(255, 252, 245, 0.08) 56%,
-        rgba(255, 252, 245, 0) 66%
+      top: -12%;
+      bottom: -12%;
+      left: -60%;
+      width: 220%;
+      background: radial-gradient(
+        ellipse 42% 76% at 50% 48%,
+        rgba(255, 251, 242, 0.28) 0%,
+        rgba(255, 251, 242, 0.12) 38%,
+        rgba(255, 251, 242, 0) 72%
       );
-      transform: translateX(var(--b-sheen-x, -85%));
+      filter: blur(18px);
+      transform: translateX(var(--b-sheen-x, -45%));
       will-change: transform;
       pointer-events: none;
     }
@@ -1716,7 +1717,7 @@
 
           const beam = document.createElement('div');
           beam.className = 'bottle-sheen-beam';
-          beam.style.setProperty('--b-sheen-x', '-85%');
+          beam.style.setProperty('--b-sheen-x', '-45%');
           sheen.appendChild(beam);
 
           layer.appendChild(img);
@@ -1823,9 +1824,9 @@
           const activeIdx = (idx === nextIdx || p < 0.5) ? idx : nextIdx;
           layers.forEach((item, i) => {
             if (i === activeIdx) {
-              applyBottleLayerVisual(item, 1, 0, 1, 2, 0, -85);
+              applyBottleLayerVisual(item, 1, 0, 1, 2, 0, -45);
             } else {
-              applyBottleLayerVisual(item, 0, 0, 1, 0, 0, -85);
+              applyBottleLayerVisual(item, 0, 0, 1, 0, 0, -45);
             }
           });
           return;
@@ -1841,15 +1842,15 @@
         const bsOut = 1 - 0.04 * eased;
         const bsIn = 0.96 + 0.04 * eased;
         const sheenWave = Math.sin(Math.PI * p);
-        const sheenX = -85 + 170 * eased;
+        const sheenX = -45 + 90 * eased;
 
         layers.forEach((item, i) => {
           if (i === idx) {
-            applyBottleLayerVisual(item, opOut, bxOut, bsOut, 1, sheenWave * 0.72 * opOut, sheenX);
+            applyBottleLayerVisual(item, opOut, bxOut, bsOut, 1, sheenWave * 0.45 * opOut, sheenX);
           } else if (i === nextIdx) {
-            applyBottleLayerVisual(item, opIn, bxIn, bsIn, 2, sheenWave * 0.85, sheenX);
+            applyBottleLayerVisual(item, opIn, bxIn, bsIn, 2, sheenWave * 0.58, sheenX);
           } else {
-            applyBottleLayerVisual(item, 0, 0, 1, 0, 0, -85);
+            applyBottleLayerVisual(item, 0, 0, 1, 0, 0, -45);
           }
         });
       }
