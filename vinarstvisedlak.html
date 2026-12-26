@@ -1615,7 +1615,9 @@
           lblImgLeft: 'images/kolekce/etikety/icone-leva.png',
           lblImgRight: 'images/kolekce/etikety/icone-prava.png',
           altLeft: 'Kolekce Icone – Chardonnay',
-          altRight: 'Kolekce Icone – Merlot'
+          altRight: 'Kolekce Icone – Merlot',
+          arcLeft: { cx: 124.50, r: 117.50, tC: 609.94, tE: 8.32, bC: 779.45, bE: 13.12 },
+          arcRight: { cx: 127.50, r: 120.50, tC: 610.24, tE: 7.59, bC: 783.66, bE: 11.56 }
         },
         {
           left: 'images/kolekce/vrstvy/privlastek-lahev-leva.png',
@@ -1625,7 +1627,9 @@
           lblImgLeft: 'images/kolekce/etikety/privlastek-leva.png',
           lblImgRight: 'images/kolekce/etikety/privlastek-prava.png',
           altLeft: 'Kolekce Přívlastkové – Zweigeltrebe pozdní sběr',
-          altRight: 'Kolekce Přívlastkové – Neuburské pozdní sběr'
+          altRight: 'Kolekce Přívlastkové – Neuburské pozdní sběr',
+          arcLeft: { cx: 105.50, r: 102.50, tC: 382.90, tE: -0.41, bC: 768.23, bE: 11.92 },
+          arcRight: { cx: 106.50, r: 103.50, tC: 387.46, tE: -0.79, bC: 769.10, bE: 11.01 }
         },
         {
           left: 'images/kolekce/vrstvy/special-lahev-prava.png',
@@ -1635,7 +1639,9 @@
           lblImgLeft: 'images/kolekce/etikety/special-leva.png',
           lblImgRight: 'images/kolekce/etikety/special-prava.png',
           altLeft: 'Kolekce Speciál – Renomé 2018',
-          altRight: 'Kolekce Speciál – Velká červená slípka 2016'
+          altRight: 'Kolekce Speciál – Velká červená slípka 2016',
+          arcLeft: { cx: 126.50, r: 118.50, tC: 394.47, tE: 0.72, bC: 793.39, bE: 18.82 },
+          arcRight: { cx: 116.50, r: 110.50, tC: 429.90, tE: -3.00, bC: 855.66, bE: 7.17 }
         },
         {
           left: 'images/kolekce_galerie/mzv/4 CHARDONNAY PINOT.png',
@@ -1645,7 +1651,9 @@
           lblImgLeft: 'images/kolekce/etikety/mzv-leva.png',
           lblImgRight: 'images/kolekce/etikety/mzv-prava.png',
           altLeft: 'Kolekce Moravské zemské – Chardonnay Pinot',
-          altRight: 'Kolekce Moravské zemské – Modrý Portugal'
+          altRight: 'Kolekce Moravské zemské – Modrý Portugal',
+          arcLeft: { cx: 139.50, r: 134.50, tC: 512.02, tE: 1.06, bC: 895.60, bE: 11.70 },
+          arcRight: { cx: 140.00, r: 135.00, tC: 497.64, tE: -2.87, bC: 883.68, bE: 10.93 }
         },
         {
           left: 'images/kolekce_galerie/obdobi/2SEDLÁKOVO LETNÍ ROSÉ.png',
@@ -1655,7 +1663,9 @@
           lblImgLeft: 'images/kolekce/etikety/obdobi-leva.png',
           lblImgRight: 'images/kolekce/etikety/obdobi-prava.png',
           altLeft: 'Kolekce Období – Sedlákovo letní rosé',
-          altRight: 'Kolekce Období – Sedlákovo letní víno'
+          altRight: 'Kolekce Období – Sedlákovo letní víno',
+          arcLeft: { cx: 126.50, r: 121.50, tC: 451.18, tE: -0.20, bC: 800.29, bE: 9.14 },
+          arcRight: { cx: 126.50, r: 121.50, tC: 456.42, tE: 3.53, bC: 807.94, bE: 7.74 }
         },
         {
           left: 'images/kolekce_galerie/husi/2 SEDLÁKOVO HUSÍ VÍNO MÜLLER THURGAU.png',
@@ -1665,11 +1675,13 @@
           lblImgLeft: 'images/kolekce/etikety/husi-leva.png',
           lblImgRight: 'images/kolekce/etikety/husi-prava.png',
           altLeft: 'Kolekce Sedlákovo husí víno – Müller Thurgau',
-          altRight: 'Kolekce Sedlákovo husí víno – Zweigeltrebe Rosé'
+          altRight: 'Kolekce Sedlákovo husí víno – Zweigeltrebe Rosé',
+          arcLeft: { cx: 140.50, r: 134.50, tC: 498.78, tE: -1.72, bC: 885.38, bE: 6.49 },
+          arcRight: { cx: 140.50, r: 133.50, tC: 495.85, tE: 0.56, bC: 879.17, bE: 11.10 }
         }
       ];
 
-      function createBottleTurnSlot(slotEl, sideKey, glassKey, lblImgKey, altKey) {
+      function createBottleTurnSlot(slotEl, sideKey, glassKey, lblImgKey, altKey, arcKey) {
         if (!slotEl) return null;
         slotEl.textContent = '';
 
@@ -1695,6 +1707,7 @@
           const item = {
             origSrc: pair[sideKey],
             alt: pair[altKey],
+            arc: pair[arcKey],
             orig: new Image(),
             glass: new Image(),
             label: new Image()
@@ -1712,6 +1725,44 @@
           item.label.src = pair[lblImgKey];
           return item;
         });
+
+        function bottleArcY(C, E, xn) {
+          const c = Math.max(-0.98, Math.min(0.98, xn));
+          return C + E * (Math.sqrt(1 - c * c) - 1);
+        }
+
+        // Etiketa (včetně slunce) se posouvá vodorovně; každý svislý pruh se svisle přemapuje tak,
+        // aby horní i spodní hrana ležely na pevném oblouku lahve v cílovém sloupci (souměrně kolem osy lahve)
+        function drawLabelOnBottleArc(entry, drawX, bW, hPx, shiftNorm, isMobile) {
+          const lbl = entry.label;
+          const srcW = lbl.naturalWidth;
+          const srcH = lbl.naturalHeight;
+          const arc = entry.arc;
+          if (!arc || Math.abs(shiftNorm) < 0.0005) {
+            offCtx.drawImage(lbl, 0, 0, srcW, srcH, drawX + shiftNorm * bW, 0, bW, hPx);
+            return;
+          }
+          const shiftPx = shiftNorm * srcW;
+          const kx = bW / srcW;
+          const ky = hPx / srcH;
+          const slices = isMobile ? 48 : 72;
+          const sw = srcW / slices;
+          for (let k = 0; k < slices; k += 1) {
+            const sx = k * sw;
+            const dSrc = sx + shiftPx;
+            if (dSrc + sw < 0 || dSrc > srcW) continue;
+            const mid = sx + sw * 0.5;
+            const xnS = (mid - arc.cx) / arc.r;
+            const xnD = (mid + shiftPx - arc.cx) / arc.r;
+            const tS = bottleArcY(arc.tC, arc.tE, xnS);
+            const bS = bottleArcY(arc.bC, arc.bE, xnS);
+            const tD = bottleArcY(arc.tC, arc.tE, xnD);
+            const bD = bottleArcY(arc.bC, arc.bE, xnD);
+            const A = (bD - tD) / (bS - tS);
+            const B = tD - A * tS;
+            offCtx.drawImage(lbl, sx, 0, sw, srcH, drawX + dSrc * kx, B * ky, sw * kx + 0.75, A * srcH * ky);
+          }
+        }
 
         function drawBottleToBuffer(wPx, hPx, entry, shiftNorm, isTurning) {
           const orig = entry.orig;
@@ -1734,9 +1785,8 @@
             // 1. Pevná lahev z originálního čistého skla na svém místě
             offCtx.drawImage(entry.glass, 0, 0, entry.glass.naturalWidth, entry.glass.naturalHeight, drawX, 0, bW, hPx);
 
-            // 2. Přirozený výřez etikety (včetně slunce nad ní) v původním tvaru beze změny měřítka a bez ohýbání
-            const labelX = drawX + shiftNorm * bW;
-            offCtx.drawImage(entry.label, 0, 0, entry.label.naturalWidth, entry.label.naturalHeight, labelX, 0, bW, hPx);
+            // 2. Výřez etikety (včetně slunce) se zakřivenými hranami vázanými na pevný oblouk lahve
+            drawLabelOnBottleArc(entry, drawX, bW, hPx, shiftNorm, window.innerWidth <= 860);
 
             // 3. Pevný obrys těla lahve (ořízne vyjíždějící etiketu přesně po okraji skla)
             offCtx.globalCompositeOperation = 'destination-in';
@@ -1848,8 +1898,8 @@
         return { render };
       }
 
-      const leftBottleSlot = createBottleTurnSlot(bottleSlotLeft, 'left', 'glassLeft', 'lblImgLeft', 'altLeft');
-      const rightBottleSlot = createBottleTurnSlot(bottleSlotRight, 'right', 'glassRight', 'lblImgRight', 'altRight');
+      const leftBottleSlot = createBottleTurnSlot(bottleSlotLeft, 'left', 'glassLeft', 'lblImgLeft', 'altLeft', 'arcLeft');
+      const rightBottleSlot = createBottleTurnSlot(bottleSlotRight, 'right', 'glassRight', 'lblImgRight', 'altRight', 'arcRight');
 
       let railScrollTimer = null;
       let lastRailIdx = -1;
