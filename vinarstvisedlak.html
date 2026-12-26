@@ -709,7 +709,7 @@
       left: 82.2%;
     }
 
-    /* Sdílená scéna páru 2D PNG lahví nad kolekcemi (bez umělé 3D rotace) */
+    /* Sdílená scéna páru 2D PNG lahví nad kolekcemi – ukotveno na místě, cylindrické přetočení etikety */
     .c-bottles-stage {
       position: absolute;
       inset: 0;
@@ -735,6 +735,7 @@
       aspect-ratio: 28 / 118;
       pointer-events: none;
       transform: translateX(-50%) translate3d(var(--hx, 0px), var(--hy, 0px), 0);
+      filter: drop-shadow(0 16px 26px rgba(34, 29, 25, 0.14));
       will-change: transform;
     }
 
@@ -755,9 +756,8 @@
       opacity: var(--b-op, 0);
       visibility: hidden;
       transform-origin: center bottom;
-      transform: translateX(calc(-50% + var(--bx, 0px))) scale(var(--bs, 1));
-      filter: drop-shadow(0 16px 26px rgba(34, 29, 25, 0.14));
-      will-change: transform, opacity;
+      transform: translateX(-50%);
+      will-change: opacity;
       pointer-events: none;
     }
 
@@ -766,6 +766,8 @@
     }
 
     .bottle-img {
+      position: relative;
+      z-index: 1;
       display: block;
       height: 100%;
       width: auto;
@@ -775,7 +777,9 @@
       pointer-events: none;
     }
 
-    .bottle-sheen {
+    .bottle-backing-window,
+    .bottle-label-window,
+    .bottle-cyl-shade {
       position: absolute;
       inset: 0;
       overflow: hidden;
@@ -787,32 +791,78 @@
       mask-repeat: no-repeat;
       -webkit-mask-position: center bottom;
       mask-position: center bottom;
-      opacity: var(--b-sheen-op, 0);
       pointer-events: none;
+    }
+
+    .bottle-backing-window {
+      z-index: 2;
+      opacity: var(--b-back-op, 0);
       will-change: opacity;
     }
 
-    .bottle-sheen-beam {
+    .bottle-label-window {
+      z-index: 3;
+      opacity: var(--b-lbl-op, 0);
+      will-change: opacity;
+    }
+
+    .bottle-backing-clip,
+    .bottle-label-clip {
       position: absolute;
-      top: -10%;
-      bottom: -10%;
-      left: -50%;
-      width: 200%;
-      background: linear-gradient(
-        104deg,
-        rgba(255, 252, 245, 0) 14%,
-        rgba(255, 252, 245, 0.04) 28%,
-        rgba(255, 252, 245, 0.11) 40%,
-        rgba(255, 252, 245, 0.15) 48%,
-        rgba(255, 252, 245, 0.15) 52%,
-        rgba(255, 252, 245, 0.11) 60%,
-        rgba(255, 252, 245, 0.04) 72%,
-        rgba(255, 252, 245, 0) 86%
+      inset: 0;
+      -webkit-mask-image: linear-gradient(
+        to bottom,
+        rgba(0, 0, 0, 0) calc(var(--lbl-top, 40%) - 2%),
+        rgba(0, 0, 0, 1) calc(var(--lbl-top, 40%) + 3%),
+        rgba(0, 0, 0, 1) calc(100% - var(--lbl-bot, 22%) - 3%),
+        rgba(0, 0, 0, 0) calc(100% - var(--lbl-bot, 22%) + 2%)
       );
-      filter: blur(14px);
-      transform: translateX(var(--b-sheen-x, -75%));
-      will-change: transform;
+      mask-image: linear-gradient(
+        to bottom,
+        rgba(0, 0, 0, 0) calc(var(--lbl-top, 40%) - 2%),
+        rgba(0, 0, 0, 1) calc(var(--lbl-top, 40%) + 3%),
+        rgba(0, 0, 0, 1) calc(100% - var(--lbl-bot, 22%) - 3%),
+        rgba(0, 0, 0, 0) calc(100% - var(--lbl-bot, 22%) + 2%)
+      );
       pointer-events: none;
+    }
+
+    .bottle-backing-img,
+    .bottle-label-img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      object-position: center bottom;
+      pointer-events: none;
+    }
+
+    .bottle-backing-img {
+      transform-origin: center center;
+      transform: scaleX(1.42);
+      filter: blur(10px) brightness(0.84);
+    }
+
+    .bottle-label-img {
+      transform-origin: center center;
+      transform: translateX(var(--lbl-x, 0%)) scaleX(var(--lbl-sx, 1));
+      filter: brightness(var(--lbl-br, 1));
+      will-change: transform, filter;
+    }
+
+    .bottle-cyl-shade {
+      z-index: 4;
+      background: linear-gradient(
+        90deg,
+        rgba(20, 17, 15, 0.24) 0%,
+        rgba(20, 17, 15, 0.08) 14%,
+        rgba(20, 17, 15, 0) 30%,
+        rgba(20, 17, 15, 0) 70%,
+        rgba(20, 17, 15, 0.08) 86%,
+        rgba(20, 17, 15, 0.24) 100%
+      );
+      opacity: var(--b-cyl-op, 0.45);
+      will-change: opacity;
     }
 
     /* =========================
@@ -1266,6 +1316,18 @@
         left: 64%;
       }
 
+      /* Na mobilu snížíme náročnost filtru rozmazání při zachování plynulé otočky */
+      .bottle-backing-img {
+        filter: blur(4px) brightness(0.84);
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .bottle-backing-window,
+        .bottle-label-window {
+          display: none;
+        }
+      }
+
       .c-layer-bottle {
         top: auto !important;
         bottom: 5% !important;
@@ -1656,50 +1718,69 @@
           left: 'images/kolekce/vrstvy/icone-lahev-leva.png',
           right: 'images/kolekce/vrstvy/icone-lahev-prava.png',
           altLeft: 'Kolekce Icone – Chardonnay',
-          altRight: 'Kolekce Icone – Merlot'
+          altRight: 'Kolekce Icone – Merlot',
+          lblLeft: [46, 16],
+          lblRight: [46, 16]
         },
         {
           left: 'images/kolekce/vrstvy/privlastek-lahev-leva.png',
           right: 'images/kolekce/vrstvy/privlastek-lahev-prava.png',
           altLeft: 'Kolekce Přívlastkové – Zweigeltrebe pozdní sběr',
-          altRight: 'Kolekce Přívlastkové – Neuburské pozdní sběr'
+          altRight: 'Kolekce Přívlastkové – Neuburské pozdní sběr',
+          lblLeft: [35, 15],
+          lblRight: [35, 15]
         },
         {
           left: 'images/kolekce/vrstvy/special-lahev-prava.png',
           right: 'images/kolekce/vrstvy/special-lahev-leva.png',
           altLeft: 'Kolekce Speciál – Renomé 2018',
-          altRight: 'Kolekce Speciál – Velká červená slípka 2016'
+          altRight: 'Kolekce Speciál – Velká červená slípka 2016',
+          lblLeft: [36, 15],
+          lblRight: [35, 14]
         },
         {
           left: 'images/kolekce_galerie/mzv/4 CHARDONNAY PINOT.png',
           right: 'images/kolekce_galerie/mzv/2 MODRÝ PORTUGAL.png',
           altLeft: 'Kolekce Moravské zemské – Chardonnay Pinot',
-          altRight: 'Kolekce Moravské zemské – Modrý Portugal'
+          altRight: 'Kolekce Moravské zemské – Modrý Portugal',
+          lblLeft: [40, 25],
+          lblRight: [40, 25]
         },
         {
           left: 'images/kolekce_galerie/obdobi/2SEDLÁKOVO LETNÍ ROSÉ.png',
           right: 'images/kolekce_galerie/obdobi/3 SEDLÁKOVO LETNÍ VÍNO.png',
           altLeft: 'Kolekce Období – Sedlákovo letní rosé',
-          altRight: 'Kolekce Období – Sedlákovo letní víno'
+          altRight: 'Kolekce Období – Sedlákovo letní víno',
+          lblLeft: [39, 25],
+          lblRight: [39, 25]
         },
         {
           left: 'images/kolekce_galerie/husi/2 SEDLÁKOVO HUSÍ VÍNO MÜLLER THURGAU.png',
           right: 'images/kolekce_galerie/husi/3 SEDLÁKOVO HUSÍ VÍNO ZWEGELTREBE ROSÉ.png',
           altLeft: 'Kolekce Sedlákovo husí víno – Müller Thurgau',
-          altRight: 'Kolekce Sedlákovo husí víno – Zweigeltrebe Rosé'
+          altRight: 'Kolekce Sedlákovo husí víno – Zweigeltrebe Rosé',
+          lblLeft: [40, 25],
+          lblRight: [40, 25]
         }
       ];
 
-      function buildBottleLayers(slotEl, sideKey, altKey) {
+      function buildBottleLayers(slotEl, sideKey, altKey, lblKey) {
         if (!slotEl) return [];
         slotEl.textContent = '';
         return COLLECTION_BOTTLES.map((pair, idx) => {
           const src = pair[sideKey];
+          const range = pair[lblKey] || [40, 24];
+          const maskUrl = 'url("' + encodeURI(src) + '")';
+
           const layer = document.createElement('div');
           layer.className = idx === 0 ? 'bottle-layer is-visible' : 'bottle-layer';
           layer.style.setProperty('--b-op', idx === 0 ? '1' : '0');
-          layer.style.setProperty('--bx', '0px');
-          layer.style.setProperty('--bs', '1');
+          layer.style.setProperty('--b-mask', maskUrl);
+          layer.style.setProperty('--lbl-top', range[0] + '%');
+          layer.style.setProperty('--lbl-bot', range[1] + '%');
+          layer.style.setProperty('--b-back-op', '0');
+          layer.style.setProperty('--b-lbl-op', '0');
+          layer.style.setProperty('--b-cyl-op', '0.45');
           layer.style.zIndex = idx === 0 ? '2' : '0';
 
           const img = document.createElement('img');
@@ -1709,30 +1790,59 @@
           img.loading = 'eager';
           img.decoding = 'async';
 
-          const sheen = document.createElement('div');
-          sheen.className = 'bottle-sheen';
-          sheen.setAttribute('aria-hidden', 'true');
-          const maskUrl = 'url("' + encodeURI(src) + '")';
-          sheen.style.setProperty('--b-mask', maskUrl);
-          sheen.style.webkitMaskImage = maskUrl;
-          sheen.style.maskImage = maskUrl;
-          sheen.style.setProperty('--b-sheen-op', '0');
+          const backingWin = document.createElement('div');
+          backingWin.className = 'bottle-backing-window';
+          backingWin.setAttribute('aria-hidden', 'true');
+          backingWin.style.webkitMaskImage = maskUrl;
+          backingWin.style.maskImage = maskUrl;
+          const backingClip = document.createElement('div');
+          backingClip.className = 'bottle-backing-clip';
+          const backingImg = document.createElement('img');
+          backingImg.className = 'bottle-backing-img';
+          backingImg.src = src;
+          backingImg.alt = '';
+          backingImg.loading = 'eager';
+          backingImg.decoding = 'async';
+          backingClip.appendChild(backingImg);
+          backingWin.appendChild(backingClip);
 
-          const beam = document.createElement('div');
-          beam.className = 'bottle-sheen-beam';
-          beam.style.setProperty('--b-sheen-x', '-75%');
-          sheen.appendChild(beam);
+          const labelWin = document.createElement('div');
+          labelWin.className = 'bottle-label-window';
+          labelWin.setAttribute('aria-hidden', 'true');
+          labelWin.style.webkitMaskImage = maskUrl;
+          labelWin.style.maskImage = maskUrl;
+          const labelClip = document.createElement('div');
+          labelClip.className = 'bottle-label-clip';
+          const labelImg = document.createElement('img');
+          labelImg.className = 'bottle-label-img';
+          labelImg.src = src;
+          labelImg.alt = '';
+          labelImg.loading = 'eager';
+          labelImg.decoding = 'async';
+          labelImg.style.setProperty('--lbl-x', '0%');
+          labelImg.style.setProperty('--lbl-sx', '1');
+          labelImg.style.setProperty('--lbl-br', '1');
+          labelClip.appendChild(labelImg);
+          labelWin.appendChild(labelClip);
+
+          const cylShade = document.createElement('div');
+          cylShade.className = 'bottle-cyl-shade';
+          cylShade.setAttribute('aria-hidden', 'true');
+          cylShade.style.webkitMaskImage = maskUrl;
+          cylShade.style.maskImage = maskUrl;
 
           layer.appendChild(img);
-          layer.appendChild(sheen);
+          layer.appendChild(backingWin);
+          layer.appendChild(labelWin);
+          layer.appendChild(cylShade);
           slotEl.appendChild(layer);
 
-          return { layer, sheen, beam };
+          return { layer, labelImg };
         });
       }
 
-      const leftBottleLayers = buildBottleLayers(bottleSlotLeft, 'left', 'altLeft');
-      const rightBottleLayers = buildBottleLayers(bottleSlotRight, 'right', 'altRight');
+      const leftBottleLayers = buildBottleLayers(bottleSlotLeft, 'left', 'altLeft', 'lblLeft');
+      const rightBottleLayers = buildBottleLayers(bottleSlotRight, 'right', 'altRight', 'lblRight');
 
       let railScrollTimer = null;
       let lastRailIdx = -1;
@@ -1802,58 +1912,95 @@
         });
       }
 
-      function applyBottleLayerVisual(item, op, bx, bs, zIndex, sheenOp, sheenX) {
+      function easeCylinderTurn(t) {
+        if (t <= 0) return 0;
+        if (t >= 1) return 1;
+        // Přesná křivka cubic-bezier(0.45, 0, 0.55, 1) pro otočení etikety na místě
+        let u = t;
+        for (let i = 0; i < 4; i += 1) {
+          const err = ((0.70 * u - 1.05) * u + 1.35) * u - t;
+          const deriv = (2.10 * u - 2.10) * u + 1.35;
+          u -= err / deriv;
+        }
+        u = Math.max(0, Math.min(1, u));
+        return u * u * (3 - 2 * u);
+      }
+
+      function applyBottleLayerVisual(item, op, zIndex, backOp, lblOp, lblX, lblSx, lblBr, cylOp) {
         if (!item || !item.layer) return;
         const visible = op > 0.002;
         item.layer.classList.toggle('is-visible', visible);
         item.layer.style.zIndex = String(zIndex);
         item.layer.style.setProperty('--b-op', visible ? op.toFixed(4) : '0');
-        item.layer.style.setProperty('--bx', `${bx.toFixed(2)}px`);
-        item.layer.style.setProperty('--bs', bs.toFixed(4));
-        if (item.sheen) {
-          item.sheen.style.setProperty('--b-sheen-op', sheenOp.toFixed(4));
-        }
-        if (item.beam) {
-          item.beam.style.setProperty('--b-sheen-x', `${sheenX.toFixed(2)}%`);
+        item.layer.style.setProperty('--b-back-op', backOp.toFixed(4));
+        item.layer.style.setProperty('--b-lbl-op', lblOp.toFixed(4));
+        item.layer.style.setProperty('--b-cyl-op', cylOp.toFixed(4));
+        if (item.labelImg) {
+          item.labelImg.style.setProperty('--lbl-x', `${lblX.toFixed(2)}%`);
+          item.labelImg.style.setProperty('--lbl-sx', lblSx.toFixed(4));
+          item.labelImg.style.setProperty('--lbl-br', lblBr.toFixed(4));
         }
       }
 
       function renderBottleSlotTransition(layers, idx, nextIdx, phaseP) {
         if (!layers || layers.length === 0) return;
         const p = Math.max(0, Math.min(1, phaseP));
-        const resting = reducedMotionQuery.matches || idx === nextIdx || p <= 0.0005 || p >= 0.9995;
+        const resting = idx === nextIdx || p <= 0.0005 || p >= 0.9995;
 
         if (resting) {
           const activeIdx = (idx === nextIdx || p < 0.5) ? idx : nextIdx;
           layers.forEach((item, i) => {
             if (i === activeIdx) {
-              applyBottleLayerVisual(item, 1, 0, 1, 2, 0, -75);
+              applyBottleLayerVisual(item, 1, 2, 0, 0, 0, 1, 1, 0.45);
             } else {
-              applyBottleLayerVisual(item, 0, 0, 1, 0, 0, -75);
+              applyBottleLayerVisual(item, 0, 0, 0, 0, 0, 1, 1, 0.45);
             }
           });
           return;
         }
 
-        const isMobile = window.innerWidth <= 860;
-        const shiftPx = isMobile ? 16 : 22;
-        const eased = p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2;
-        const opOut = 1 - smoothstep(Math.min(1, eased / 0.92));
-        const opIn = smoothstep(Math.max(0, (eased - 0.06) / 0.94));
-        const bxOut = -shiftPx * eased;
-        const bxIn = shiftPx * (1 - eased);
-        const bsOut = 1 - 0.04 * eased;
-        const bsIn = 0.96 + 0.04 * eased;
-        const sheenWave = Math.sin(Math.PI * p);
-        const sheenX = -75 + 150 * eased;
+        // Při prefers-reduced-motion: reduce snížíme vrstvy (jen plynulé prolnutí na místě bez skoku)
+        if (reducedMotionQuery.matches) {
+          const e = easeCylinderTurn(p);
+          const opOut = 1 - smoothstep(Math.max(0, (e - 0.15) / 0.85));
+          const opIn = smoothstep(Math.min(1, e / 0.9));
+          layers.forEach((item, i) => {
+            if (i === idx) {
+              applyBottleLayerVisual(item, opOut, 1, 0, 0, 0, 1, 1, 0.45);
+            } else if (i === nextIdx) {
+              applyBottleLayerVisual(item, opIn, 2, 0, 0, 0, 1, 1, 0.45);
+            } else {
+              applyBottleLayerVisual(item, 0, 0, 0, 0, 0, 1, 1, 0.45);
+            }
+          });
+          return;
+        }
+
+        const e = p;
+        // Plynulé prolnutí skla, hrdla a záklopky bez poklesu průhlednosti na pozadí
+        const opOut = 1 - smoothstep(Math.max(0, (e - 0.22) / 0.78));
+        const opIn = smoothstep(Math.min(1, e / 0.88));
+
+        // Otočení etikety kolem svislého válce (střed -> okraj u odcházející, opačný okraj -> střed u nové)
+        const backOp = Math.sin(Math.PI * e) * 0.95;
+        const lblOpOut = 1 - smoothstep(Math.max(0, (e - 0.14) / 0.48));
+        const lblOpIn = smoothstep(Math.max(0, Math.min(1, (e - 0.28) / 0.52)));
+
+        const lblXOut = -56 * e;
+        const lblXIn = 56 * (1 - e);
+        const lblSxOut = 1 - 0.52 * e;
+        const lblSxIn = 0.48 + 0.52 * e;
+        const lblBrOut = 1 - 0.26 * e;
+        const lblBrIn = 0.74 + 0.26 * e;
+        const cylOp = 0.45 + 0.42 * Math.sin(Math.PI * e);
 
         layers.forEach((item, i) => {
           if (i === idx) {
-            applyBottleLayerVisual(item, opOut, bxOut, bsOut, 1, sheenWave * 0.72 * opOut, sheenX);
+            applyBottleLayerVisual(item, opOut, 1, backOp, lblOpOut, lblXOut, lblSxOut, lblBrOut, cylOp);
           } else if (i === nextIdx) {
-            applyBottleLayerVisual(item, opIn, bxIn, bsIn, 2, sheenWave * 0.85, sheenX);
+            applyBottleLayerVisual(item, opIn, 2, backOp, lblOpIn, lblXIn, lblSxIn, lblBrIn, cylOp);
           } else {
-            applyBottleLayerVisual(item, 0, 0, 1, 0, 0, -75);
+            applyBottleLayerVisual(item, 0, 0, 0, 0, 0, 1, 1, 0.45);
           }
         });
       }
@@ -2286,7 +2433,7 @@
         const startTime = performance.now();
         function step(now) {
           const t = Math.min(1, (now - startTime) / dur);
-          const eased = easeInOutCubic(t);
+          const eased = isCollectionTurn ? easeCylinderTurn(t) : easeInOutCubic(t);
           window.scrollTo(0, startY + delta * eased);
           if (t < 1) {
             stepRafId = window.requestAnimationFrame(step);
