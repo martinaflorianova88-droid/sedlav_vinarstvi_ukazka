@@ -1713,14 +1713,13 @@
           return item;
         });
 
-        function drawBottleToBuffer(wPx, hPx, entry, rotRad, isTurning, isMobile) {
+        function drawBottleToBuffer(wPx, hPx, entry, shiftNorm, isTurning) {
           const orig = entry.orig;
           if (!orig.complete || !orig.naturalWidth || !offCtx) return false;
           const aspect = orig.naturalWidth / orig.naturalHeight;
           const bW = hPx * aspect;
-          const halfW = bW * 0.5;
           const cx = wPx * 0.5;
-          const drawX = cx - halfW;
+          const drawX = cx - bW * 0.5;
 
           offCtx.globalCompositeOperation = 'source-over';
           offCtx.globalAlpha = 1;
@@ -1732,58 +1731,27 @@
           if (!isTurning || !glassReady || !lblReady) {
             offCtx.drawImage(orig, 0, 0, orig.naturalWidth, orig.naturalHeight, drawX, 0, bW, hPx);
           } else {
+            // 1. Pevná lahev z originálního čistého skla na svém místě
             offCtx.drawImage(entry.glass, 0, 0, entry.glass.naturalWidth, entry.glass.naturalHeight, drawX, 0, bW, hPx);
 
-            // Pevná válcová projekce na těle lahve: sloupce etikety+slunce sledují pevný oblouk lahve (-arcAmp * (1 - cos(phi)))
-            // a zúžení na bocích vyplývá čistě ze sin(phi) bez globálního scale pumpování
-            const slices = isMobile ? 24 : 36;
-            const srcW = entry.label.naturalWidth;
-            const srcH = entry.label.naturalHeight;
-            const arcAmp = hPx * 0.022;
-            const maxPhi = Math.PI * 0.492;
+            // 2. Přirozený výřez etikety (včetně slunce nad ní) v původním tvaru beze změny měřítka a bez ohýbání
+            const labelX = drawX + shiftNorm * bW;
+            offCtx.drawImage(entry.label, 0, 0, entry.label.naturalWidth, entry.label.naturalHeight, labelX, 0, bW, hPx);
 
-            for (let k = 0; k < slices; k += 1) {
-              const sL = (k / slices) * 2 - 1;
-              const sR = ((k + 1) / slices) * 2 - 1;
-              const thL = Math.asin(Math.max(-0.96, Math.min(0.96, sL)));
-              const thR = Math.asin(Math.max(-0.96, Math.min(0.96, sR)));
-              const phiL = thL - rotRad;
-              const phiR = thR - rotRad;
-              if (phiR <= -maxPhi || phiL >= maxPhi) continue;
-
-              const cL = Math.max(-maxPhi, phiL);
-              const cR = Math.min(maxPhi, phiR);
-              if (cR <= cL) continue;
-
-              const dstX0 = cx + halfW * Math.sin(cL);
-              const dstX1 = cx + halfW * Math.sin(cR);
-              const dstW = Math.max(0.7, dstX1 - dstX0 + 0.7);
-
-              const thMid = 0.5 * (thL + thR);
-              const phiMid = 0.5 * (cL + cR);
-              const dy = -arcAmp * ((1 - Math.cos(phiMid)) - (1 - Math.cos(thMid)));
-
-              const sx = (k / slices) * srcW;
-              const sw = srcW / slices;
-              offCtx.drawImage(entry.label, sx, 0, sw, srcH, dstX0, dy, dstW, hPx);
-            }
-
-            // Ořez přesně na zakulacenou siluetu těla lahve (pevný kontejner lahve)
+            // 3. Pevný obrys těla lahve (ořízne vyjíždějící etiketu přesně po okraji skla)
             offCtx.globalCompositeOperation = 'destination-in';
             offCtx.drawImage(orig, 0, 0, orig.naturalWidth, orig.naturalHeight, drawX, 0, bW, hPx);
           }
 
-          // Jemné pevné válcové stínování okrajů (střed čistě průhledný, žádné přidané odlesky)
+          // 4. Statický jemný válcový stín po levém i pravém okraji přes jedoucí etikety (střed plně průhledný)
           offCtx.globalCompositeOperation = 'source-atop';
           const grad = offCtx.createLinearGradient(drawX, 0, drawX + bW, 0);
-          const edgeA = isTurning ? 0.24 : 0.11;
-          const midA = isTurning ? 0.08 : 0.035;
-          grad.addColorStop(0.00, `rgba(20, 17, 15, ${edgeA})`);
-          grad.addColorStop(0.15, `rgba(20, 17, 15, ${midA})`);
-          grad.addColorStop(0.32, 'rgba(20, 17, 15, 0)');
-          grad.addColorStop(0.68, 'rgba(20, 17, 15, 0)');
-          grad.addColorStop(0.85, `rgba(20, 17, 15, ${midA})`);
-          grad.addColorStop(1.00, `rgba(20, 17, 15, ${edgeA})`);
+          grad.addColorStop(0.00, 'rgba(18, 15, 13, 0.22)');
+          grad.addColorStop(0.14, 'rgba(18, 15, 13, 0.08)');
+          grad.addColorStop(0.30, 'rgba(18, 15, 13, 0)');
+          grad.addColorStop(0.70, 'rgba(18, 15, 13, 0)');
+          grad.addColorStop(0.86, 'rgba(18, 15, 13, 0.08)');
+          grad.addColorStop(1.00, 'rgba(18, 15, 13, 0.22)');
           offCtx.fillStyle = grad;
           offCtx.fillRect(drawX, 0, bW, hPx);
           offCtx.globalCompositeOperation = 'source-over';
@@ -1834,7 +1802,7 @@
           const resting = idx === nextIdx || p <= 0.0005 || p >= 0.9995;
           if (resting) {
             const activeIdx = (idx === nextIdx || p < 0.5) ? idx : nextIdx;
-            if (drawBottleToBuffer(wPx, hPx, entries[activeIdx], 0, false, isMobile)) {
+            if (drawBottleToBuffer(wPx, hPx, entries[activeIdx], 0, false)) {
               ctx.globalAlpha = 1;
               ctx.drawImage(offCanvas, 0, 0);
             }
@@ -1844,11 +1812,11 @@
           if (reducedMotionQuery.matches) {
             const opOut = 1 - smoothstep(Math.max(0, (p - 0.35) / 0.65));
             const opIn = smoothstep(Math.min(1, p / 0.78));
-            if (opOut > 0.01 && drawBottleToBuffer(wPx, hPx, entries[idx], 0, false, isMobile)) {
+            if (opOut > 0.01 && drawBottleToBuffer(wPx, hPx, entries[idx], 0, false)) {
               ctx.globalAlpha = opOut;
               ctx.drawImage(offCanvas, 0, 0);
             }
-            if (opIn > 0.01 && drawBottleToBuffer(wPx, hPx, entries[nextIdx], 0, false, isMobile)) {
+            if (opIn > 0.01 && drawBottleToBuffer(wPx, hPx, entries[nextIdx], 0, false)) {
               ctx.globalAlpha = opIn;
               ctx.drawImage(offCanvas, 0, 0);
             }
@@ -1860,18 +1828,17 @@
           const opOut = 1 - smoothstep(Math.max(0, (p - 0.40) / 0.60));
           const opIn = smoothstep(Math.min(1, p / 0.78));
 
-          // Oddělené cylindrické otočení etikety+slunce přes pevnou válcovou plochu lahve (mezera >70 % čistého skla)
+          // Čistý vodorovný posun v původním tvaru 1:1 s mezerou (~60 % šířky čistého skla uprostřed)
           const u = Math.min(1, p / 0.66);
           const v = Math.max(0, (p - 0.34) / 0.66);
-          const rotMax = 2.80;
-          const rotA = rotMax * u;
-          const rotB = -rotMax * (1 - v);
+          const shiftA = -0.96 * u;
+          const shiftB = 0.96 * (1 - v);
 
-          if (opOut > 0.01 && drawBottleToBuffer(wPx, hPx, entries[idx], rotA, true, isMobile)) {
+          if (opOut > 0.01 && drawBottleToBuffer(wPx, hPx, entries[idx], shiftA, true)) {
             ctx.globalAlpha = opOut;
             ctx.drawImage(offCanvas, 0, 0);
           }
-          if (opIn > 0.01 && drawBottleToBuffer(wPx, hPx, entries[nextIdx], rotB, true, isMobile)) {
+          if (opIn > 0.01 && drawBottleToBuffer(wPx, hPx, entries[nextIdx], shiftB, true)) {
             ctx.globalAlpha = opIn;
             ctx.drawImage(offCanvas, 0, 0);
           }
@@ -2292,8 +2259,8 @@
       }
 
       const STEP_TRANSITION_MS = 820;
-      const COLLECTION_TRANSITION_MS = 560;
-      const STEP_COOLDOWN_MS = 640;
+      const COLLECTION_TRANSITION_MS = 540;
+      const STEP_COOLDOWN_MS = 600;
 
       let stepRafId = null;
       let idleSettleTimer = null;
