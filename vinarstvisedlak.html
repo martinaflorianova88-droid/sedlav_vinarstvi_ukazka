@@ -806,8 +806,7 @@
       will-change: opacity;
     }
 
-    .bottle-backing-clip,
-    .bottle-label-clip {
+    .bottle-backing-clip {
       position: absolute;
       inset: 0;
       -webkit-mask-image: linear-gradient(
@@ -827,6 +826,13 @@
       pointer-events: none;
     }
 
+    .bottle-label-clip {
+      position: absolute;
+      inset: 0;
+      clip-path: inset(var(--lbl-top, 40%) 0% var(--lbl-bot, 22%) 0%);
+      pointer-events: none;
+    }
+
     .bottle-backing-img,
     .bottle-label-img {
       display: block;
@@ -838,12 +844,13 @@
     }
 
     .bottle-backing-img {
-      transform-origin: center center;
-      transform: scaleX(1.42);
-      filter: blur(10px) brightness(0.84);
+      /* Vzorkuje přímo čisté sklo těsně nad etiketou (y ≈ 32 %) bez rozmazaného papíru */
+      transform-origin: center 32%;
+      transform: translateY(22%) scale(1.62, 24);
     }
 
     .bottle-label-img {
+      clip-path: inset(0% 7% 0% 7%);
       transform-origin: center center;
       transform: translateX(var(--lbl-x, 0%)) scaleX(var(--lbl-sx, 1));
       filter: brightness(var(--lbl-br, 1));
@@ -1316,9 +1323,9 @@
         left: 64%;
       }
 
-      /* Na mobilu snížíme náročnost filtru rozmazání při zachování plynulé otočky */
+      /* Na mobilu zajistíme maximální plynulost otočky bez náročných filtrů */
       .bottle-backing-img {
-        filter: blur(4px) brightness(0.84);
+        filter: none;
       }
 
       @media (prefers-reduced-motion: reduce) {
@@ -1981,17 +1988,25 @@
         const opOut = 1 - smoothstep(Math.max(0, (e - 0.22) / 0.78));
         const opIn = smoothstep(Math.min(1, e / 0.88));
 
-        // Otočení etikety kolem svislého válce (střed -> okraj u odcházející, opačný okraj -> střed u nové)
-        const backOp = Math.sin(Math.PI * e) * 0.95;
-        const lblOpOut = 1 - smoothstep(Math.max(0, (e - 0.14) / 0.48));
-        const lblOpIn = smoothstep(Math.max(0, Math.min(1, (e - 0.28) / 0.52)));
+        // Čisté sklo lahve kryje původní středovou etiketu po celou dobu oddělené otočky
+        const backOp = e < 0.08
+          ? smoothstep(e / 0.08)
+          : (e > 0.92 ? 1 - smoothstep((e - 0.92) / 0.08) : 1);
 
-        const lblXOut = -56 * e;
-        const lblXIn = 56 * (1 - e);
-        const lblSxOut = 1 - 0.52 * e;
-        const lblSxIn = 0.48 + 0.52 * e;
-        const lblBrOut = 1 - 0.26 * e;
-        const lblBrIn = 0.74 + 0.26 * e;
+        // Ostrá separace obou etiket: odcházející se vytočí vlevo [0..0.66], nová vjede zprava [0.34..1],
+        // takže se nikdy nedotknou a uprostřed vždy vynikne čisté sklo lahve
+        const u = Math.min(1, e / 0.66);
+        const v = Math.max(0, (e - 0.34) / 0.66);
+
+        const lblOpOut = e < 0.64 ? 1 - smoothstep(Math.max(0, (e - 0.48) / 0.16)) : 0;
+        const lblOpIn = e > 0.36 ? smoothstep(Math.min(1, (e - 0.36) / 0.16)) : 0;
+
+        const lblXOut = -78 * u;
+        const lblXIn = 78 * (1 - v);
+        const lblSxOut = 1 - 0.60 * u;
+        const lblSxIn = 0.40 + 0.60 * v;
+        const lblBrOut = 1 - 0.22 * u;
+        const lblBrIn = 0.78 + 0.22 * v;
         const cylOp = 0.45 + 0.42 * Math.sin(Math.PI * e);
 
         layers.forEach((item, i) => {
