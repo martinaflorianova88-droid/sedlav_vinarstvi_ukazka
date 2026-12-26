@@ -774,10 +774,25 @@
       max-width: none;
       object-fit: contain;
       object-position: center bottom;
+      opacity: var(--b-orig-op, 1);
       pointer-events: none;
+      will-change: opacity;
     }
 
-    .bottle-backing-window,
+    .bottle-glass-img {
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      object-position: center bottom;
+      opacity: var(--b-glass-op, 0);
+      pointer-events: none;
+      will-change: opacity;
+    }
+
     .bottle-label-window,
     .bottle-cyl-shade {
       position: absolute;
@@ -794,67 +809,23 @@
       pointer-events: none;
     }
 
-    .bottle-backing-window {
-      z-index: 2;
-      opacity: var(--b-back-op, 0);
-      will-change: opacity;
-    }
-
     .bottle-label-window {
       z-index: 3;
       opacity: var(--b-lbl-op, 0);
       will-change: opacity;
     }
 
-    .bottle-backing-clip {
-      position: absolute;
-      inset: 0;
-      -webkit-mask-image: linear-gradient(
-        to bottom,
-        rgba(0, 0, 0, 0) calc(var(--lbl-top, 40%) - 2%),
-        rgba(0, 0, 0, 1) calc(var(--lbl-top, 40%) + 3%),
-        rgba(0, 0, 0, 1) calc(100% - var(--lbl-bot, 22%) - 3%),
-        rgba(0, 0, 0, 0) calc(100% - var(--lbl-bot, 22%) + 2%)
-      );
-      mask-image: linear-gradient(
-        to bottom,
-        rgba(0, 0, 0, 0) calc(var(--lbl-top, 40%) - 2%),
-        rgba(0, 0, 0, 1) calc(var(--lbl-top, 40%) + 3%),
-        rgba(0, 0, 0, 1) calc(100% - var(--lbl-bot, 22%) - 3%),
-        rgba(0, 0, 0, 0) calc(100% - var(--lbl-bot, 22%) + 2%)
-      );
-      pointer-events: none;
-    }
-
-    .bottle-label-clip {
-      position: absolute;
-      inset: 0;
-      clip-path: inset(var(--lbl-top, 40%) 0% var(--lbl-bot, 22%) 0%);
-      pointer-events: none;
-    }
-
-    .bottle-backing-img,
     .bottle-label-img {
       display: block;
       width: 100%;
       height: 100%;
       object-fit: contain;
       object-position: center bottom;
-      pointer-events: none;
-    }
-
-    .bottle-backing-img {
-      /* Vzorkuje přímo čisté sklo těsně nad etiketou (y ≈ 32 %) bez rozmazaného papíru */
-      transform-origin: center 32%;
-      transform: translateY(22%) scale(1.62, 24);
-    }
-
-    .bottle-label-img {
-      clip-path: inset(0% 7% 0% 7%);
       transform-origin: center center;
       transform: translateX(var(--lbl-x, 0%)) scaleX(var(--lbl-sx, 1));
       filter: brightness(var(--lbl-br, 1));
       will-change: transform, filter;
+      pointer-events: none;
     }
 
     .bottle-cyl-shade {
@@ -1323,13 +1294,8 @@
         left: 64%;
       }
 
-      /* Na mobilu zajistíme maximální plynulost otočky bez náročných filtrů */
-      .bottle-backing-img {
-        filter: none;
-      }
-
       @media (prefers-reduced-motion: reduce) {
-        .bottle-backing-window,
+        .bottle-glass-img,
         .bottle-label-window {
           display: none;
         }
@@ -1724,70 +1690,82 @@
         {
           left: 'images/kolekce/vrstvy/icone-lahev-leva.png',
           right: 'images/kolekce/vrstvy/icone-lahev-prava.png',
+          glassLeft: 'images/kolekce/sklo/icone-leva.png',
+          glassRight: 'images/kolekce/sklo/icone-prava.png',
+          lblImgLeft: 'images/kolekce/etikety/icone-leva.png',
+          lblImgRight: 'images/kolekce/etikety/icone-prava.png',
           altLeft: 'Kolekce Icone – Chardonnay',
-          altRight: 'Kolekce Icone – Merlot',
-          lblLeft: [46, 16],
-          lblRight: [46, 16]
+          altRight: 'Kolekce Icone – Merlot'
         },
         {
           left: 'images/kolekce/vrstvy/privlastek-lahev-leva.png',
           right: 'images/kolekce/vrstvy/privlastek-lahev-prava.png',
+          glassLeft: 'images/kolekce/sklo/privlastek-leva.png',
+          glassRight: 'images/kolekce/sklo/privlastek-prava.png',
+          lblImgLeft: 'images/kolekce/etikety/privlastek-leva.png',
+          lblImgRight: 'images/kolekce/etikety/privlastek-prava.png',
           altLeft: 'Kolekce Přívlastkové – Zweigeltrebe pozdní sběr',
-          altRight: 'Kolekce Přívlastkové – Neuburské pozdní sběr',
-          lblLeft: [35, 15],
-          lblRight: [35, 15]
+          altRight: 'Kolekce Přívlastkové – Neuburské pozdní sběr'
         },
         {
           left: 'images/kolekce/vrstvy/special-lahev-prava.png',
           right: 'images/kolekce/vrstvy/special-lahev-leva.png',
+          glassLeft: 'images/kolekce/sklo/special-leva.png',
+          glassRight: 'images/kolekce/sklo/special-prava.png',
+          lblImgLeft: 'images/kolekce/etikety/special-leva.png',
+          lblImgRight: 'images/kolekce/etikety/special-prava.png',
           altLeft: 'Kolekce Speciál – Renomé 2018',
-          altRight: 'Kolekce Speciál – Velká červená slípka 2016',
-          lblLeft: [36, 15],
-          lblRight: [35, 14]
+          altRight: 'Kolekce Speciál – Velká červená slípka 2016'
         },
         {
           left: 'images/kolekce_galerie/mzv/4 CHARDONNAY PINOT.png',
           right: 'images/kolekce_galerie/mzv/2 MODRÝ PORTUGAL.png',
+          glassLeft: 'images/kolekce/sklo/mzv-leva.png',
+          glassRight: 'images/kolekce/sklo/mzv-prava.png',
+          lblImgLeft: 'images/kolekce/etikety/mzv-leva.png',
+          lblImgRight: 'images/kolekce/etikety/mzv-prava.png',
           altLeft: 'Kolekce Moravské zemské – Chardonnay Pinot',
-          altRight: 'Kolekce Moravské zemské – Modrý Portugal',
-          lblLeft: [40, 25],
-          lblRight: [40, 25]
+          altRight: 'Kolekce Moravské zemské – Modrý Portugal'
         },
         {
           left: 'images/kolekce_galerie/obdobi/2SEDLÁKOVO LETNÍ ROSÉ.png',
           right: 'images/kolekce_galerie/obdobi/3 SEDLÁKOVO LETNÍ VÍNO.png',
+          glassLeft: 'images/kolekce/sklo/obdobi-leva.png',
+          glassRight: 'images/kolekce/sklo/obdobi-prava.png',
+          lblImgLeft: 'images/kolekce/etikety/obdobi-leva.png',
+          lblImgRight: 'images/kolekce/etikety/obdobi-prava.png',
           altLeft: 'Kolekce Období – Sedlákovo letní rosé',
-          altRight: 'Kolekce Období – Sedlákovo letní víno',
-          lblLeft: [39, 25],
-          lblRight: [39, 25]
+          altRight: 'Kolekce Období – Sedlákovo letní víno'
         },
         {
           left: 'images/kolekce_galerie/husi/2 SEDLÁKOVO HUSÍ VÍNO MÜLLER THURGAU.png',
           right: 'images/kolekce_galerie/husi/3 SEDLÁKOVO HUSÍ VÍNO ZWEGELTREBE ROSÉ.png',
+          glassLeft: 'images/kolekce/sklo/husi-leva.png',
+          glassRight: 'images/kolekce/sklo/husi-prava.png',
+          lblImgLeft: 'images/kolekce/etikety/husi-leva.png',
+          lblImgRight: 'images/kolekce/etikety/husi-prava.png',
           altLeft: 'Kolekce Sedlákovo husí víno – Müller Thurgau',
-          altRight: 'Kolekce Sedlákovo husí víno – Zweigeltrebe Rosé',
-          lblLeft: [40, 25],
-          lblRight: [40, 25]
+          altRight: 'Kolekce Sedlákovo husí víno – Zweigeltrebe Rosé'
         }
       ];
 
-      function buildBottleLayers(slotEl, sideKey, altKey, lblKey) {
+      function buildBottleLayers(slotEl, sideKey, glassKey, lblImgKey, altKey) {
         if (!slotEl) return [];
         slotEl.textContent = '';
         return COLLECTION_BOTTLES.map((pair, idx) => {
           const src = pair[sideKey];
-          const range = pair[lblKey] || [40, 24];
+          const glassSrc = pair[glassKey];
+          const lblSrc = pair[lblImgKey];
           const maskUrl = 'url("' + encodeURI(src) + '")';
 
           const layer = document.createElement('div');
           layer.className = idx === 0 ? 'bottle-layer is-visible' : 'bottle-layer';
           layer.style.setProperty('--b-op', idx === 0 ? '1' : '0');
-          layer.style.setProperty('--b-mask', maskUrl);
-          layer.style.setProperty('--lbl-top', range[0] + '%');
-          layer.style.setProperty('--lbl-bot', range[1] + '%');
-          layer.style.setProperty('--b-back-op', '0');
+          layer.style.setProperty('--b-orig-op', '1');
+          layer.style.setProperty('--b-glass-op', '0');
           layer.style.setProperty('--b-lbl-op', '0');
           layer.style.setProperty('--b-cyl-op', '0.45');
+          layer.style.setProperty('--b-mask', maskUrl);
           layer.style.zIndex = idx === 0 ? '2' : '0';
 
           const img = document.createElement('img');
@@ -1797,40 +1775,29 @@
           img.loading = 'eager';
           img.decoding = 'async';
 
-          const backingWin = document.createElement('div');
-          backingWin.className = 'bottle-backing-window';
-          backingWin.setAttribute('aria-hidden', 'true');
-          backingWin.style.webkitMaskImage = maskUrl;
-          backingWin.style.maskImage = maskUrl;
-          const backingClip = document.createElement('div');
-          backingClip.className = 'bottle-backing-clip';
-          const backingImg = document.createElement('img');
-          backingImg.className = 'bottle-backing-img';
-          backingImg.src = src;
-          backingImg.alt = '';
-          backingImg.loading = 'eager';
-          backingImg.decoding = 'async';
-          backingClip.appendChild(backingImg);
-          backingWin.appendChild(backingClip);
+          const glassImg = document.createElement('img');
+          glassImg.className = 'bottle-glass-img';
+          glassImg.src = glassSrc;
+          glassImg.alt = '';
+          glassImg.setAttribute('aria-hidden', 'true');
+          glassImg.loading = 'eager';
+          glassImg.decoding = 'async';
 
           const labelWin = document.createElement('div');
           labelWin.className = 'bottle-label-window';
           labelWin.setAttribute('aria-hidden', 'true');
           labelWin.style.webkitMaskImage = maskUrl;
           labelWin.style.maskImage = maskUrl;
-          const labelClip = document.createElement('div');
-          labelClip.className = 'bottle-label-clip';
           const labelImg = document.createElement('img');
           labelImg.className = 'bottle-label-img';
-          labelImg.src = src;
+          labelImg.src = lblSrc;
           labelImg.alt = '';
           labelImg.loading = 'eager';
           labelImg.decoding = 'async';
           labelImg.style.setProperty('--lbl-x', '0%');
           labelImg.style.setProperty('--lbl-sx', '1');
           labelImg.style.setProperty('--lbl-br', '1');
-          labelClip.appendChild(labelImg);
-          labelWin.appendChild(labelClip);
+          labelWin.appendChild(labelImg);
 
           const cylShade = document.createElement('div');
           cylShade.className = 'bottle-cyl-shade';
@@ -1839,7 +1806,7 @@
           cylShade.style.maskImage = maskUrl;
 
           layer.appendChild(img);
-          layer.appendChild(backingWin);
+          layer.appendChild(glassImg);
           layer.appendChild(labelWin);
           layer.appendChild(cylShade);
           slotEl.appendChild(layer);
@@ -1848,8 +1815,8 @@
         });
       }
 
-      const leftBottleLayers = buildBottleLayers(bottleSlotLeft, 'left', 'altLeft', 'lblLeft');
-      const rightBottleLayers = buildBottleLayers(bottleSlotRight, 'right', 'altRight', 'lblRight');
+      const leftBottleLayers = buildBottleLayers(bottleSlotLeft, 'left', 'glassLeft', 'lblImgLeft', 'altLeft');
+      const rightBottleLayers = buildBottleLayers(bottleSlotRight, 'right', 'glassRight', 'lblImgRight', 'altRight');
 
       let railScrollTimer = null;
       let lastRailIdx = -1;
@@ -1933,13 +1900,14 @@
         return u * u * (3 - 2 * u);
       }
 
-      function applyBottleLayerVisual(item, op, zIndex, backOp, lblOp, lblX, lblSx, lblBr, cylOp) {
+      function applyBottleLayerVisual(item, op, zIndex, origOp, glassOp, lblOp, lblX, lblSx, lblBr, cylOp) {
         if (!item || !item.layer) return;
         const visible = op > 0.002;
         item.layer.classList.toggle('is-visible', visible);
         item.layer.style.zIndex = String(zIndex);
         item.layer.style.setProperty('--b-op', visible ? op.toFixed(4) : '0');
-        item.layer.style.setProperty('--b-back-op', backOp.toFixed(4));
+        item.layer.style.setProperty('--b-orig-op', origOp.toFixed(4));
+        item.layer.style.setProperty('--b-glass-op', glassOp.toFixed(4));
         item.layer.style.setProperty('--b-lbl-op', lblOp.toFixed(4));
         item.layer.style.setProperty('--b-cyl-op', cylOp.toFixed(4));
         if (item.labelImg) {
@@ -1958,9 +1926,9 @@
           const activeIdx = (idx === nextIdx || p < 0.5) ? idx : nextIdx;
           layers.forEach((item, i) => {
             if (i === activeIdx) {
-              applyBottleLayerVisual(item, 1, 2, 0, 0, 0, 1, 1, 0.45);
+              applyBottleLayerVisual(item, 1, 2, 1, 0, 0, 0, 1, 1, 0.45);
             } else {
-              applyBottleLayerVisual(item, 0, 0, 0, 0, 0, 1, 1, 0.45);
+              applyBottleLayerVisual(item, 0, 0, 1, 0, 0, 0, 1, 1, 0.45);
             }
           });
           return;
@@ -1973,28 +1941,23 @@
           const opIn = smoothstep(Math.min(1, e / 0.9));
           layers.forEach((item, i) => {
             if (i === idx) {
-              applyBottleLayerVisual(item, opOut, 1, 0, 0, 0, 1, 1, 0.45);
+              applyBottleLayerVisual(item, opOut, 1, 1, 0, 0, 0, 1, 1, 0.45);
             } else if (i === nextIdx) {
-              applyBottleLayerVisual(item, opIn, 2, 0, 0, 0, 1, 1, 0.45);
+              applyBottleLayerVisual(item, opIn, 2, 1, 0, 0, 0, 1, 1, 0.45);
             } else {
-              applyBottleLayerVisual(item, 0, 0, 0, 0, 0, 1, 1, 0.45);
+              applyBottleLayerVisual(item, 0, 0, 1, 0, 0, 0, 1, 1, 0.45);
             }
           });
           return;
         }
 
         const e = p;
-        // Plynulé prolnutí skla, hrdla a záklopky bez poklesu průhlednosti na pozadí
+        // Plynulé prolnutí čistého skla, hrdla a záklopky bez poklesu průhlednosti na pozadí
         const opOut = 1 - smoothstep(Math.max(0, (e - 0.22) / 0.78));
         const opIn = smoothstep(Math.min(1, e / 0.88));
 
-        // Čisté sklo lahve kryje původní středovou etiketu po celou dobu oddělené otočky
-        const backOp = e < 0.08
-          ? smoothstep(e / 0.08)
-          : (e > 0.92 ? 1 - smoothstep((e - 0.92) / 0.08) : 1);
-
-        // Ostrá separace obou etiket: odcházející se vytočí vlevo [0..0.66], nová vjede zprava [0.34..1],
-        // takže se nikdy nedotknou a uprostřed vždy vynikne čisté sklo lahve
+        // Ostrá separace obou výřezů (etiketa + slunce): odcházející se vytočí vlevo [0..0.66],
+        // nová vjede zprava [0.34..1], takže mezi nimi vždy vynikne čisté sklo lahve bez pruhů
         const u = Math.min(1, e / 0.66);
         const v = Math.max(0, (e - 0.34) / 0.66);
 
@@ -2011,11 +1974,11 @@
 
         layers.forEach((item, i) => {
           if (i === idx) {
-            applyBottleLayerVisual(item, opOut, 1, backOp, lblOpOut, lblXOut, lblSxOut, lblBrOut, cylOp);
+            applyBottleLayerVisual(item, opOut, 1, 0, 1, lblOpOut, lblXOut, lblSxOut, lblBrOut, cylOp);
           } else if (i === nextIdx) {
-            applyBottleLayerVisual(item, opIn, 2, backOp, lblOpIn, lblXIn, lblSxIn, lblBrIn, cylOp);
+            applyBottleLayerVisual(item, opIn, 2, 0, 1, lblOpIn, lblXIn, lblSxIn, lblBrIn, cylOp);
           } else {
-            applyBottleLayerVisual(item, 0, 0, 0, 0, 0, 1, 1, 0.45);
+            applyBottleLayerVisual(item, 0, 0, 1, 0, 0, 0, 1, 1, 0.45);
           }
         });
       }
