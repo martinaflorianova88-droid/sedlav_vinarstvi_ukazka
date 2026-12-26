@@ -821,8 +821,7 @@
       height: 100%;
       object-fit: contain;
       object-position: center bottom;
-      transform-origin: center center;
-      transform: translateX(var(--lbl-x, 0%)) scaleX(var(--lbl-sx, 1));
+      transform: translateX(var(--lbl-x, 0%));
       filter: brightness(var(--lbl-br, 1));
       will-change: transform, filter;
       pointer-events: none;
@@ -1795,7 +1794,6 @@
           labelImg.loading = 'eager';
           labelImg.decoding = 'async';
           labelImg.style.setProperty('--lbl-x', '0%');
-          labelImg.style.setProperty('--lbl-sx', '1');
           labelImg.style.setProperty('--lbl-br', '1');
           labelWin.appendChild(labelImg);
 
@@ -1900,7 +1898,7 @@
         return u * u * (3 - 2 * u);
       }
 
-      function applyBottleLayerVisual(item, op, zIndex, origOp, glassOp, lblOp, lblX, lblSx, lblBr, cylOp) {
+      function applyBottleLayerVisual(item, op, zIndex, origOp, glassOp, lblOp, lblX, lblBr, cylOp) {
         if (!item || !item.layer) return;
         const visible = op > 0.002;
         item.layer.classList.toggle('is-visible', visible);
@@ -1912,7 +1910,6 @@
         item.layer.style.setProperty('--b-cyl-op', cylOp.toFixed(4));
         if (item.labelImg) {
           item.labelImg.style.setProperty('--lbl-x', `${lblX.toFixed(2)}%`);
-          item.labelImg.style.setProperty('--lbl-sx', lblSx.toFixed(4));
           item.labelImg.style.setProperty('--lbl-br', lblBr.toFixed(4));
         }
       }
@@ -1926,9 +1923,9 @@
           const activeIdx = (idx === nextIdx || p < 0.5) ? idx : nextIdx;
           layers.forEach((item, i) => {
             if (i === activeIdx) {
-              applyBottleLayerVisual(item, 1, 2, 1, 0, 0, 0, 1, 1, 0.45);
+              applyBottleLayerVisual(item, 1, 2, 1, 0, 0, 0, 1, 0.45);
             } else {
-              applyBottleLayerVisual(item, 0, 0, 1, 0, 0, 0, 1, 1, 0.45);
+              applyBottleLayerVisual(item, 0, 0, 1, 0, 0, 0, 1, 0.45);
             }
           });
           return;
@@ -1941,11 +1938,11 @@
           const opIn = smoothstep(Math.min(1, e / 0.9));
           layers.forEach((item, i) => {
             if (i === idx) {
-              applyBottleLayerVisual(item, opOut, 1, 1, 0, 0, 0, 1, 1, 0.45);
+              applyBottleLayerVisual(item, opOut, 1, 1, 0, 0, 0, 1, 0.45);
             } else if (i === nextIdx) {
-              applyBottleLayerVisual(item, opIn, 2, 1, 0, 0, 0, 1, 1, 0.45);
+              applyBottleLayerVisual(item, opIn, 2, 1, 0, 0, 0, 1, 0.45);
             } else {
-              applyBottleLayerVisual(item, 0, 0, 1, 0, 0, 0, 1, 1, 0.45);
+              applyBottleLayerVisual(item, 0, 0, 1, 0, 0, 0, 1, 0.45);
             }
           });
           return;
@@ -1956,29 +1953,27 @@
         const opOut = 1 - smoothstep(Math.max(0, (e - 0.22) / 0.78));
         const opIn = smoothstep(Math.min(1, e / 0.88));
 
-        // Ostrá separace obou výřezů (etiketa + slunce): odcházející se vytočí vlevo [0..0.66],
-        // nová vjede zprava [0.34..1], takže mezi nimi vždy vynikne čisté sklo lahve bez pruhů
+        // Čistá rotace bez změny měřítka (scale 1:1): odcházející etiketa+slunce odjede vlevo [0..0.66],
+        // nová přijede zprava [0.34..1], mezi nimi zůstává >62 % šířky lahve čistého skla
         const u = Math.min(1, e / 0.66);
         const v = Math.max(0, (e - 0.34) / 0.66);
 
-        const lblOpOut = e < 0.64 ? 1 - smoothstep(Math.max(0, (e - 0.48) / 0.16)) : 0;
-        const lblOpIn = e > 0.36 ? smoothstep(Math.min(1, (e - 0.36) / 0.16)) : 0;
+        const lblOpOut = e < 0.66 ? 1 - smoothstep(Math.max(0, (e - 0.56) / 0.10)) : 0;
+        const lblOpIn = e > 0.34 ? smoothstep(Math.min(1, (e - 0.34) / 0.10)) : 0;
 
-        const lblXOut = -78 * u;
-        const lblXIn = 78 * (1 - v);
-        const lblSxOut = 1 - 0.60 * u;
-        const lblSxIn = 0.40 + 0.60 * v;
-        const lblBrOut = 1 - 0.22 * u;
-        const lblBrIn = 0.78 + 0.22 * v;
+        const lblXOut = -98 * u;
+        const lblXIn = 98 * (1 - v);
+        const lblBrOut = 1 - 0.18 * u;
+        const lblBrIn = 0.82 + 0.18 * v;
         const cylOp = 0.45 + 0.42 * Math.sin(Math.PI * e);
 
         layers.forEach((item, i) => {
           if (i === idx) {
-            applyBottleLayerVisual(item, opOut, 1, 0, 1, lblOpOut, lblXOut, lblSxOut, lblBrOut, cylOp);
+            applyBottleLayerVisual(item, opOut, 1, 0, 1, lblOpOut, lblXOut, lblBrOut, cylOp);
           } else if (i === nextIdx) {
-            applyBottleLayerVisual(item, opIn, 2, 0, 1, lblOpIn, lblXIn, lblSxIn, lblBrIn, cylOp);
+            applyBottleLayerVisual(item, opIn, 2, 0, 1, lblOpIn, lblXIn, lblBrIn, cylOp);
           } else {
-            applyBottleLayerVisual(item, 0, 0, 1, 0, 0, 0, 1, 1, 0.45);
+            applyBottleLayerVisual(item, 0, 0, 1, 0, 0, 0, 1, 0.45);
           }
         });
       }
