@@ -747,99 +747,27 @@
       left: 82.2%;
     }
 
-    .bottle-layer {
+    .bottle-turn-canvas {
+      position: absolute;
+      left: 50%;
+      top: 0;
+      height: 100%;
+      width: 145%;
+      transform: translateX(-50%);
+      display: block;
+      pointer-events: none;
+    }
+
+    .bottle-fallback-img {
       position: absolute;
       left: 50%;
       bottom: 0;
       height: 100%;
       width: auto;
-      opacity: var(--b-op, 0);
-      visibility: hidden;
-      transform-origin: center bottom;
-      transform: translateX(-50%);
-      will-change: opacity;
-      pointer-events: none;
-    }
-
-    .bottle-layer.is-visible {
-      visibility: visible;
-    }
-
-    .bottle-img {
-      position: relative;
-      z-index: 1;
-      display: block;
-      height: 100%;
-      width: auto;
       max-width: none;
-      object-fit: contain;
-      object-position: center bottom;
-      opacity: var(--b-orig-op, 1);
+      transform: translateX(-50%);
+      display: none;
       pointer-events: none;
-      will-change: opacity;
-    }
-
-    .bottle-glass-img {
-      position: absolute;
-      inset: 0;
-      z-index: 2;
-      display: block;
-      width: 100%;
-      height: 100%;
-      object-fit: contain;
-      object-position: center bottom;
-      opacity: var(--b-glass-op, 0);
-      pointer-events: none;
-      will-change: opacity;
-    }
-
-    .bottle-label-window,
-    .bottle-cyl-shade {
-      position: absolute;
-      inset: 0;
-      overflow: hidden;
-      -webkit-mask-image: var(--b-mask);
-      mask-image: var(--b-mask);
-      -webkit-mask-size: contain;
-      mask-size: contain;
-      -webkit-mask-repeat: no-repeat;
-      mask-repeat: no-repeat;
-      -webkit-mask-position: center bottom;
-      mask-position: center bottom;
-      pointer-events: none;
-    }
-
-    .bottle-label-window {
-      z-index: 3;
-      opacity: var(--b-lbl-op, 0);
-      will-change: opacity;
-    }
-
-    .bottle-label-img {
-      display: block;
-      width: 100%;
-      height: 100%;
-      object-fit: contain;
-      object-position: center bottom;
-      transform: translateX(var(--lbl-x, 0%));
-      filter: brightness(var(--lbl-br, 1));
-      will-change: transform, filter;
-      pointer-events: none;
-    }
-
-    .bottle-cyl-shade {
-      z-index: 4;
-      background: linear-gradient(
-        90deg,
-        rgba(20, 17, 15, 0.24) 0%,
-        rgba(20, 17, 15, 0.08) 14%,
-        rgba(20, 17, 15, 0) 30%,
-        rgba(20, 17, 15, 0) 70%,
-        rgba(20, 17, 15, 0.08) 86%,
-        rgba(20, 17, 15, 0.24) 100%
-      );
-      opacity: var(--b-cyl-op, 0.45);
-      will-change: opacity;
     }
 
     /* =========================
@@ -1293,13 +1221,6 @@
         left: 64%;
       }
 
-      @media (prefers-reduced-motion: reduce) {
-        .bottle-glass-img,
-        .bottle-label-window {
-          display: none;
-        }
-      }
-
       .c-layer-bottle {
         top: auto !important;
         bottom: 5% !important;
@@ -1748,73 +1669,220 @@
         }
       ];
 
-      function buildBottleLayers(slotEl, sideKey, glassKey, lblImgKey, altKey) {
-        if (!slotEl) return [];
+      function createBottleTurnSlot(slotEl, sideKey, glassKey, lblImgKey, altKey) {
+        if (!slotEl) return null;
         slotEl.textContent = '';
-        return COLLECTION_BOTTLES.map((pair, idx) => {
-          const src = pair[sideKey];
-          const glassSrc = pair[glassKey];
-          const lblSrc = pair[lblImgKey];
-          const maskUrl = 'url("' + encodeURI(src) + '")';
 
-          const layer = document.createElement('div');
-          layer.className = idx === 0 ? 'bottle-layer is-visible' : 'bottle-layer';
-          layer.style.setProperty('--b-op', idx === 0 ? '1' : '0');
-          layer.style.setProperty('--b-orig-op', '1');
-          layer.style.setProperty('--b-glass-op', '0');
-          layer.style.setProperty('--b-lbl-op', '0');
-          layer.style.setProperty('--b-cyl-op', '0.45');
-          layer.style.setProperty('--b-mask', maskUrl);
-          layer.style.zIndex = idx === 0 ? '2' : '0';
+        const canvas = document.createElement('canvas');
+        canvas.className = 'bottle-turn-canvas';
+        canvas.setAttribute('aria-hidden', 'true');
+        slotEl.appendChild(canvas);
 
-          const img = document.createElement('img');
-          img.className = 'bottle-img';
-          img.src = src;
-          img.alt = pair[altKey];
-          img.loading = 'eager';
-          img.decoding = 'async';
+        const fallbackImg = document.createElement('img');
+        fallbackImg.className = 'bottle-fallback-img';
+        fallbackImg.alt = COLLECTION_BOTTLES[0][altKey];
+        fallbackImg.src = COLLECTION_BOTTLES[0][sideKey];
+        slotEl.appendChild(fallbackImg);
 
-          const glassImg = document.createElement('img');
-          glassImg.className = 'bottle-glass-img';
-          glassImg.src = glassSrc;
-          glassImg.alt = '';
-          glassImg.setAttribute('aria-hidden', 'true');
-          glassImg.loading = 'eager';
-          glassImg.decoding = 'async';
+        const ctx = canvas.getContext ? canvas.getContext('2d') : null;
+        const offCanvas = ctx ? document.createElement('canvas') : null;
+        const offCtx = offCanvas ? offCanvas.getContext('2d') : null;
 
-          const labelWin = document.createElement('div');
-          labelWin.className = 'bottle-label-window';
-          labelWin.setAttribute('aria-hidden', 'true');
-          labelWin.style.webkitMaskImage = maskUrl;
-          labelWin.style.maskImage = maskUrl;
-          const labelImg = document.createElement('img');
-          labelImg.className = 'bottle-label-img';
-          labelImg.src = lblSrc;
-          labelImg.alt = '';
-          labelImg.loading = 'eager';
-          labelImg.decoding = 'async';
-          labelImg.style.setProperty('--lbl-x', '0%');
-          labelImg.style.setProperty('--lbl-br', '1');
-          labelWin.appendChild(labelImg);
+        let lastState = { idx: 0, nextIdx: 0, phase: 0 };
+        let lastKey = '';
 
-          const cylShade = document.createElement('div');
-          cylShade.className = 'bottle-cyl-shade';
-          cylShade.setAttribute('aria-hidden', 'true');
-          cylShade.style.webkitMaskImage = maskUrl;
-          cylShade.style.maskImage = maskUrl;
-
-          layer.appendChild(img);
-          layer.appendChild(glassImg);
-          layer.appendChild(labelWin);
-          layer.appendChild(cylShade);
-          slotEl.appendChild(layer);
-
-          return { layer, labelImg };
+        const entries = COLLECTION_BOTTLES.map((pair) => {
+          const item = {
+            origSrc: pair[sideKey],
+            alt: pair[altKey],
+            orig: new Image(),
+            glass: new Image(),
+            label: new Image()
+          };
+          const onReady = () => {
+            lastKey = '';
+            render(lastState.idx, lastState.nextIdx, lastState.phase, true);
+          };
+          [item.orig, item.glass, item.label].forEach((im) => {
+            im.decoding = 'async';
+            im.onload = onReady;
+          });
+          item.orig.src = pair[sideKey];
+          item.glass.src = pair[glassKey];
+          item.label.src = pair[lblImgKey];
+          return item;
         });
+
+        function drawBottleToBuffer(wPx, hPx, entry, rotRad, isTurning, isMobile) {
+          const orig = entry.orig;
+          if (!orig.complete || !orig.naturalWidth || !offCtx) return false;
+          const aspect = orig.naturalWidth / orig.naturalHeight;
+          const bW = hPx * aspect;
+          const halfW = bW * 0.5;
+          const cx = wPx * 0.5;
+          const drawX = cx - halfW;
+
+          offCtx.globalCompositeOperation = 'source-over';
+          offCtx.globalAlpha = 1;
+          offCtx.clearRect(0, 0, wPx, hPx);
+
+          const glassReady = entry.glass.complete && entry.glass.naturalWidth > 0;
+          const lblReady = entry.label.complete && entry.label.naturalWidth > 0;
+
+          if (!isTurning || !glassReady || !lblReady) {
+            offCtx.drawImage(orig, 0, 0, orig.naturalWidth, orig.naturalHeight, drawX, 0, bW, hPx);
+          } else {
+            offCtx.drawImage(entry.glass, 0, 0, entry.glass.naturalWidth, entry.glass.naturalHeight, drawX, 0, bW, hPx);
+
+            // Pevná válcová projekce na těle lahve: sloupce etikety+slunce sledují pevný oblouk lahve (-arcAmp * (1 - cos(phi)))
+            // a zúžení na bocích vyplývá čistě ze sin(phi) bez globálního scale pumpování
+            const slices = isMobile ? 24 : 36;
+            const srcW = entry.label.naturalWidth;
+            const srcH = entry.label.naturalHeight;
+            const arcAmp = hPx * 0.022;
+            const maxPhi = Math.PI * 0.492;
+
+            for (let k = 0; k < slices; k += 1) {
+              const sL = (k / slices) * 2 - 1;
+              const sR = ((k + 1) / slices) * 2 - 1;
+              const thL = Math.asin(Math.max(-0.96, Math.min(0.96, sL)));
+              const thR = Math.asin(Math.max(-0.96, Math.min(0.96, sR)));
+              const phiL = thL - rotRad;
+              const phiR = thR - rotRad;
+              if (phiR <= -maxPhi || phiL >= maxPhi) continue;
+
+              const cL = Math.max(-maxPhi, phiL);
+              const cR = Math.min(maxPhi, phiR);
+              if (cR <= cL) continue;
+
+              const dstX0 = cx + halfW * Math.sin(cL);
+              const dstX1 = cx + halfW * Math.sin(cR);
+              const dstW = Math.max(0.7, dstX1 - dstX0 + 0.7);
+
+              const thMid = 0.5 * (thL + thR);
+              const phiMid = 0.5 * (cL + cR);
+              const dy = -arcAmp * ((1 - Math.cos(phiMid)) - (1 - Math.cos(thMid)));
+
+              const sx = (k / slices) * srcW;
+              const sw = srcW / slices;
+              offCtx.drawImage(entry.label, sx, 0, sw, srcH, dstX0, dy, dstW, hPx);
+            }
+
+            // Ořez přesně na zakulacenou siluetu těla lahve (pevný kontejner lahve)
+            offCtx.globalCompositeOperation = 'destination-in';
+            offCtx.drawImage(orig, 0, 0, orig.naturalWidth, orig.naturalHeight, drawX, 0, bW, hPx);
+          }
+
+          // Jemné pevné válcové stínování okrajů (střed čistě průhledný, žádné přidané odlesky)
+          offCtx.globalCompositeOperation = 'source-atop';
+          const grad = offCtx.createLinearGradient(drawX, 0, drawX + bW, 0);
+          const edgeA = isTurning ? 0.24 : 0.11;
+          const midA = isTurning ? 0.08 : 0.035;
+          grad.addColorStop(0.00, `rgba(20, 17, 15, ${edgeA})`);
+          grad.addColorStop(0.15, `rgba(20, 17, 15, ${midA})`);
+          grad.addColorStop(0.32, 'rgba(20, 17, 15, 0)');
+          grad.addColorStop(0.68, 'rgba(20, 17, 15, 0)');
+          grad.addColorStop(0.85, `rgba(20, 17, 15, ${midA})`);
+          grad.addColorStop(1.00, `rgba(20, 17, 15, ${edgeA})`);
+          offCtx.fillStyle = grad;
+          offCtx.fillRect(drawX, 0, bW, hPx);
+          offCtx.globalCompositeOperation = 'source-over';
+          return true;
+        }
+
+        function render(idx, nextIdx, phaseP, force) {
+          const p = Math.max(0, Math.min(1, phaseP));
+          lastState = { idx, nextIdx, phase: p };
+
+          if (!ctx || !offCtx) {
+            canvas.style.display = 'none';
+            fallbackImg.style.display = 'block';
+            const showIdx = (idx === nextIdx || p < 0.5) ? idx : nextIdx;
+            const target = entries[showIdx];
+            if (target && fallbackImg.getAttribute('src') !== target.origSrc) {
+              fallbackImg.setAttribute('src', target.origSrc);
+              fallbackImg.setAttribute('alt', target.alt);
+            }
+            return;
+          }
+
+          const rect = canvas.getBoundingClientRect ? canvas.getBoundingClientRect() : null;
+          const cssW = rect && rect.width > 8 ? rect.width : 120;
+          const cssH = rect && rect.height > 8 ? rect.height : 480;
+          const isMobile = window.innerWidth <= 860;
+          const dpr = Math.min(window.devicePixelRatio || 1, isMobile ? 1.5 : 2);
+          const wPx = Math.max(1, Math.round(cssW * dpr));
+          const hPx = Math.max(1, Math.round(cssH * dpr));
+
+          const key = `${idx}|${nextIdx}|${p.toFixed(4)}|${wPx}|${hPx}|${reducedMotionQuery.matches ? 1 : 0}`;
+          if (!force && key === lastKey) return;
+          lastKey = key;
+
+          if (canvas.width !== wPx || canvas.height !== hPx) {
+            canvas.width = wPx;
+            canvas.height = hPx;
+          }
+          if (offCanvas.width !== wPx || offCanvas.height !== hPx) {
+            offCanvas.width = wPx;
+            offCanvas.height = hPx;
+          }
+
+          ctx.globalCompositeOperation = 'source-over';
+          ctx.globalAlpha = 1;
+          ctx.clearRect(0, 0, wPx, hPx);
+
+          const resting = idx === nextIdx || p <= 0.0005 || p >= 0.9995;
+          if (resting) {
+            const activeIdx = (idx === nextIdx || p < 0.5) ? idx : nextIdx;
+            if (drawBottleToBuffer(wPx, hPx, entries[activeIdx], 0, false, isMobile)) {
+              ctx.globalAlpha = 1;
+              ctx.drawImage(offCanvas, 0, 0);
+            }
+            return;
+          }
+
+          if (reducedMotionQuery.matches) {
+            const opOut = 1 - smoothstep(Math.max(0, (p - 0.35) / 0.65));
+            const opIn = smoothstep(Math.min(1, p / 0.78));
+            if (opOut > 0.01 && drawBottleToBuffer(wPx, hPx, entries[idx], 0, false, isMobile)) {
+              ctx.globalAlpha = opOut;
+              ctx.drawImage(offCanvas, 0, 0);
+            }
+            if (opIn > 0.01 && drawBottleToBuffer(wPx, hPx, entries[nextIdx], 0, false, isMobile)) {
+              ctx.globalAlpha = opIn;
+              ctx.drawImage(offCanvas, 0, 0);
+            }
+            ctx.globalAlpha = 1;
+            return;
+          }
+
+          // Plynulé neprůsvitné prolnutí čistého skla, hrdla a záklopky (kombinované alfa > 0.99 bez prosvítání pozadí)
+          const opOut = 1 - smoothstep(Math.max(0, (p - 0.40) / 0.60));
+          const opIn = smoothstep(Math.min(1, p / 0.78));
+
+          // Oddělené cylindrické otočení etikety+slunce přes pevnou válcovou plochu lahve (mezera >70 % čistého skla)
+          const u = Math.min(1, p / 0.66);
+          const v = Math.max(0, (p - 0.34) / 0.66);
+          const rotMax = 2.80;
+          const rotA = rotMax * u;
+          const rotB = -rotMax * (1 - v);
+
+          if (opOut > 0.01 && drawBottleToBuffer(wPx, hPx, entries[idx], rotA, true, isMobile)) {
+            ctx.globalAlpha = opOut;
+            ctx.drawImage(offCanvas, 0, 0);
+          }
+          if (opIn > 0.01 && drawBottleToBuffer(wPx, hPx, entries[nextIdx], rotB, true, isMobile)) {
+            ctx.globalAlpha = opIn;
+            ctx.drawImage(offCanvas, 0, 0);
+          }
+          ctx.globalAlpha = 1;
+        }
+
+        return { render };
       }
 
-      const leftBottleLayers = buildBottleLayers(bottleSlotLeft, 'left', 'glassLeft', 'lblImgLeft', 'altLeft');
-      const rightBottleLayers = buildBottleLayers(bottleSlotRight, 'right', 'glassRight', 'lblImgRight', 'altRight');
+      const leftBottleSlot = createBottleTurnSlot(bottleSlotLeft, 'left', 'glassLeft', 'lblImgLeft', 'altLeft');
+      const rightBottleSlot = createBottleTurnSlot(bottleSlotRight, 'right', 'glassRight', 'lblImgRight', 'altRight');
 
       let railScrollTimer = null;
       let lastRailIdx = -1;
@@ -1898,86 +1966,6 @@
         return u * u * (3 - 2 * u);
       }
 
-      function applyBottleLayerVisual(item, op, zIndex, origOp, glassOp, lblOp, lblX, lblBr, cylOp) {
-        if (!item || !item.layer) return;
-        const visible = op > 0.002;
-        item.layer.classList.toggle('is-visible', visible);
-        item.layer.style.zIndex = String(zIndex);
-        item.layer.style.setProperty('--b-op', visible ? op.toFixed(4) : '0');
-        item.layer.style.setProperty('--b-orig-op', origOp.toFixed(4));
-        item.layer.style.setProperty('--b-glass-op', glassOp.toFixed(4));
-        item.layer.style.setProperty('--b-lbl-op', lblOp.toFixed(4));
-        item.layer.style.setProperty('--b-cyl-op', cylOp.toFixed(4));
-        if (item.labelImg) {
-          item.labelImg.style.setProperty('--lbl-x', `${lblX.toFixed(2)}%`);
-          item.labelImg.style.setProperty('--lbl-br', lblBr.toFixed(4));
-        }
-      }
-
-      function renderBottleSlotTransition(layers, idx, nextIdx, phaseP) {
-        if (!layers || layers.length === 0) return;
-        const p = Math.max(0, Math.min(1, phaseP));
-        const resting = idx === nextIdx || p <= 0.0005 || p >= 0.9995;
-
-        if (resting) {
-          const activeIdx = (idx === nextIdx || p < 0.5) ? idx : nextIdx;
-          layers.forEach((item, i) => {
-            if (i === activeIdx) {
-              applyBottleLayerVisual(item, 1, 2, 1, 0, 0, 0, 1, 0.45);
-            } else {
-              applyBottleLayerVisual(item, 0, 0, 1, 0, 0, 0, 1, 0.45);
-            }
-          });
-          return;
-        }
-
-        // Při prefers-reduced-motion: reduce snížíme vrstvy (jen plynulé prolnutí na místě bez skoku)
-        if (reducedMotionQuery.matches) {
-          const e = easeCylinderTurn(p);
-          const opOut = 1 - smoothstep(Math.max(0, (e - 0.15) / 0.85));
-          const opIn = smoothstep(Math.min(1, e / 0.9));
-          layers.forEach((item, i) => {
-            if (i === idx) {
-              applyBottleLayerVisual(item, opOut, 1, 1, 0, 0, 0, 1, 0.45);
-            } else if (i === nextIdx) {
-              applyBottleLayerVisual(item, opIn, 2, 1, 0, 0, 0, 1, 0.45);
-            } else {
-              applyBottleLayerVisual(item, 0, 0, 1, 0, 0, 0, 1, 0.45);
-            }
-          });
-          return;
-        }
-
-        const e = p;
-        // Plynulé prolnutí čistého skla, hrdla a záklopky bez poklesu průhlednosti na pozadí
-        const opOut = 1 - smoothstep(Math.max(0, (e - 0.22) / 0.78));
-        const opIn = smoothstep(Math.min(1, e / 0.88));
-
-        // Čistá rotace bez změny měřítka (scale 1:1): odcházející etiketa+slunce odjede vlevo [0..0.66],
-        // nová přijede zprava [0.34..1], mezi nimi zůstává >62 % šířky lahve čistého skla
-        const u = Math.min(1, e / 0.66);
-        const v = Math.max(0, (e - 0.34) / 0.66);
-
-        const lblOpOut = e < 0.66 ? 1 - smoothstep(Math.max(0, (e - 0.56) / 0.10)) : 0;
-        const lblOpIn = e > 0.34 ? smoothstep(Math.min(1, (e - 0.34) / 0.10)) : 0;
-
-        const lblXOut = -98 * u;
-        const lblXIn = 98 * (1 - v);
-        const lblBrOut = 1 - 0.18 * u;
-        const lblBrIn = 0.82 + 0.18 * v;
-        const cylOp = 0.45 + 0.42 * Math.sin(Math.PI * e);
-
-        layers.forEach((item, i) => {
-          if (i === idx) {
-            applyBottleLayerVisual(item, opOut, 1, 0, 1, lblOpOut, lblXOut, lblBrOut, cylOp);
-          } else if (i === nextIdx) {
-            applyBottleLayerVisual(item, opIn, 2, 0, 1, lblOpIn, lblXIn, lblBrIn, cylOp);
-          } else {
-            applyBottleLayerVisual(item, 0, 0, 1, 0, 0, 0, 1, 0.45);
-          }
-        });
-      }
-
       function renderCollectionsAtProgress(progress) {
         if (cSlides.length === 0) return;
 
@@ -2007,11 +1995,11 @@
           }
         }
 
-        // Skutečné 2D PNG lahve: přesné zarovnání na svislou osu a výšku, cross-fade + jemný posun + měřítko + jeden odlesk
+        // Skutečné 2D PNG lahve s pevným válcovým zakřivením po celou dobu otočky
         const phaseLeft = Math.max(0, Math.min(1, localPhase / 0.94));
         const phaseRight = Math.max(0, Math.min(1, (localPhase - 0.06) / 0.94));
-        renderBottleSlotTransition(leftBottleLayers, curIdx, nextIdx, phaseLeft);
-        renderBottleSlotTransition(rightBottleLayers, curIdx, nextIdx, phaseRight);
+        if (leftBottleSlot) leftBottleSlot.render(curIdx, nextIdx, phaseLeft, false);
+        if (rightBottleSlot) rightBottleSlot.render(curIdx, nextIdx, phaseRight, false);
 
         let activeChanged = false;
         const allowScrollParallax = parallaxEnabled();
@@ -2088,12 +2076,12 @@
       function tickCollectionsFade() {
         cFadeRafId = null;
         const diff = cTargetProgress - cSmoothProgress;
-        if (Math.abs(diff) <= 0.0004 || reducedMotionQuery.matches) {
+        if (Math.abs(diff) <= 0.0004 || reducedMotionQuery.matches || stepRafId !== null) {
           cSmoothProgress = cTargetProgress;
           renderCollectionsAtProgress(cSmoothProgress);
           return;
         }
-        cSmoothProgress += diff * 0.34;
+        cSmoothProgress += diff * 0.45;
         renderCollectionsAtProgress(cSmoothProgress);
         cFadeRafId = window.requestAnimationFrame(tickCollectionsFade);
       }
@@ -2108,7 +2096,7 @@
         const rawProgress = -rect.top / scrollableDistance;
         cTargetProgress = Math.max(0, Math.min(1, rawProgress));
 
-        if (!cInitialized || immediate || reducedMotionQuery.matches) {
+        if (!cInitialized || immediate || reducedMotionQuery.matches || stepRafId !== null) {
           cInitialized = true;
           cSmoothProgress = cTargetProgress;
           renderCollectionsAtProgress(cSmoothProgress);
@@ -2304,8 +2292,8 @@
       }
 
       const STEP_TRANSITION_MS = 820;
-      const COLLECTION_TRANSITION_MS = 960;
-      const STEP_COOLDOWN_MS = 880;
+      const COLLECTION_TRANSITION_MS = 560;
+      const STEP_COOLDOWN_MS = 640;
 
       let stepRafId = null;
       let idleSettleTimer = null;
@@ -2613,7 +2601,7 @@
           const stops = getScrollStops();
           const targetIdx = 3 + colIdx;
           if (targetIdx < stops.length) {
-            animateScrollToStop(targetIdx, 780);
+            animateScrollToStop(targetIdx, COLLECTION_TRANSITION_MS);
           }
         });
       });
