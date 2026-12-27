@@ -1985,26 +1985,30 @@
         const count = cSlides.length;
         const transitions = count - 1;
         const opacities = new Array(count).fill(0);
+        const zIndices = new Array(count).fill(0);
         let curIdx = 0;
         let nextIdx = 0;
         let localPhase = 0;
 
         if (transitions <= 0) {
           opacities[0] = 1;
+          zIndices[0] = 2;
         } else {
           const scaled = progress * transitions;
           curIdx = Math.min(transitions - 1, Math.floor(scaled));
           nextIdx = Math.min(count - 1, curIdx + 1);
           localPhase = scaled - curIdx;
 
-          // Sekvenční neprůhledný přechod pozadí a názvu (bez prosvítání)
-          const fadeOutEnd = 0.45;
-          const fadeInStart = 0.55;
-
-          if (localPhase <= fadeOutEnd) {
-            opacities[curIdx] = 1 - smoothstep(localPhase / fadeOutEnd);
-          } else if (localPhase >= fadeInStart) {
-            opacities[nextIdx] = smoothstep((localPhase - fadeInStart) / (1 - fadeInStart));
+          // Přímé prolínání barev bez mizení pozadí:
+          // stará vrstva zůstává dole na opacity 1, nová nad ní plynule najede 0 -> 1
+          if (curIdx === nextIdx) {
+            opacities[curIdx] = 1;
+            zIndices[curIdx] = 2;
+          } else {
+            opacities[curIdx] = 1;
+            zIndices[curIdx] = 1;
+            opacities[nextIdx] = smoothstep(localPhase);
+            zIndices[nextIdx] = 2;
           }
         }
 
@@ -2017,12 +2021,14 @@
         let activeChanged = false;
         const allowScrollParallax = parallaxEnabled();
         const mobileFactor = window.innerWidth <= 860 ? 0.65 : 0.45;
+        const activeIdxForSlide = (transitions <= 0 || localPhase < 0.5) ? curIdx : nextIdx;
         cSlides.forEach((slide, i) => {
           const op = opacities[i];
           const wasActive = slide.classList.contains('is-active');
-          const isActive = op > 0.5;
+          const isActive = i === activeIdxForSlide;
           if (wasActive !== isActive) activeChanged = true;
 
+          slide.style.zIndex = String(zIndices[i]);
           slide.style.opacity = op.toFixed(4);
           slide.style.visibility = op > 0.005 ? 'visible' : 'hidden';
           slide.classList.toggle('is-active', isActive);
