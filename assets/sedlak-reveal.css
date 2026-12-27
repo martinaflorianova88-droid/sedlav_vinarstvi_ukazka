@@ -1,94 +1,152 @@
 /* =====================================================================
-   SEDLÁK – organické akvarelové vpíjení ilustrací + postupné "psaní" textů
-   Řízeno z assets/sedlak-reveal.js (IntersectionObserver + inline SVG filtr
-   s feTurbulence / feDisplacementMap / feColorMatrix alpha-prahováním).
+   SEDLÁK – Bleeding Ink akvarelové rozpíjení + dvoufázové kreslení (linka → výplň)
+   Řízeno z assets/sedlak-reveal.js (IntersectionObserver + odlehčený inline SVG filtr).
    Třída .rv-js se přidává inline v <head> a při jakékoli chybě se odebere.
 
    Pozn.: seznamy selektorů musí odpovídat seznamům v sedlak-reveal.js.
    ===================================================================== */
 
-/* 1) Akvarelové plochy a barevné linky (výchozí stav před spuštěním SVG filtru) */
+/* 1) Čistě akvarelové ilustrace – vícesměrné rozpíjení z více výchozích bodů */
 .rv-js :is(
   .intro-palava, .intro-vinohrady, .family-trees-bg, .family-hills-bg,
   .terroir-horizon-bg, .terroir-trees-bg,
   .c-layer-palava, .c-layer-vinohrady, .c-layer-sun,
-  .contact-hills, .collection-ribbon, .mobile-bottom-ribbon, .detail-ribbon
+  .contact-hills
 ) {
   --rv: 0;
   --ra: 0;
-  /* Vícevrstvá organická maska jako plynulý základ / fallback */
+  /* 5 posunutých ohnisek šířících pigment nahoru, dolů i do stran */
   -webkit-mask-image:
-    radial-gradient(ellipse 68% 62% at 28% 58%,
-      rgba(0, 0, 0, var(--ra)) calc(var(--rv) * 145% - 42%),
-      rgba(0, 0, 0, 0) calc(var(--rv) * 145% + 8%)),
-    radial-gradient(ellipse 72% 66% at 64% 48%,
-      rgba(0, 0, 0, var(--ra)) calc(var(--rv) * 140% - 48%),
-      rgba(0, 0, 0, 0) calc(var(--rv) * 140% + 12%)),
-    radial-gradient(ellipse 62% 70% at 80% 62%,
+    radial-gradient(ellipse 56% 52% at 18% 60%,
+      rgba(0, 0, 0, var(--ra)) calc(var(--rv) * 155% - 46%),
+      rgba(0, 0, 0, 0) calc(var(--rv) * 155% + 10%)),
+    radial-gradient(ellipse 52% 60% at 42% 38%,
       rgba(0, 0, 0, var(--ra)) calc(var(--rv) * 150% - 54%),
-      rgba(0, 0, 0, 0) calc(var(--rv) * 150% + 10%));
+      rgba(0, 0, 0, 0) calc(var(--rv) * 150% + 12%)),
+    radial-gradient(ellipse 58% 54% at 62% 66%,
+      rgba(0, 0, 0, var(--ra)) calc(var(--rv) * 152% - 50%),
+      rgba(0, 0, 0, 0) calc(var(--rv) * 152% + 12%)),
+    radial-gradient(ellipse 50% 56% at 82% 46%,
+      rgba(0, 0, 0, var(--ra)) calc(var(--rv) * 148% - 58%),
+      rgba(0, 0, 0, 0) calc(var(--rv) * 148% + 14%)),
+    radial-gradient(ellipse 64% 48% at 50% 54%,
+      rgba(0, 0, 0, var(--ra)) calc(var(--rv) * 145% - 62%),
+      rgba(0, 0, 0, 0) calc(var(--rv) * 145% + 16%));
   mask-image:
-    radial-gradient(ellipse 68% 62% at 28% 58%,
-      rgba(0, 0, 0, var(--ra)) calc(var(--rv) * 145% - 42%),
-      rgba(0, 0, 0, 0) calc(var(--rv) * 145% + 8%)),
-    radial-gradient(ellipse 72% 66% at 64% 48%,
-      rgba(0, 0, 0, var(--ra)) calc(var(--rv) * 140% - 48%),
-      rgba(0, 0, 0, 0) calc(var(--rv) * 140% + 12%)),
-    radial-gradient(ellipse 62% 70% at 80% 62%,
+    radial-gradient(ellipse 56% 52% at 18% 60%,
+      rgba(0, 0, 0, var(--ra)) calc(var(--rv) * 155% - 46%),
+      rgba(0, 0, 0, 0) calc(var(--rv) * 155% + 10%)),
+    radial-gradient(ellipse 52% 60% at 42% 38%,
       rgba(0, 0, 0, var(--ra)) calc(var(--rv) * 150% - 54%),
-      rgba(0, 0, 0, 0) calc(var(--rv) * 150% + 10%));
+      rgba(0, 0, 0, 0) calc(var(--rv) * 150% + 12%)),
+    radial-gradient(ellipse 58% 54% at 62% 66%,
+      rgba(0, 0, 0, var(--ra)) calc(var(--rv) * 152% - 50%),
+      rgba(0, 0, 0, 0) calc(var(--rv) * 152% + 12%)),
+    radial-gradient(ellipse 50% 56% at 82% 46%,
+      rgba(0, 0, 0, var(--ra)) calc(var(--rv) * 148% - 58%),
+      rgba(0, 0, 0, 0) calc(var(--rv) * 148% + 14%)),
+    radial-gradient(ellipse 64% 48% at 50% 54%,
+      rgba(0, 0, 0, var(--ra)) calc(var(--rv) * 145% - 62%),
+      rgba(0, 0, 0, 0) calc(var(--rv) * 145% + 16%));
   -webkit-mask-size: 100% 100%;
   mask-size: 100% 100%;
   -webkit-mask-repeat: no-repeat;
   mask-repeat: no-repeat;
 }
 
-/* Když běží skutečný SVG akvarelový filtr (.rv-wc-active), maskování řídí organický šum */
-.rv-js .rv-wc-active {
-  -webkit-mask-image: none !important;
-  mask-image: none !important;
-}
-
-/* 2) Figury s výraznou linkou a navigační šipky (postupně "tažené" zleva doprava) */
-.rv-js :is(
-  .intro-sedlak, .family-water-img, .terroir-riders-img, .contact-carriage,
-  .collection-arrow-link, .detail-arrow-link
-) {
+/* 1b) Barevné tahy/linky v kolekcích a detailech vín – šíření tahu do stran i výšky */
+.rv-js :is(.collection-ribbon, .mobile-bottom-ribbon, .detail-ribbon) {
   --rv: 0;
   --ra: 0;
-  -webkit-mask-image: linear-gradient(100deg,
-    rgba(0, 0, 0, var(--ra)) calc(var(--rv) * 135% - 35%),
-    rgba(0, 0, 0, 0) calc(var(--rv) * 135%));
-  mask-image: linear-gradient(100deg,
-    rgba(0, 0, 0, var(--ra)) calc(var(--rv) * 135% - 35%),
-    rgba(0, 0, 0, 0) calc(var(--rv) * 135%));
+  -webkit-mask-image:
+    radial-gradient(ellipse 46% 95% at 14% 52%,
+      rgba(0, 0, 0, var(--ra)) calc(var(--rv) * 165% - 42%),
+      rgba(0, 0, 0, 0) calc(var(--rv) * 165% + 12%)),
+    radial-gradient(ellipse 52% 92% at 46% 48%,
+      rgba(0, 0, 0, var(--ra)) calc(var(--rv) * 155% - 52%),
+      rgba(0, 0, 0, 0) calc(var(--rv) * 155% + 14%)),
+    radial-gradient(ellipse 48% 96% at 78% 54%,
+      rgba(0, 0, 0, var(--ra)) calc(var(--rv) * 150% - 60%),
+      rgba(0, 0, 0, 0) calc(var(--rv) * 150% + 14%));
+  mask-image:
+    radial-gradient(ellipse 46% 95% at 14% 52%,
+      rgba(0, 0, 0, var(--ra)) calc(var(--rv) * 165% - 42%),
+      rgba(0, 0, 0, 0) calc(var(--rv) * 165% + 12%)),
+    radial-gradient(ellipse 52% 92% at 46% 48%,
+      rgba(0, 0, 0, var(--ra)) calc(var(--rv) * 155% - 52%),
+      rgba(0, 0, 0, 0) calc(var(--rv) * 155% + 14%)),
+    radial-gradient(ellipse 48% 96% at 78% 54%,
+      rgba(0, 0, 0, var(--ra)) calc(var(--rv) * 150% - 60%),
+      rgba(0, 0, 0, 0) calc(var(--rv) * 150% + 14%));
   -webkit-mask-size: 100% 100%;
   mask-size: 100% 100%;
   -webkit-mask-repeat: no-repeat;
   mask-repeat: no-repeat;
 }
 
-/* 3) Lehká varianta (slabší zařízení / mobil): vrstvené organické skvrny bez těžkého SVG šumu */
+/* 2) Kombinované ilustrace (linka + výplň):
+      1. fáze – plynulé vykreslení linky po trase (--rl vede před --rf)
+      2. fáze – akvarelové vsáknutí sytosti/výplně řízené v SVG filtru */
+.rv-js :is(.intro-sedlak, .family-water-img, .terroir-riders-img, .contact-carriage) {
+  --rv: 0;
+  --ra: 0;
+  --rl: 0;
+  --rf: 0;
+  -webkit-mask-image: linear-gradient(96deg,
+    rgba(0, 0, 0, var(--ra)) calc(var(--rl) * 132% - 32%),
+    rgba(0, 0, 0, 0) calc(var(--rl) * 132%));
+  mask-image: linear-gradient(96deg,
+    rgba(0, 0, 0, var(--ra)) calc(var(--rl) * 132% - 32%),
+    rgba(0, 0, 0, 0) calc(var(--rl) * 132%));
+  -webkit-mask-size: 100% 100%;
+  mask-size: 100% 100%;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+}
+
+/* 2b) Navigační šipky – čisté vykreslení tahu po ose */
+.rv-js :is(.collection-arrow-link, .detail-arrow-link) {
+  --rv: 0;
+  --ra: 0;
+  -webkit-mask-image: linear-gradient(90deg,
+    rgba(0, 0, 0, var(--ra)) calc(var(--rv) * 125% - 25%),
+    rgba(0, 0, 0, 0) calc(var(--rv) * 125%));
+  mask-image: linear-gradient(90deg,
+    rgba(0, 0, 0, var(--ra)) calc(var(--rv) * 125% - 25%),
+    rgba(0, 0, 0, 0) calc(var(--rv) * 125%));
+  -webkit-mask-size: 100% 100%;
+  mask-size: 100% 100%;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+}
+
+/* 3) Lehká varianta (slabší zařízení / mobil): vícebodové organické rozpíjení bez těžkého SVG šumu */
 .rv-light :is(
   .intro-palava, .intro-vinohrady, .family-trees-bg, .family-hills-bg,
   .terroir-horizon-bg, .terroir-trees-bg,
   .c-layer-palava, .c-layer-vinohrady, .c-layer-sun,
-  .contact-hills, .collection-ribbon, .mobile-bottom-ribbon, .detail-ribbon
+  .contact-hills
 ) {
   -webkit-mask-image:
-    radial-gradient(ellipse 75% 70% at 32% 55%,
-      rgba(0, 0, 0, var(--ra)) calc(var(--rv) * 145% - 40%),
-      rgba(0, 0, 0, 0) calc(var(--rv) * 145% + 14%)),
-    radial-gradient(ellipse 75% 72% at 70% 50%,
-      rgba(0, 0, 0, var(--ra)) calc(var(--rv) * 145% - 48%),
-      rgba(0, 0, 0, 0) calc(var(--rv) * 145% + 16%));
+    radial-gradient(ellipse 68% 66% at 24% 58%,
+      rgba(0, 0, 0, var(--ra)) calc(var(--rv) * 150% - 42%),
+      rgba(0, 0, 0, 0) calc(var(--rv) * 150% + 14%)),
+    radial-gradient(ellipse 64% 68% at 56% 42%,
+      rgba(0, 0, 0, var(--ra)) calc(var(--rv) * 150% - 50%),
+      rgba(0, 0, 0, 0) calc(var(--rv) * 150% + 16%)),
+    radial-gradient(ellipse 68% 66% at 80% 60%,
+      rgba(0, 0, 0, var(--ra)) calc(var(--rv) * 148% - 56%),
+      rgba(0, 0, 0, 0) calc(var(--rv) * 148% + 16%));
   mask-image:
-    radial-gradient(ellipse 75% 70% at 32% 55%,
-      rgba(0, 0, 0, var(--ra)) calc(var(--rv) * 145% - 40%),
-      rgba(0, 0, 0, 0) calc(var(--rv) * 145% + 14%)),
-    radial-gradient(ellipse 75% 72% at 70% 50%,
-      rgba(0, 0, 0, var(--ra)) calc(var(--rv) * 145% - 48%),
-      rgba(0, 0, 0, 0) calc(var(--rv) * 145% + 16%));
+    radial-gradient(ellipse 68% 66% at 24% 58%,
+      rgba(0, 0, 0, var(--ra)) calc(var(--rv) * 150% - 42%),
+      rgba(0, 0, 0, 0) calc(var(--rv) * 150% + 14%)),
+    radial-gradient(ellipse 64% 68% at 56% 42%,
+      rgba(0, 0, 0, var(--ra)) calc(var(--rv) * 150% - 50%),
+      rgba(0, 0, 0, 0) calc(var(--rv) * 150% + 16%)),
+    radial-gradient(ellipse 68% 66% at 80% 60%,
+      rgba(0, 0, 0, var(--ra)) calc(var(--rv) * 148% - 56%),
+      rgba(0, 0, 0, 0) calc(var(--rv) * 148% + 16%));
 }
 
 /* Při prefers-reduced-motion: jen klidný měkký fade */
@@ -144,9 +202,9 @@
   translate: 0 calc((1 - var(--rv)) * var(--rv-shift, 10px));
 }
 
-/* 6) Jemný náběh sytosti (fallback pokud neběží SVG filtr) */
+/* 6) Fallback pro dvoufázovou saturaci/výplň bez SVG filtru */
 .rv-js .rv-sat {
-  filter: saturate(calc(0.32 + 0.68 * var(--rv, 1)));
+  filter: saturate(calc(0.18 + 0.82 * var(--rf, var(--rv, 1)))) contrast(calc(1.16 - 0.16 * var(--rf, var(--rv, 1))));
 }
 
 /* 7) Hotovo – masky i SVG filtr úplně pryč, 100 % ostrý originál */
