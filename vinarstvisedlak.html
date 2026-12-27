@@ -58,7 +58,9 @@
       left: 0;
       width: 100%;
       height: 100vh;
-      overflow: hidden;
+      /* clip místo hidden: neřezat svislé přesahy ilustrací mezi sekcemi */
+      overflow-x: clip;
+      overflow-y: visible;
       display: flex;
       align-items: center;
     }
@@ -80,6 +82,7 @@
       display: flex;
       align-items: center;
       justify-content: center;
+      background: transparent;
       overflow: visible;
     }
 

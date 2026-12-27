@@ -443,10 +443,31 @@
       sc.items.forEach(function (it) { completeNow(it); });
     }
 
+    var horizPanels = [];
+
+    function revealPreviousHorizArt(sc) {
+      var idx = horizPanels.indexOf(sc);
+      if (idx <= 0) return;
+      for (var p = 0; p < idx; p += 1) {
+        var prev = horizPanels[p];
+        collect(prev);
+        prev.items.forEach(function (it) {
+          if (it.kind === 'wash' || it.kind === 'ink') {
+            it.to = 1;
+            completeNow(it);
+          }
+        });
+      }
+    }
+
     function setIn(sc, on, revDelay, skipArtworkReset) {
       if (sc.in === on) return;
       sc.in = on;
       collect(sc);
+      if (on && sc.persistArt) {
+        // Přesahující kusy ilustrací z předchozích horizontálních sekcí zůstanou vždy viditelné
+        revealPreviousHorizArt(sc);
+      }
       sc.items.forEach(function (it) {
         var isArt = it.kind === 'wash' || it.kind === 'ink';
         var isColArt = sc.mode === 'slide' && isArt;
@@ -541,7 +562,10 @@
       var els = document.querySelectorAll(sel);
       for (var i = 0; i < els.length; i += 1) {
         var sc = addScene(els[i], 'io', 0, isHorizPanel);
-        if (sc) io.observe(els[i]);
+        if (sc) {
+          if (isHorizPanel) horizPanels.push(sc);
+          io.observe(els[i]);
+        }
       }
     });
 
