@@ -445,16 +445,24 @@
 
     var horizPanels = [];
 
+    function isOverhangNearViewport(sc) {
+      var rect = sc.el.getBoundingClientRect();
+      var vw = window.innerWidth || root.clientWidth;
+      var pad = vw * 0.35; // přesah ilustrací (~25–30 % šířky) směrem do sousední sekce
+      return rect.right > -pad && rect.left < vw + pad;
+    }
+
     function revealPreviousHorizArt(sc) {
       var idx = horizPanels.indexOf(sc);
       if (idx <= 0) return;
       for (var p = 0; p < idx; p += 1) {
         var prev = horizPanels[p];
+        if (!isOverhangNearViewport(prev)) continue;
         collect(prev);
         prev.items.forEach(function (it) {
-          if (it.kind === 'wash' || it.kind === 'ink') {
-            it.to = 1;
-            completeNow(it);
+          if ((it.kind === 'wash' || it.kind === 'ink') && it.v < 0.999 && !it.on) {
+            ensureItemFilter(prev, it);
+            tweenTo(it, 1, 0, BASE_DUR[it.kind] * 0.7);
           }
         });
       }
@@ -465,22 +473,25 @@
       sc.in = on;
       collect(sc);
       if (on && sc.persistArt) {
-        // Přesahující kusy ilustrací z předchozích horizontálních sekcí zůstanou vždy viditelné
+        // Plynule dokreslit přesahující ilustrace z předchozí sekce, pokud jsou blízko záběru
         revealPreviousHorizArt(sc);
       }
+      var keepArt = !on && sc.persistArt && isOverhangNearViewport(sc);
       sc.items.forEach(function (it) {
         var isArt = it.kind === 'wash' || it.kind === 'ink';
         var isColArt = sc.mode === 'slide' && isArt;
         if (on) {
-          if ((isColArt && collectionsSoakedOnce && it.el.classList.contains('rv-done')) ||
-              (sc.persistArt && isArt && it.el.classList.contains('rv-done'))) {
+          if (isColArt && collectionsSoakedOnce && it.el.classList.contains('rv-done')) {
+            return;
+          }
+          if (sc.persistArt && isArt && it.v >= 0.999 && it.el.classList.contains('rv-done')) {
             return;
           }
           // SVG filtr se vytváří a připojuje až ve chvíli, kdy prvek reálně vstupuje do záběru
           ensureItemFilter(sc, it);
           tweenTo(it, 1, it.delay + sc.base, BASE_DUR[it.kind]);
         } else {
-          if ((skipArtworkReset && isColArt) || (sc.persistArt && isArt)) return;
+          if ((skipArtworkReset && isColArt) || (keepArt && isArt)) return;
           tweenTo(it, 0, revDelay || 0, BASE_DUR[it.kind] * 0.52);
         }
       });
@@ -511,20 +522,22 @@
     function desired(sc) {
       if (sc.mode === 'page') return true;
       if (sc.mode === 'slide') return sc.el.classList.contains('is-active') && sc.gate;
-      return areaRatio(sc.el.getBoundingClientRect()) >= 0.25;
+      var minRatio = sc.persistArt ? 0.12 : 0.25;
+      return areaRatio(sc.el.getBoundingClientRect()) >= minRatio;
     }
 
     var io = new IntersectionObserver(function (entries) {
       entries.forEach(function (e) {
         var sc = e.target.__rvScene;
         if (!sc || sc.mode !== 'io') return;
-        if (e.isIntersecting && (e.intersectionRatio >= 0.25 || areaRatio(e.boundingClientRect) >= 0.25)) {
+        var minRatio = sc.persistArt ? 0.12 : 0.25;
+        if (e.isIntersecting && (e.intersectionRatio >= minRatio || areaRatio(e.boundingClientRect) >= minRatio)) {
           setIn(sc, true);
         } else if (!e.isIntersecting) {
-          setIn(sc, false, 0, sc.persistArt);
+          setIn(sc, false, 0, sc.persistArt && isOverhangNearViewport(sc));
         }
       });
-    }, { threshold: [0, 0.1, 0.25, 0.5, 0.75] });
+    }, { threshold: [0, 0.08, 0.12, 0.25, 0.5, 0.75] });
 
     var slideScenes = [];
 
