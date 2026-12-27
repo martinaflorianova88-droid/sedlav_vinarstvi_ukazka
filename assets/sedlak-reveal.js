@@ -280,7 +280,10 @@
         }
         it.el.classList.add('rv-done');
         it.el.classList.remove('rv-sat');
+        it.el.classList.remove('rv-animating');
         detachWatercolor(it);
+      } else if (it.v <= 0.001) {
+        it.el.classList.remove('rv-animating');
       }
     }
 
@@ -333,6 +336,7 @@
       it.dur = Math.max(140, dur * durScale * Math.abs(to - it.v));
       if (!it.on) {
         it.on = true;
+        it.el.classList.add('rv-animating');
         active.push(it);
       }
       schedule();
@@ -350,12 +354,30 @@
     var scenes = [];
     var collectionsSoakedOnce = false;
 
-    function addScene(el, mode, base) {
+    function addScene(el, mode, base, persistArt) {
       if (!el || el.__rvScene) return null;
-      var sc = { el: el, mode: mode, base: base || 0, items: [], in: false, gate: true, wd: 0 };
+      var sc = { el: el, mode: mode, base: base || 0, persistArt: !!persistArt, items: [], in: false, gate: true, wd: 0 };
       el.__rvScene = sc;
       scenes.push(sc);
       return sc;
+    }
+
+    function ensureItemFilter(sc, it) {
+      if (it.wc || it.sat || (it.kind !== 'wash' && it.kind !== 'ink')) return;
+      var isColBg = sc.mode === 'slide' && (
+        it.el.classList.contains('c-layer-palava') ||
+        it.el.classList.contains('c-layer-vinohrady') ||
+        it.el.classList.contains('c-layer-sun')
+      );
+      if (isColBg && collectionsSoakedOnce) return;
+      if (!attachWatercolor(it) && !light) {
+        try {
+          if (window.getComputedStyle(it.el).filter === 'none') {
+            it.sat = true;
+            it.el.classList.add('rv-sat');
+          }
+        } catch (e) { /* ignore */ }
+      }
     }
 
     function kindOf(el) {
@@ -374,23 +396,6 @@
         var kind = kindOf(el);
         if (!kind) continue;
         var it = { el: el, kind: kind, v: 0, from: 0, to: 0, t0: 0, dur: 0, on: false, delay: 0, sat: false, wc: null };
-        if (kind === 'wash' || kind === 'ink') {
-          var isColBg = sc.mode === 'slide' && (
-            el.classList.contains('c-layer-palava') ||
-            el.classList.contains('c-layer-vinohrady') ||
-            el.classList.contains('c-layer-sun')
-          );
-          if (!(isColBg && collectionsSoakedOnce)) {
-            if (!attachWatercolor(it) && !light) {
-              try {
-                if (window.getComputedStyle(el).filter === 'none') {
-                  it.sat = true;
-                  el.classList.add('rv-sat');
-                }
-              } catch (e) { /* ignore */ }
-            }
-          }
-        }
         el.__rvItem = it;
         sc.items.push(it);
         fresh.push(it);
@@ -443,14 +448,18 @@
       sc.in = on;
       collect(sc);
       sc.items.forEach(function (it) {
-        var isColArt = sc.mode === 'slide' && (it.kind === 'wash' || it.kind === 'ink');
+        var isArt = it.kind === 'wash' || it.kind === 'ink';
+        var isColArt = sc.mode === 'slide' && isArt;
         if (on) {
-          if (isColArt && collectionsSoakedOnce && it.el.classList.contains('rv-done')) {
+          if ((isColArt && collectionsSoakedOnce && it.el.classList.contains('rv-done')) ||
+              (sc.persistArt && isArt && it.el.classList.contains('rv-done'))) {
             return;
           }
+          // SVG filtr se vytváří a připojuje až ve chvíli, kdy prvek reálně vstupuje do záběru
+          ensureItemFilter(sc, it);
           tweenTo(it, 1, it.delay + sc.base, BASE_DUR[it.kind]);
         } else {
-          if (skipArtworkReset && isColArt) return;
+          if ((skipArtworkReset && isColArt) || (sc.persistArt && isArt)) return;
           tweenTo(it, 0, revDelay || 0, BASE_DUR[it.kind] * 0.52);
         }
       });
@@ -460,7 +469,10 @@
     function topUp(sc) {
       var fresh = collect(sc);
       if (sc.in) {
-        fresh.forEach(function (it) { tweenTo(it, 1, it.delay + sc.base, BASE_DUR[it.kind]); });
+        fresh.forEach(function (it) {
+          ensureItemFilter(sc, it);
+          tweenTo(it, 1, it.delay + sc.base, BASE_DUR[it.kind]);
+        });
         if (fresh.length) startWatchdog(sc);
       }
     }
@@ -488,7 +500,7 @@
         if (e.isIntersecting && (e.intersectionRatio >= 0.25 || areaRatio(e.boundingClientRect) >= 0.25)) {
           setIn(sc, true);
         } else if (!e.isIntersecting) {
-          setIn(sc, false, 0, false);
+          setIn(sc, false, 0, sc.persistArt);
         }
       });
     }, { threshold: [0, 0.1, 0.25, 0.5, 0.75] });
@@ -525,9 +537,10 @@
     var onPage = !!document.querySelector('.horizontal-stage, .collections-stage');
 
     ['.panel-intro', '.panel-family', '.panel-terroir', '.contact-section'].forEach(function (sel) {
+      var isHorizPanel = sel === '.panel-intro' || sel === '.panel-family' || sel === '.panel-terroir';
       var els = document.querySelectorAll(sel);
       for (var i = 0; i < els.length; i += 1) {
-        var sc = addScene(els[i], 'io', 0);
+        var sc = addScene(els[i], 'io', 0, isHorizPanel);
         if (sc) io.observe(els[i]);
       }
     });
@@ -574,7 +587,7 @@
     var sanityTimer = 0;
     function queueSanity() {
       window.clearTimeout(sanityTimer);
-      sanityTimer = window.setTimeout(sanity, 220);
+      sanityTimer = window.setTimeout(sanity, 320);
     }
     window.addEventListener('scroll', queueSanity, { passive: true });
     window.addEventListener('resize', queueSanity, { passive: true });

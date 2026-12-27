@@ -207,11 +207,17 @@
   filter: saturate(calc(0.18 + 0.82 * var(--rf, var(--rv, 1)))) contrast(calc(1.16 - 0.16 * var(--rf, var(--rv, 1))));
 }
 
-/* 7) Hotovo – masky i SVG filtr úplně pryč, 100 % ostrý originál */
+/* 6b) will-change aktivní pouze během běžící animace */
+.rv-js .rv-animating {
+  will-change: transform, opacity;
+}
+
+/* 7) Hotovo – masky, will-change i SVG filtr úplně pryč, 100 % ostrý originál */
 .rv-js .rv-done {
   -webkit-mask-image: none !important;
   mask-image: none !important;
   translate: none !important;
+  will-change: auto;
 }
 .rv-js .rv-done.rv-sat,
 .rv-js .rv-done.rv-wc-active {
