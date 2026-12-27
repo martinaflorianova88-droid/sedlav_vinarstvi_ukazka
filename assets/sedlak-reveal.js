@@ -1,9 +1,12 @@
 /* =====================================================================
-   SEDLÁK – automatické akvarelové vsáknutí ilustrací a postupné "psaní" textů
-   - spouští se IntersectionObserverem (ne pohybem myši)
-   - při odscrollování se efekty plynule couvnou a při návratu přehrají znovu
-   - ochrany: watchdog, sanity kontrola po scrollu, finální dokončení po čase,
-     automatické vypnutí při jakékoli chybě (nic nezůstane neviditelné)
+   SEDLÁK – automatické organické akvarelové vpíjení + postupné "psaní" textů
+   - skutečný SVG filtr (<feTurbulence> + <feDisplacementMap> + <feGaussianBlur>
+     + <feColorMatrix> alpha-prahování) na výkonnějších zařízeních;
+     po dokončení se filtr zcela odebere, takže zůstane 100 % ostrá kresba
+   - na slabších zařízeních / mobilu lehká vrstvená organická maska
+   - kolekce na hlavní straně: pozadí/akvarel se vpije JEN POPRVÉ, při dalším
+     přepínání mezi kolekcemi už jen plynule přechází barva/odstín (opacity)
+   - ochrany: watchdog, sanity kontrola, inline pojistka při chybě
    Seznamy selektorů musí odpovídat assets/sedlak-reveal.css.
    ===================================================================== */
 (function () {
@@ -39,7 +42,10 @@
         '.c-layer-palava', '.c-layer-vinohrady', '.c-layer-sun',
         '.contact-hills', '.collection-ribbon', '.mobile-bottom-ribbon', '.detail-ribbon'
       ],
-      ink: ['.intro-sedlak', '.family-water-img', '.terroir-riders-img', '.contact-carriage'],
+      ink: [
+        '.intro-sedlak', '.family-water-img', '.terroir-riders-img', '.contact-carriage',
+        '.collection-arrow-link', '.detail-arrow-link'
+      ],
       head: [
         '.intro-logo-heading', '.family-heading', '.terroir-heading', '.family-lead',
         '.c-text-label', '.collection-title', '.detail-wine-title', '.detail-varietals',
@@ -59,9 +65,9 @@
     var ALL_SEL = ALL.join(',');
     var KIND_ORDER = ['wash', 'ink', 'head', 'block'];
 
-    var BASE_DUR = { wash: 1250, ink: 1350, head: 900, block: 850 };
+    var BASE_DUR = { wash: 1400, ink: 1450, head: 900, block: 850 };
 
-    // ---------- režim (lehká varianta pro slabší zařízení / reduced motion) ----------
+    // ---------- režim (SVG akvarel vs. lehká varianta pro mobil / reduced motion) ----------
     var mqReduce = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
     var reduced = false;
     var light = false;
@@ -82,6 +88,124 @@
     if (mqReduce && mqReduce.addEventListener) mqReduce.addEventListener('change', applyMode);
     window.addEventListener('resize', applyMode, { passive: true });
 
+    // ---------- inline SVG filtr pro realistické vpíjení pigmentu ----------
+    var SVG_NS = 'http://www.w3.org/2000/svg';
+    var svgDefs = null;
+    var filterSeq = 0;
+
+    function ensureSvgDefs() {
+      if (svgDefs || !document.createElementNS || !document.body) return svgDefs;
+      var svg = document.createElementNS(SVG_NS, 'svg');
+      svg.setAttribute('width', '0');
+      svg.setAttribute('height', '0');
+      svg.setAttribute('aria-hidden', 'true');
+      svg.style.position = 'absolute';
+      svg.style.width = '0';
+      svg.style.height = '0';
+      svg.style.pointerEvents = 'none';
+      svg.style.overflow = 'hidden';
+      svgDefs = document.createElementNS(SVG_NS, 'defs');
+      svg.appendChild(svgDefs);
+      document.body.appendChild(svg);
+      return svgDefs;
+    }
+
+    function createWatercolorFilter(kind, isRibbon) {
+      var defs = ensureSvgDefs();
+      if (!defs) return null;
+      filterSeq += 1;
+      var id = 'rv-wc-' + filterSeq;
+      var filter = document.createElementNS(SVG_NS, 'filter');
+      filter.setAttribute('id', id);
+      filter.setAttribute('x', '-14%');
+      filter.setAttribute('y', '-18%');
+      filter.setAttribute('width', '128%');
+      filter.setAttribute('height', '136%');
+      filter.setAttribute('color-interpolation-filters', 'sRGB');
+
+      var turb = document.createElementNS(SVG_NS, 'feTurbulence');
+      turb.setAttribute('type', 'fractalNoise');
+      turb.setAttribute('baseFrequency', isRibbon ? '0.008 0.024' : (kind === 'ink' ? '0.018 0.018' : '0.012 0.016'));
+      turb.setAttribute('numOctaves', '3');
+      turb.setAttribute('seed', String(7 + filterSeq * 13));
+      turb.setAttribute('result', 'noise');
+
+      var disp = document.createElementNS(SVG_NS, 'feDisplacementMap');
+      disp.setAttribute('in', 'SourceGraphic');
+      disp.setAttribute('in2', 'noise');
+      disp.setAttribute('scale', '30');
+      disp.setAttribute('xChannelSelector', 'R');
+      disp.setAttribute('yChannelSelector', 'G');
+      disp.setAttribute('result', 'bleed');
+
+      var blur = document.createElementNS(SVG_NS, 'feGaussianBlur');
+      blur.setAttribute('in', 'bleed');
+      blur.setAttribute('stdDeviation', '3.5');
+      blur.setAttribute('result', 'wet');
+
+      var cm = document.createElementNS(SVG_NS, 'feColorMatrix');
+      cm.setAttribute('in', 'noise');
+      cm.setAttribute('type', 'matrix');
+      cm.setAttribute('values', '0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  6.2 0 0 0 -5.4');
+      cm.setAttribute('result', 'blotch');
+
+      var comp = document.createElementNS(SVG_NS, 'feComposite');
+      comp.setAttribute('in', 'wet');
+      comp.setAttribute('in2', 'blotch');
+      comp.setAttribute('operator', 'in');
+
+      filter.appendChild(turb);
+      filter.appendChild(disp);
+      filter.appendChild(blur);
+      filter.appendChild(cm);
+      filter.appendChild(comp);
+      defs.appendChild(filter);
+
+      return { id: id, disp: disp, blur: blur, cm: cm, isRibbon: !!isRibbon, kind: kind };
+    }
+
+    function updateWatercolorFilter(wc, v) {
+      if (!wc) return;
+      var inv = 1 - v;
+      // 1) Zvlnění mokrých okrajů se na konci ustálí na 0 px (100 % ostrá kresba)
+      var dispScale = (wc.isRibbon ? 34 : (wc.kind === 'ink' ? 22 : 28)) * Math.pow(inv, 1.75);
+      // 2) Měkké rozostření pigmentu ve vodě vyschne na 0 px
+      var stdDev = (wc.kind === 'ink' ? 2.4 : 3.4) * Math.pow(inv, 1.9);
+      // 3) Prahová alpha maska z fractalNoise: organické šíření skvrn od 0 % do 100 %
+      var slope = 6.2;
+      var offset = -5.4 + 5.75 * v;
+      wc.disp.setAttribute('scale', dispScale.toFixed(2));
+      wc.blur.setAttribute('stdDeviation', stdDev.toFixed(2));
+      wc.cm.setAttribute('values', '0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  ' + slope + ' 0 0 0 ' + offset.toFixed(3));
+    }
+
+    function attachWatercolor(it) {
+      if (light || it.wc || (it.kind !== 'wash' && it.kind !== 'ink')) return false;
+      // Na samotné šipky (drobné SVG ikony) necháme čisté prokreslení bez displacementu
+      if (it.el.classList.contains('collection-arrow-link') || it.el.classList.contains('detail-arrow-link')) return false;
+      try {
+        if (window.getComputedStyle(it.el).filter !== 'none') return false;
+      } catch (e) {
+        return false;
+      }
+      var isRibbon = it.el.classList.contains('collection-ribbon') ||
+        it.el.classList.contains('mobile-bottom-ribbon') ||
+        it.el.classList.contains('detail-ribbon');
+      var wc = createWatercolorFilter(it.kind, isRibbon);
+      if (!wc) return false;
+      it.wc = wc;
+      it.el.classList.add('rv-wc-active');
+      it.el.style.filter = 'url(#' + wc.id + ')';
+      updateWatercolorFilter(wc, it.v);
+      return true;
+    }
+
+    function detachWatercolor(it) {
+      if (!it.wc) return;
+      it.el.style.filter = '';
+      it.el.classList.remove('rv-wc-active');
+    }
+
     // ---------- tween engine ----------
     var active = [];
     var rafId = 0;
@@ -93,7 +217,10 @@
       it.v = v;
       var s = it.el.style;
       s.setProperty('--rv', v.toFixed(4));
-      s.setProperty('--ra', Math.min(1, v * 1.7).toFixed(4));
+      s.setProperty('--ra', Math.min(1, v * 1.65).toFixed(4));
+      if (it.wc) {
+        updateWatercolorFilter(it.wc, v);
+      }
     }
 
     function finish(it) {
@@ -103,13 +230,20 @@
         it.el.style.setProperty('--ra', '1');
         it.el.classList.add('rv-done');
         it.el.classList.remove('rv-sat');
+        detachWatercolor(it);
       }
     }
 
     function unfinish(it) {
       if (it.el.classList.contains('rv-done')) {
+        if (it.wc && !light) {
+          it.el.classList.add('rv-wc-active');
+          it.el.style.filter = 'url(#' + it.wc.id + ')';
+          updateWatercolorFilter(it.wc, it.v);
+        } else if (it.sat && !light) {
+          it.el.classList.add('rv-sat');
+        }
         setV(it, it.v);
-        if (it.sat) it.el.classList.add('rv-sat');
         it.el.classList.remove('rv-done');
       }
     }
@@ -164,6 +298,7 @@
 
     // ---------- scény ----------
     var scenes = [];
+    var collectionsSoakedOnce = false;
 
     function addScene(el, mode, base) {
       if (!el || el.__rvScene) return null;
@@ -188,14 +323,23 @@
         if (el.__rvItem) continue;
         var kind = kindOf(el);
         if (!kind) continue;
-        var it = { el: el, kind: kind, v: 0, from: 0, to: 0, t0: 0, dur: 0, on: false, delay: 0, sat: false };
-        if (!light && (kind === 'wash' || kind === 'ink')) {
-          try {
-            if (window.getComputedStyle(el).filter === 'none') {
-              it.sat = true;
-              el.classList.add('rv-sat');
+        var it = { el: el, kind: kind, v: 0, from: 0, to: 0, t0: 0, dur: 0, on: false, delay: 0, sat: false, wc: null };
+        if (kind === 'wash' || kind === 'ink') {
+          var isColBg = sc.mode === 'slide' && (
+            el.classList.contains('c-layer-palava') ||
+            el.classList.contains('c-layer-vinohrady') ||
+            el.classList.contains('c-layer-sun')
+          );
+          if (!(isColBg && collectionsSoakedOnce)) {
+            if (!attachWatercolor(it) && !light) {
+              try {
+                if (window.getComputedStyle(el).filter === 'none') {
+                  it.sat = true;
+                  el.classList.add('rv-sat');
+                }
+              } catch (e) { /* ignore */ }
             }
-          } catch (e) { /* ignore */ }
+          }
         }
         el.__rvItem = it;
         sc.items.push(it);
@@ -216,6 +360,23 @@
       return fresh;
     }
 
+    function markCollectionBackgroundsSoaked(slideScenesList) {
+      if (collectionsSoakedOnce) return;
+      collectionsSoakedOnce = true;
+      // Ostatní slidy kolekcí (mimo právě běžící první slide) označíme jako již vsáknuté,
+      // takže při přepínání kolekcí se pozadí nevpíjí znovu – jen plynule mění barvu/odstín.
+      slideScenesList.forEach(function (other) {
+        if (other.in) return;
+        collect(other);
+        other.items.forEach(function (it) {
+          if (it.kind === 'wash' || it.kind === 'ink') {
+            it.to = 1;
+            completeNow(it);
+          }
+        });
+      });
+    }
+
     function startWatchdog(sc) {
       window.clearTimeout(sc.wd);
       sc.wd = window.setTimeout(function () {
@@ -227,14 +388,19 @@
       sc.items.forEach(function (it) { completeNow(it); });
     }
 
-    function setIn(sc, on, revDelay) {
+    function setIn(sc, on, revDelay, skipArtworkReset) {
       if (sc.in === on) return;
       sc.in = on;
       collect(sc);
       sc.items.forEach(function (it) {
+        var isColArt = sc.mode === 'slide' && (it.kind === 'wash' || it.kind === 'ink');
         if (on) {
+          if (isColArt && collectionsSoakedOnce && it.el.classList.contains('rv-done')) {
+            return;
+          }
           tweenTo(it, 1, it.delay + sc.base, BASE_DUR[it.kind]);
         } else {
+          if (skipArtworkReset && isColArt) return;
           tweenTo(it, 0, revDelay || 0, BASE_DUR[it.kind] * 0.5);
         }
       });
@@ -242,7 +408,6 @@
     }
 
     function topUp(sc) {
-      // dohlédne nově vložené prvky (např. texty doplněné skriptem)
       var fresh = collect(sc);
       if (sc.in) {
         fresh.forEach(function (it) { tweenTo(it, 1, it.delay + sc.base, BASE_DUR[it.kind]); });
@@ -273,15 +438,23 @@
         if (e.isIntersecting && (e.intersectionRatio >= 0.25 || areaRatio(e.boundingClientRect) >= 0.25)) {
           setIn(sc, true);
         } else if (!e.isIntersecting) {
-          setIn(sc, false, 0);
+          setIn(sc, false, 0, false);
         }
       });
     }, { threshold: [0, 0.1, 0.25, 0.5, 0.75] });
 
+    var slideScenes = [];
+
     function evalSlide(sc) {
       var want = sc.el.classList.contains('is-active') && sc.gate;
-      if (want) setIn(sc, true);
-      else if (sc.in) setIn(sc, false, 350);
+      if (want) {
+        setIn(sc, true);
+        // Po spuštění úplně prvního vsáknutí kolekcí se už pozadí dalších kolekcí nevpíjí znovu
+        markCollectionBackgroundsSoaked(slideScenes);
+      } else if (sc.in) {
+        // Při přepínání kolekcí necháme pozadí/akvarel již vsáknutý (mění se jen barva/odstín)
+        setIn(sc, false, 200, collectionsSoakedOnce);
+      }
     }
 
     function sanity() {
@@ -289,7 +462,10 @@
         if (sc.mode === 'io') {
           if (!sc.in && desired(sc)) setIn(sc, true);
         } else if (sc.mode === 'slide') {
-          if (!sc.in && desired(sc)) setIn(sc, true);
+          if (!sc.in && desired(sc)) {
+            setIn(sc, true);
+            markCollectionBackgroundsSoaked(slideScenes);
+          }
         } else if (!sc.in) {
           setIn(sc, true);
         }
@@ -309,7 +485,6 @@
     });
 
     var slideEls = document.querySelectorAll('.collection-slide');
-    var slideScenes = [];
     var mo = window.MutationObserver ? new MutationObserver(function (muts) {
       muts.forEach(function (m) {
         var sc = m.target.__rvScene;
@@ -339,7 +514,7 @@
 
     if (!onPage) {
       var pageEl = document.querySelector('body.collection-page, body.detail-page') || document.body;
-      var pg = addScene(pageEl, 'page', 320);
+      var pg = addScene(pageEl, 'page', 260);
       if (pg) {
         window.setTimeout(function () { setIn(pg, true); }, 30);
         window.setTimeout(function () { topUp(pg); }, 700);
@@ -372,7 +547,7 @@
       }
     });
 
-    // úvodní vyhodnocení (po prvním vykreslení hlavní stránky)
+    // úvodní vyhodnocení
     slideScenes.forEach(function (sc) { evalSlide(sc); });
     sanity();
     window.setTimeout(sanity, 400);
