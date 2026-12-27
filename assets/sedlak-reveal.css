@@ -1,0 +1,112 @@
+/* =====================================================================
+   SEDLÁK – akvarelové vsáknutí ilustrací + postupné "psaní" textů
+   Řízeno z assets/sedlak-reveal.js (IntersectionObserver). Třída .rv-js
+   se přidává inline v <head> a při jakékoli chybě skriptu se sama odebere,
+   takže nic nemůže zůstat neviditelné.
+
+   Pozn.: seznamy selektorů musí odpovídat seznamům v sedlak-reveal.js.
+   Používáme jen mask-image / translate / filter (nikdy transform ani
+   opacity), aby se nerozbil paralax, hover ani animace kolekcí.
+   ===================================================================== */
+
+/* 1) Rozpité akvarelové plochy (radiální vsáknutí od středu) */
+.rv-js :is(
+  .intro-palava, .intro-vinohrady, .family-trees-bg, .family-hills-bg,
+  .terroir-horizon-bg, .terroir-trees-bg,
+  .c-layer-palava, .c-layer-vinohrady, .c-layer-sun,
+  .contact-hills, .collection-ribbon, .mobile-bottom-ribbon, .detail-ribbon
+) {
+  --rv: 0;
+  --ra: 0;
+  -webkit-mask-image: radial-gradient(farthest-corner at 50% 60%,
+    rgba(0, 0, 0, var(--ra)) calc(var(--rv) * 130% - 30%),
+    rgba(0, 0, 0, 0) calc(var(--rv) * 130% + 10%));
+  mask-image: radial-gradient(farthest-corner at 50% 60%,
+    rgba(0, 0, 0, var(--ra)) calc(var(--rv) * 130% - 30%),
+    rgba(0, 0, 0, 0) calc(var(--rv) * 130% + 10%));
+  -webkit-mask-size: 100% 100%;
+  mask-size: 100% 100%;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+}
+
+/* 2) Figury s výraznou linkou (postupně "tažené" zleva doprava) */
+.rv-js :is(.intro-sedlak, .family-water-img, .terroir-riders-img, .contact-carriage) {
+  --rv: 0;
+  --ra: 0;
+  -webkit-mask-image: linear-gradient(100deg,
+    rgba(0, 0, 0, var(--ra)) calc(var(--rv) * 135% - 35%),
+    rgba(0, 0, 0, 0) calc(var(--rv) * 135%));
+  mask-image: linear-gradient(100deg,
+    rgba(0, 0, 0, var(--ra)) calc(var(--rv) * 135% - 35%),
+    rgba(0, 0, 0, 0) calc(var(--rv) * 135%));
+  -webkit-mask-size: 100% 100%;
+  mask-size: 100% 100%;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+}
+
+/* 3) Lehká varianta (slabší zařízení, mobil, reduced motion): jen měkký fade */
+.rv-light :is(
+  .intro-palava, .intro-vinohrady, .family-trees-bg, .family-hills-bg,
+  .terroir-horizon-bg, .terroir-trees-bg,
+  .c-layer-palava, .c-layer-vinohrady, .c-layer-sun,
+  .contact-hills, .collection-ribbon, .mobile-bottom-ribbon, .detail-ribbon,
+  .intro-sedlak, .family-water-img, .terroir-riders-img, .contact-carriage
+) {
+  -webkit-mask-image: linear-gradient(rgba(0, 0, 0, var(--ra)), rgba(0, 0, 0, var(--ra)));
+  mask-image: linear-gradient(rgba(0, 0, 0, var(--ra)), rgba(0, 0, 0, var(--ra)));
+}
+
+/* 4) Nadpisy a krátké fráze – odhalování zleva doprava jako psaní */
+.rv-js :is(
+  .intro-logo-heading, .family-heading, .terroir-heading, .family-lead,
+  .c-text-label, .collection-title, .detail-wine-title, .detail-varietals,
+  .detail-meta, .contact-col h3, .contact-footer p
+) {
+  --rv: 0;
+  -webkit-mask-image: linear-gradient(90deg,
+    #000 calc(var(--rv) * 112% - 12%),
+    transparent calc(var(--rv) * 112%));
+  mask-image: linear-gradient(90deg,
+    #000 calc(var(--rv) * 112% - 12%),
+    transparent calc(var(--rv) * 112%));
+  -webkit-mask-size: 100% 100%;
+  mask-size: 100% 100%;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+}
+
+/* 5) Delší odstavce – odhalení po blocích shora dolů + jemný posun */
+.rv-js :is(
+  .family-copy > p, .terroir-copy > p, .c-discover-hint,
+  .collection-desc p, .detail-description p, .contact-col p
+) {
+  --rv: 0;
+  -webkit-mask-image: linear-gradient(180deg,
+    #000 calc(var(--rv) * 130% - 30%),
+    transparent calc(var(--rv) * 130%));
+  mask-image: linear-gradient(180deg,
+    #000 calc(var(--rv) * 130% - 30%),
+    transparent calc(var(--rv) * 130%));
+  -webkit-mask-size: 100% 100%;
+  mask-size: 100% 100%;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  translate: 0 calc((1 - var(--rv)) * var(--rv-shift, 10px));
+}
+
+/* 6) Jemný náběh sytosti (jen výkonnější zařízení, jen když prvek nemá jiný filter) */
+.rv-js .rv-sat {
+  filter: saturate(calc(0.35 + 0.65 * var(--rv, 1)));
+}
+
+/* 7) Hotovo – maska úplně pryč, žádné zbytky ani ořezy */
+.rv-js .rv-done {
+  -webkit-mask-image: none !important;
+  mask-image: none !important;
+  translate: none !important;
+}
+.rv-js .rv-done.rv-sat {
+  filter: none !important;
+}
