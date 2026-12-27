@@ -515,11 +515,7 @@
       position: absolute;
       height: auto;
       pointer-events: none;
-      transform: perspective(1000px)
-        translate3d(calc(var(--px, 0px) + var(--hx, 0px)), calc(var(--py, 0px) + var(--hy, 0px)), 0)
-        rotateX(var(--hrx, 0deg))
-        rotateY(var(--hry, 0deg));
-      will-change: transform;
+      transform: none;
     }
 
     .c-layer-palava {
@@ -568,9 +564,7 @@
       z-index: -1;
       pointer-events: none;
       opacity: 0.96;
-      transform: translate(-50%, -50%)
-        translate3d(calc(var(--px, 0px) + var(--hx, 0px)), calc(var(--py, 0px) + var(--hy, 0px)), 0);
-      will-change: transform;
+      transform: translate(-50%, -50%);
     }
 
     .mobile-only-br {
@@ -1158,7 +1152,7 @@
         width: 108%;
         height: auto;
         z-index: 1;
-        transform: translateY(-50%) translate3d(calc(var(--px, 0px) + var(--hx, 0px)), calc(var(--py, 0px) + var(--hy, 0px)), 0);
+        transform: translateY(-50%);
       }
 
       .c-layer-vinohrady {
@@ -1169,7 +1163,7 @@
         width: 104%;
         height: auto;
         z-index: 2;
-        transform: translateY(-50%) translate3d(calc(var(--px, 0px) + var(--hx, 0px)), calc(var(--py, 0px) + var(--hy, 0px)), 0);
+        transform: translateY(-50%);
       }
 
       .c-layer-text {
@@ -2033,22 +2027,20 @@
           slide.style.visibility = op > 0.005 ? 'visible' : 'hidden';
           slide.classList.toggle('is-active', isActive);
 
-          // Jemný scroll paralax jen pro vrstvy pozadí, slunce a název (lahve zůstávají zcela stabilní)
+          // Pozadí kolekcí (Pálava, vinohrady, slunce) zůstává pevně ukotvené na místě –
+          // při přepínání kolekcí dochází jen k čisté změně barvy/odstínu (opacity).
           const palavaEl = slide.querySelector('.c-layer-palava');
           const vinohradyEl = slide.querySelector('.c-layer-vinohrady');
           const sunEl = slide.querySelector('.c-layer-sun');
           const textEl = slide.querySelector('.c-layer-text');
+          if (palavaEl) palavaEl.style.setProperty('--py', '0px');
+          if (vinohradyEl) vinohradyEl.style.setProperty('--py', '0px');
+          if (sunEl) sunEl.style.setProperty('--py', '0px');
           if (allowScrollParallax && transitions > 0) {
             const delta = (progress * transitions) - i;
             const clampedDelta = Math.max(-1, Math.min(1, delta));
-            if (palavaEl) palavaEl.style.setProperty('--py', `${(clampedDelta * -8 * mobileFactor).toFixed(2)}px`);
-            if (vinohradyEl) vinohradyEl.style.setProperty('--py', `${(clampedDelta * -14 * mobileFactor).toFixed(2)}px`);
-            if (sunEl) sunEl.style.setProperty('--py', `${(clampedDelta * -4 * mobileFactor).toFixed(2)}px`);
             if (textEl) textEl.style.setProperty('--py', `${(clampedDelta * 8 * mobileFactor).toFixed(2)}px`);
           } else {
-            if (palavaEl) palavaEl.style.setProperty('--py', '0px');
-            if (vinohradyEl) vinohradyEl.style.setProperty('--py', '0px');
-            if (sunEl) sunEl.style.setProperty('--py', '0px');
             if (textEl) textEl.style.setProperty('--py', '0px');
           }
         });
@@ -2279,15 +2271,12 @@
             const textEl = slide.querySelector('.c-layer-text');
             const active = slide.classList.contains('is-active') || Number(slide.style.opacity || 0) > 0.08;
 
+            if (palavaEl) applyHoverVars(palavaEl, 0, 0, 0, {});
+            if (vinohradyEl) applyHoverVars(vinohradyEl, 0, 0, 0, {});
+            if (sunEl) applyHoverVars(sunEl, 0, 0, 0, {});
             if (active) {
-              if (palavaEl) list.push({ el: palavaEl, x: 4, y: 2.5, r: 0.4, s: 0 });
-              if (vinohradyEl) list.push({ el: vinohradyEl, x: 7, y: 4, r: 0.7, s: 0 });
-              if (sunEl) list.push({ el: sunEl, x: 2.5, y: 1.5, r: 0, s: 0 });
               if (textEl) list.push({ el: textEl, x: 3, y: 2, r: 0, s: 0 });
             } else {
-              if (palavaEl) applyHoverVars(palavaEl, 0, 0, 0, {});
-              if (vinohradyEl) applyHoverVars(vinohradyEl, 0, 0, 0, {});
-              if (sunEl) applyHoverVars(sunEl, 0, 0, 0, {});
               if (textEl) applyHoverVars(textEl, 0, 0, 0, {});
             }
           });
