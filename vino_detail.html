@@ -221,6 +221,27 @@
           descEl.appendChild(pEl);
         });
       }
+
+      // Metadata do bílého rámečku (.detail-meta) pro kolekci In Sinu
+      // ve stejném formátu jako u kolekce Období (KATEGORIE · SUCHÉ/POLOSUCHÉ · ROČNÍK)
+      var WINE_META = {
+        'privlastek|1 ZWEIGELTREBE.png': 'PŘÍVLASTKOVÉ \u00b7 SUCHÉ \u00b7 2025',
+        'privlastek|2 FRANKOVKA.png': 'TICHÉ \u00b7 SUCHÉ \u00b7 2024',
+        'privlastek|3 MERLOT.png': 'TICHÉ \u00b7 SUCHÉ \u00b7 2024',
+        'privlastek|4 RULANDSKÉ MODRÉ.png': 'PŘÍVLASTKOVÉ \u00b7 SUCHÉ \u00b7 2024',
+        'privlastek|5 NEUBURSKÉ.png': 'PŘÍVLASTKOVÉ \u00b7 SUCHÉ \u00b7 2025',
+        'privlastek|6 VELTLÍNSKÉ ZELENÉ.png': 'PŘÍVLASTKOVÉ \u00b7 SUCHÉ \u00b7 2025',
+        'privlastek|7 CHARDONNAY.png': 'TICHÉ \u00b7 SUCHÉ \u00b7 2025',
+        'privlastek|9 RYZLINK RÝNSKÝ.png': 'PŘÍVLASTKOVÉ \u00b7 SUCHÉ \u00b7 2025',
+        'privlastek|10 HIBERNAL.png': 'TICHÉ \u00b7 POLOSUCHÉ \u00b7 2025',
+        'privlastek|11 TRAMÍN ČERVENÝ.png': 'PŘÍVLASTKOVÉ \u00b7 POLOSUCHÉ \u00b7 2025',
+        'privlastek|12 RULANDSKÉ ŠEDÉ.png': 'TICHÉ \u00b7 SUCHÉ \u00b7 2025'
+      };
+      var metaEl = document.getElementById('wineMeta');
+      var matchedMeta = WINE_META[slug + '|' + wineFile];
+      if (metaEl && matchedMeta) {
+        metaEl.textContent = matchedMeta;
+      }
       var bottleEl = document.getElementById('detailBottleImg');
       bottleEl.src = col.dir + wineFile;
       bottleEl.alt = titleText;
