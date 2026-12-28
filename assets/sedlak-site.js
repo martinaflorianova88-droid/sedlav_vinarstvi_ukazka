@@ -135,6 +135,7 @@
     var file = decodeURIComponent(src.split('/').pop() || '');
     file = file.replace(/\.[^.]+$/, '');
     file = file.replace(/^\d+[\s_-]*/, '');
+    file = file.replace(/^icone[\s_-]+/i, '');
     file = file.replace(/_/g, ' ').replace(/\s+/g, ' ').trim();
     return file;
   }

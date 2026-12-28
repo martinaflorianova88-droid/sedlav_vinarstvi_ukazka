@@ -133,7 +133,7 @@
       if (col.wines.indexOf(wineFile) === -1) wineFile = col.wines[0];
 
       function cleanName(name) {
-        return name.replace(/\.[^.]+$/, '').replace(/^\d+[\s_-]*/, '').replace(/_/g, ' ').replace(/\s+/g, ' ').trim();
+        return name.replace(/\.[^.]+$/, '').replace(/^\d+[\s_-]*/, '').replace(/^icone[\s_-]+/i, '').replace(/_/g, ' ').replace(/\s+/g, ' ').trim();
       }
 
       var titleText = cleanName(wineFile);
