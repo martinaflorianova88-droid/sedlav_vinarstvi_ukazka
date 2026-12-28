@@ -70,9 +70,9 @@
     var KIND_ORDER = ['wash', 'ink', 'head', 'block'];
 
     // kombinované ilustrace dostanou delší čas pro 2 fáze: linka -> výplň
-    // barevné pruhy/linky v kolekcích a detailech vín: svižné symetrické spojení ~880 ms
+    // barevné pruhy/linky v kolekcích a detailech vín: jasně čitelné symetrické spojení 1600 ms (ease-out)
     var BASE_DUR = { wash: 1450, ink: 1650, head: 900, block: 850 };
-    var RIBBON_DUR = 880;
+    var RIBBON_DUR = 1600;
 
     // ---------- režim (SVG akvarel vs. lehká varianta pro mobil / reduced motion) ----------
     var mqReduce = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
@@ -283,9 +283,11 @@
         it.el.classList.add('rv-done');
         it.el.classList.remove('rv-sat');
         it.el.classList.remove('rv-animating');
+        if (it.isRibbon) it.el.setAttribute('data-anim-state', 'done');
         detachWatercolor(it);
       } else if (it.v <= 0.001) {
         it.el.classList.remove('rv-animating');
+        if (it.isRibbon) it.el.setAttribute('data-anim-state', 'idle');
       }
     }
 
@@ -320,7 +322,7 @@
           active.splice(i, 1);
           continue;
         }
-        var e = (it.isRibbon || it.to <= it.from) ? easeInOut(p) : easeOut(p);
+        var e = it.to > it.from ? easeOut(p) : easeInOut(p);
         setV(it, it.from + (it.to - it.from) * e);
       }
       if (active.length) schedule();
@@ -339,7 +341,10 @@
       if (!it.on) {
         it.on = true;
         it.el.classList.add('rv-animating');
+        if (it.isRibbon) it.el.setAttribute('data-anim-state', 'running');
         active.push(it);
+      } else if (it.isRibbon) {
+        it.el.setAttribute('data-anim-state', 'running');
       }
       schedule();
     }
@@ -401,6 +406,11 @@
           el.classList.contains('mobile-bottom-ribbon') ||
           el.classList.contains('detail-ribbon');
         var it = { el: el, kind: kind, isRibbon: isRibbon, v: 0, from: 0, to: 0, t0: 0, dur: 0, on: false, delay: 0, sat: false, wc: null };
+        if (isRibbon) {
+          el.setAttribute('data-anim-state', 'idle');
+          el.style.setProperty('--rv', '0');
+          el.style.setProperty('--ra', '0');
+        }
         el.__rvItem = it;
         sc.items.push(it);
         fresh.push(it);
@@ -615,13 +625,40 @@
       slideScenes.forEach(function (sc) { sc.gate = true; });
     }
 
+    var pageScene = null;
+
+    function replayPageRibbons(sc) {
+      if (!sc) return;
+      collect(sc);
+      sc.in = false;
+      sc.items.forEach(function (it) {
+        if (!it.isRibbon) return;
+        var idx = active.indexOf(it);
+        if (idx >= 0) active.splice(idx, 1);
+        it.on = false;
+        it.el.classList.remove('rv-done');
+        it.el.classList.remove('rv-animating');
+        it.el.setAttribute('data-anim-state', 'idle');
+        setV(it, 0);
+      });
+      window.requestAnimationFrame(function () {
+        window.requestAnimationFrame(function () {
+          setIn(sc, true);
+        });
+      });
+    }
+
     if (!onPage) {
       var pageEl = document.querySelector('body.collection-page, body.detail-page') || document.body;
-      var pg = addScene(pageEl, 'page', 260);
+      var pg = addScene(pageEl, 'page', 320);
+      pageScene = pg;
       if (pg) {
-        window.setTimeout(function () { setIn(pg, true); }, 30);
-        window.setTimeout(function () { topUp(pg); }, 700);
-        window.setTimeout(function () { topUp(pg); }, 1900);
+        collect(pg);
+        window.requestAnimationFrame(function () {
+          window.requestAnimationFrame(function () { setIn(pg, true); });
+        });
+        window.setTimeout(function () { topUp(pg); }, 900);
+        window.setTimeout(function () { topUp(pg); }, 2100);
       }
     }
 
@@ -639,9 +676,13 @@
       sanity();
       window.setTimeout(sanity, 1200);
     });
-    window.addEventListener('pageshow', function () {
+    window.addEventListener('pageshow', function (ev) {
+      if (pageScene && ev && ev.persisted) {
+        replayPageRibbons(pageScene);
+        return;
+      }
       sanity();
-      scenes.forEach(function (sc) { if (sc.in) finishScene(sc); });
+      scenes.forEach(function (sc) { if (sc.in && !pageScene) finishScene(sc); });
     });
     document.addEventListener('visibilitychange', function () {
       if (!document.hidden) {

@@ -61,18 +61,18 @@
   --ra: 0;
   -webkit-mask-image:
     linear-gradient(90deg,
-      rgba(0, 0, 0, var(--ra)) calc(var(--rv) * 60% - 10%),
-      rgba(0, 0, 0, 0) calc(var(--rv) * 60% + 6%)),
+      rgba(0, 0, 0, var(--ra)) calc(var(--rv) * 56% - 4%),
+      rgba(0, 0, 0, 0) calc(var(--rv) * 56% + 6%)),
     linear-gradient(270deg,
-      rgba(0, 0, 0, var(--ra)) calc(var(--rv) * 60% - 10%),
-      rgba(0, 0, 0, 0) calc(var(--rv) * 60% + 6%));
+      rgba(0, 0, 0, var(--ra)) calc(var(--rv) * 56% - 4%),
+      rgba(0, 0, 0, 0) calc(var(--rv) * 56% + 6%));
   mask-image:
     linear-gradient(90deg,
-      rgba(0, 0, 0, var(--ra)) calc(var(--rv) * 60% - 10%),
-      rgba(0, 0, 0, 0) calc(var(--rv) * 60% + 6%)),
+      rgba(0, 0, 0, var(--ra)) calc(var(--rv) * 56% - 4%),
+      rgba(0, 0, 0, 0) calc(var(--rv) * 56% + 6%)),
     linear-gradient(270deg,
-      rgba(0, 0, 0, var(--ra)) calc(var(--rv) * 60% - 10%),
-      rgba(0, 0, 0, 0) calc(var(--rv) * 60% + 6%));
+      rgba(0, 0, 0, var(--ra)) calc(var(--rv) * 56% - 4%),
+      rgba(0, 0, 0, 0) calc(var(--rv) * 56% + 6%));
   -webkit-mask-size: 100% 100%;
   mask-size: 100% 100%;
   -webkit-mask-repeat: no-repeat;
