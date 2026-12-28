@@ -136,7 +136,10 @@
         return name.replace(/\.[^.]+$/, '').replace(/^\d+[\s_-]*/, '').replace(/^icone[\s_-]+/i, '').replace(/_/g, ' ').replace(/\s+/g, ' ').trim();
       }
 
-      var titleText = cleanName(wineFile);
+      var WINE_TITLES = {
+        'jarni_letni_bubliny|5 SEKT.png': 'SEKT BLANC de BLANCS'
+      };
+      var titleText = WINE_TITLES[slug + '|' + wineFile] || cleanName(wineFile);
       document.title = titleText + ' — Rodinné vinařství SEDLÁK';
       document.getElementById('wineTitle').textContent = titleText;
       document.getElementById('wineCollectionLabel').textContent = col.title;
@@ -183,6 +186,12 @@
         ],
         'rulandske-modre': [
           'Vynikající poloha viniční trati dříve nazývané Panské nám zaručuje dokonalou vyzrálost hroznů této odrůdy. Víno jsme nechali rok zrát ve francouzských dubových sudech. Naše Rulandské modré je tak středně plné, příjemně zaoblené a dobře strukturované víno s výraznější stopou po dřevě.'
+        ],
+        'sekt-blanc-de-blancs': [
+          'Umět oslavit čas a společnost. To je náš Sekt Blanc.',
+          'Chardonnay 90 %, Neuburské 10 %',
+          'Vznikal tradiční metodou kvašením v lahvi, na kvasnicích v láhvi před degorzáží ležel minimálně 18 měsíců až 30 měsíců (odstřelení kalů – degoržování probíhá ve více etapách).',
+          'Pro slavnostní chvíle, nebo zkrátka pro chvíle a společnost, co stojí za to.'
         ]
       };
 
@@ -207,7 +216,8 @@
         'moravske_zemske|6 RULANDSKÉ ŠEDÉ.png': 'rulandske-sede',
         'moravske_zemske|7 SAUVIGNON.png': 'sauvignon',
         'moravske_zemske|8 VELTLÍNSKÉ ZELENÉ.png': 'veltlinske-zelene',
-        'moravske_zemske|9 RYZLINK VLAŠSKÝ.png': 'ryzlink-vlassky'
+        'moravske_zemske|9 RYZLINK VLAŠSKÝ.png': 'ryzlink-vlassky',
+        'jarni_letni_bubliny|5 SEKT.png': 'sekt-blanc-de-blancs'
       };
 
       var descEl = document.querySelector('.detail-description');
@@ -236,7 +246,8 @@
         'privlastek|9 RYZLINK RÝNSKÝ.png': 'TICHÉ \u00b7 SUCHÉ \u00b7 2025',
         'privlastek|10 HIBERNAL.png': 'TICHÉ \u00b7 POLOSUCHÉ \u00b7 2025',
         'privlastek|11 TRAMÍN ČERVENÝ.png': 'TICHÉ \u00b7 POLOSUCHÉ \u00b7 2025',
-        'privlastek|12 RULANDSKÉ ŠEDÉ.png': 'TICHÉ \u00b7 SUCHÉ \u00b7 2025'
+        'privlastek|12 RULANDSKÉ ŠEDÉ.png': 'TICHÉ \u00b7 SUCHÉ \u00b7 2025',
+        'jarni_letni_bubliny|5 SEKT.png': 'ŠUMIVÉ \u00b7 EXTRA BRUT \u00b7 2023'
       };
       var metaEl = document.getElementById('wineMeta');
       var matchedMeta = WINE_META[slug + '|' + wineFile];
