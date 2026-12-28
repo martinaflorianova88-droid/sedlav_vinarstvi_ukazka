@@ -70,7 +70,9 @@
     var KIND_ORDER = ['wash', 'ink', 'head', 'block'];
 
     // kombinované ilustrace dostanou delší čas pro 2 fáze: linka -> výplň
+    // barevné pruhy/linky v kolekcích a detailech vín: svižné symetrické spojení ~880 ms
     var BASE_DUR = { wash: 1450, ink: 1650, head: 900, block: 850 };
+    var RIBBON_DUR = 880;
 
     // ---------- režim (SVG akvarel vs. lehká varianta pro mobil / reduced motion) ----------
     var mqReduce = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
@@ -318,7 +320,7 @@
           active.splice(i, 1);
           continue;
         }
-        var e = it.to > it.from ? easeOut(p) : easeInOut(p);
+        var e = (it.isRibbon || it.to <= it.from) ? easeInOut(p) : easeOut(p);
         setV(it, it.from + (it.to - it.from) * e);
       }
       if (active.length) schedule();
@@ -395,7 +397,10 @@
         if (el.__rvItem) continue;
         var kind = kindOf(el);
         if (!kind) continue;
-        var it = { el: el, kind: kind, v: 0, from: 0, to: 0, t0: 0, dur: 0, on: false, delay: 0, sat: false, wc: null };
+        var isRibbon = el.classList.contains('collection-ribbon') ||
+          el.classList.contains('mobile-bottom-ribbon') ||
+          el.classList.contains('detail-ribbon');
+        var it = { el: el, kind: kind, isRibbon: isRibbon, v: 0, from: 0, to: 0, t0: 0, dur: 0, on: false, delay: 0, sat: false, wc: null };
         el.__rvItem = it;
         sc.items.push(it);
         fresh.push(it);
@@ -489,10 +494,10 @@
           }
           // SVG filtr se vytváří a připojuje až ve chvíli, kdy prvek reálně vstupuje do záběru
           ensureItemFilter(sc, it);
-          tweenTo(it, 1, it.delay + sc.base, BASE_DUR[it.kind]);
+          tweenTo(it, 1, it.delay + sc.base, it.isRibbon ? RIBBON_DUR : BASE_DUR[it.kind]);
         } else {
           if ((skipArtworkReset && isColArt) || (keepArt && isArt)) return;
-          tweenTo(it, 0, revDelay || 0, BASE_DUR[it.kind] * 0.52);
+          tweenTo(it, 0, revDelay || 0, (it.isRibbon ? RIBBON_DUR : BASE_DUR[it.kind]) * 0.52);
         }
       });
       if (on) startWatchdog(sc); else window.clearTimeout(sc.wd);

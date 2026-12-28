@@ -54,30 +54,25 @@
   mask-repeat: no-repeat;
 }
 
-/* 1b) Barevné tahy/linky v kolekcích a detailech vín – šíření tahu do stran i výšky */
+/* 1b) Barevné tahy/linky v kolekcích a detailech vín –
+       symetrické akvarelové vpíjení zleva i zprava se spojením uprostřed */
 .rv-js :is(.collection-ribbon, .mobile-bottom-ribbon, .detail-ribbon) {
   --rv: 0;
   --ra: 0;
   -webkit-mask-image:
-    radial-gradient(ellipse 46% 95% at 14% 52%,
-      rgba(0, 0, 0, var(--ra)) calc(var(--rv) * 165% - 42%),
-      rgba(0, 0, 0, 0) calc(var(--rv) * 165% + 12%)),
-    radial-gradient(ellipse 52% 92% at 46% 48%,
-      rgba(0, 0, 0, var(--ra)) calc(var(--rv) * 155% - 52%),
-      rgba(0, 0, 0, 0) calc(var(--rv) * 155% + 14%)),
-    radial-gradient(ellipse 48% 96% at 78% 54%,
-      rgba(0, 0, 0, var(--ra)) calc(var(--rv) * 150% - 60%),
-      rgba(0, 0, 0, 0) calc(var(--rv) * 150% + 14%));
+    linear-gradient(90deg,
+      rgba(0, 0, 0, var(--ra)) calc(var(--rv) * 60% - 10%),
+      rgba(0, 0, 0, 0) calc(var(--rv) * 60% + 6%)),
+    linear-gradient(270deg,
+      rgba(0, 0, 0, var(--ra)) calc(var(--rv) * 60% - 10%),
+      rgba(0, 0, 0, 0) calc(var(--rv) * 60% + 6%));
   mask-image:
-    radial-gradient(ellipse 46% 95% at 14% 52%,
-      rgba(0, 0, 0, var(--ra)) calc(var(--rv) * 165% - 42%),
-      rgba(0, 0, 0, 0) calc(var(--rv) * 165% + 12%)),
-    radial-gradient(ellipse 52% 92% at 46% 48%,
-      rgba(0, 0, 0, var(--ra)) calc(var(--rv) * 155% - 52%),
-      rgba(0, 0, 0, 0) calc(var(--rv) * 155% + 14%)),
-    radial-gradient(ellipse 48% 96% at 78% 54%,
-      rgba(0, 0, 0, var(--ra)) calc(var(--rv) * 150% - 60%),
-      rgba(0, 0, 0, 0) calc(var(--rv) * 150% + 14%));
+    linear-gradient(90deg,
+      rgba(0, 0, 0, var(--ra)) calc(var(--rv) * 60% - 10%),
+      rgba(0, 0, 0, 0) calc(var(--rv) * 60% + 6%)),
+    linear-gradient(270deg,
+      rgba(0, 0, 0, var(--ra)) calc(var(--rv) * 60% - 10%),
+      rgba(0, 0, 0, 0) calc(var(--rv) * 60% + 6%));
   -webkit-mask-size: 100% 100%;
   mask-size: 100% 100%;
   -webkit-mask-repeat: no-repeat;
