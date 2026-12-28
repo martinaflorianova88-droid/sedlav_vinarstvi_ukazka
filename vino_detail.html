@@ -140,6 +140,87 @@
       document.title = titleText + ' — Rodinné vinařství SEDLÁK';
       document.getElementById('wineTitle').textContent = titleText;
       document.getElementById('wineCollectionLabel').textContent = col.title;
+
+      // Texty k jednotlivým odrůdám ze zdroje KOLEKCE VÍN/SEDLAK - popis odrůd.docx
+      // (Bílý rámeček a kolekce Období zůstávají nedotčené.)
+      var VARIETAL_DESCRIPTIONS = {
+        'ryzlink-vlassky': [
+          'Jak říkávali naši stařeček „bez vlašáku není sklep“ a jeho moudra se držíme dodnes. Vysadili jsme vinici této odrůdy v tradiční trati dříve nazývané Nádanky. Rodí se zde „vlašák“ svěžího charakteru, lehce suché v chuti a se šťavnatou kyselinkou.'
+        ],
+        'neuburske': [
+          'V obci se tradovalo, že „když na Neuburg, tak k Sedlákovi“. U této odrůdy se držíme svých tradic – hrozny pocházejí ze 40 let staré vinice a révu zde pěstujeme klasicky v úzkém sponu. Naše Neuburské je středně plné víno s neutrálním a velmi harmonickým projevem, kořeněnými tóny a svěží kyselinou.'
+        ],
+        'veltlinske-zelene': [
+          'Veltlín je jednou z tradičních odrůd našeho vinařství. Hrozny pocházejí ze 40 let staré vinice z trati Úlehle, která dává Veltlínu typickou kořenitou až pepřovou chuť. Víno zrálo půl roku v dubových sudech, je výrazně extraktivní a připomíná lískové oříšky s mandlí v závěru dochuti.'
+        ],
+        'rulandske-sede': [
+          'Rulandské šedé je typickou odrůdou současné generace a je jednou z nejvyhlášenějších z naší oblasti.',
+          'Tato ušlechtilá odrůda je vhodná k dlouhému zrání v lahvi. Díky maceraci na slupkách a zrání ve velkém sudu je naše Rulandské šedé plnější víno, kterým se prolíná jemný buket oříšků a mandlí.'
+        ],
+        'ryzlink-rynsky': [
+          'Révu Ryzlinku rýnského pěstujeme u rybníku v trati Dlouhá hora. Díky zdejšímu mikroklimatu má víno výraznou, plnou chuť s osvěžující kyselinkou. Náš „rýňák“ je komplexní, svěží suché víno s pevnou strukturou.'
+        ],
+        'sauvignon': [
+          'Révu této odrůdy pěstujeme v mírných svazích zdejší trati Nová hora. Potenciál našeho Sauvignonu jsme nechali plně rozvinout devítiměsíčním zráním v barikových sudech. Víno zaujme osvěžujícím, čistým projevem, výraznou stopou po dřevěném sudu a jemnou mineralitou.'
+        ],
+        'chardonnay': [
+          'Burgundským odrůdám svědčí zrání v sudech. Proto i toto Chardonnay leženo devět měsíců v dubovém sudu. Chuť velmi příjemně navazuje na vůni s tóny vanilky, které přecházejí do zralých citrusů a až medových náznaků.'
+        ],
+        'tramin-cerveny': [
+          'Tramín červený je jedna z nejúspěšnějších odrůd našeho vinařství. Daří se jí u nás díky černozemi, která přispívá k mimořádné kvalitě hroznů. Náš Tramín vás potěší plnou, dlouhou chutí se zakulaceným projevem a medovým závěrem.'
+        ],
+        'hibernal': [
+          'Hibernal zaujme ty, kteří chtějí ochutnat novější odrůdy. Čeká vás víno s ovocnou dochutí po lipovém květu a kořeněným charakterem. Náš Hibernal doprovází díky mimořádně vyzrálým hroznům také zbytkový cukr.'
+        ],
+        'frankovka': [
+          'Tato odrůda je nejtypičtějším zástupcem červených vín zdejší oblasti. Naše Frankovka je extraktivní víno s ovocným, kořenitým projevem. Jeho chuť se mohla plně rozvinout díky ročnímu zrání ve francouzském dubovém sudu. Víno má potenciál pro delší zrání v lahvích.'
+        ],
+        'zweigeltrebe': [
+          'Zweigeltrebe je našim nejoblíbenějším červeným vínem. Toto elegantní a noblesní víno s lahodnou dochutí zrálo rok ve francouzském dubovém sudu. Potěší vás jeho intenzivní ovocná vůně přezrálých višní, černých třešní a sušených švestek.'
+        ],
+        'merlot': [
+          'Krásně vyzrálé hrozny Merlotu pocházejí z nejlepší viniční trati Velkých Bílovic, dříve nazývané Panské. Víno zrálo rok ve francouzských dubových sudech a sudech barrique. Náš Merlot je robustní víno, které vyniká harmonickou tříslovinou.'
+        ],
+        'rulandske-modre': [
+          'Vynikající poloha viniční trati dříve nazývané Panské nám zaručuje dokonalou vyzrálost hroznů této odrůdy. Víno jsme nechali rok zrát ve francouzských dubových sudech. Naše Rulandské modré je tak středně plné, příjemně zaoblené a dobře strukturované víno s výraznější stopou po dřevě.'
+        ]
+      };
+
+      var WINE_TO_VARIETAL = {
+        'icone|ICONE Chardonnay.png': 'chardonnay',
+        'icone|ICONE Neuburg.png': 'neuburske',
+        'icone|ICONE Riesling.png': 'ryzlink-rynsky',
+        'icone|ICONE Merlot.png': 'merlot',
+        'icone|ICONE Pinot Noit.png': 'rulandske-modre',
+        'privlastek|1 ZWEIGELTREBE.png': 'zweigeltrebe',
+        'privlastek|2 FRANKOVKA.png': 'frankovka',
+        'privlastek|3 MERLOT.png': 'merlot',
+        'privlastek|4 RULANDSKÉ MODRÉ.png': 'rulandske-modre',
+        'privlastek|5 NEUBURSKÉ.png': 'neuburske',
+        'privlastek|6 VELTLÍNSKÉ ZELENÉ.png': 'veltlinske-zelene',
+        'privlastek|7 CHARDONNAY.png': 'chardonnay',
+        'privlastek|8 SAUVIGNON.png': 'sauvignon',
+        'privlastek|9 RYZLINK RÝNSKÝ.png': 'ryzlink-rynsky',
+        'privlastek|10 HIBERNAL.png': 'hibernal',
+        'privlastek|11 TRAMÍN ČERVENÝ.png': 'tramin-cerveny',
+        'privlastek|12 RULANDSKÉ ŠEDÉ.png': 'rulandske-sede',
+        'moravske_zemske|6 RULANDSKÉ ŠEDÉ.png': 'rulandske-sede',
+        'moravske_zemske|7 SAUVIGNON.png': 'sauvignon',
+        'moravske_zemske|8 VELTLÍNSKÉ ZELENÉ.png': 'veltlinske-zelene',
+        'moravske_zemske|9 RYZLINK VLAŠSKÝ.png': 'ryzlink-vlassky'
+      };
+
+      var descEl = document.querySelector('.detail-description');
+      var matchedKey = WINE_TO_VARIETAL[slug + '|' + wineFile];
+      if (descEl && matchedKey && VARIETAL_DESCRIPTIONS[matchedKey]) {
+        descEl.innerHTML = '';
+        VARIETAL_DESCRIPTIONS[matchedKey].forEach(function (para, i) {
+          var pEl = document.createElement('p');
+          if (i > 0) pEl.className = 'is-break';
+          pEl.textContent = para;
+          descEl.appendChild(pEl);
+        });
+      }
       var bottleEl = document.getElementById('detailBottleImg');
       bottleEl.src = col.dir + wineFile;
       bottleEl.alt = titleText;
